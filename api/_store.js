@@ -1,88 +1,54 @@
 "use strict";
-/* Shared helpers: Vercel Blob REST persistence (no npm dependencies).
+/* Shared helpers: Vercel Blob persistence via the official @vercel/blob SDK.
    Collections are JSON blobs: csir-net-by-shweta/{users,sessions,tests,attempts}.json
-   Requires BLOB_READ_WRITE_TOKEN. BLOB_ACCESS defaults to "private"
-   (create a Private Blob store); set BLOB_ACCESS=public for a public store. */
+   Requires BLOB_READ_WRITE_TOKEN from a PRIVATE Blob store connected to this
+   project. All reads/writes use access:"private" (the raw REST access header
+   was ignored by the API and defaulted to public, which a private store
+   rejects with "Cannot use public access on a private store"). */
 const crypto = require("crypto");
+const { put, list, get } = require("@vercel/blob");
 
-const BLOB_BASE = "https://blob.vercel-storage.com";
 const PREFIX = "csir-net-by-shweta/";
 
-function blobConfig() {
+function blobToken() {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     const err = new Error(
       "Server storage is not configured: BLOB_READ_WRITE_TOKEN is missing. " +
-      "Create a Vercel Blob store, connect it to this project (or set BLOB_READ_WRITE_TOKEN), and redeploy. " +
+      "Create a Private Vercel Blob store, connect it to this project (or set BLOB_READ_WRITE_TOKEN), and redeploy. " +
       "Seed mock tests remain available read-only in the frontend."
     );
     err.status = 503; err.code = "BLOB_TOKEN_MISSING";
     throw err;
   }
-  return { token, access: "private" };
-}
-
-async function blobFetch(url, options = {}) {
-  const { token } = blobConfig();
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      Authorization: "Bearer " + token,
-      "x-api-version": "10",
-      ...(options.headers || {}),
-    },
-  });
-  return res;
-}
-
-/* list blobs under a prefix via REST */
-async function blobList(prefix) {
-  const url = BLOB_BASE + "/?limit=1000&prefix=" + encodeURIComponent(prefix);
-  const res = await blobFetch(url);
-  if (!res.ok) throw new Error("Blob list failed (" + res.status + "): " + (await res.text()).slice(0, 300));
-  const data = await res.json();
-  return data.blobs || [];
-}
-
-/* get a blob's JSON content by its URL (auth header works for private stores) */
-async function blobGetJson(url) {
-  const { token } = blobConfig();
-  const sep = url.includes("?") ? "&" : "?";
-  const res = await fetch(url + sep + "cache=0", {
-    headers: { Authorization: "Bearer " + token },
-  });
-  if (!res.ok) throw new Error("Blob get failed (" + res.status + ")");
-  return res.json();
-}
-
-/* put (overwrite) a JSON blob at an exact pathname via REST */
-async function blobPutJson(pathname, value) {
-  const { access } = blobConfig();
-  const url = BLOB_BASE + "/?pathname=" + encodeURIComponent(pathname);
-  const res = await blobFetch(url, {
-    method: "PUT",
-    headers: {
-      access,
-      "x-content-type": "application/json",
-      "x-allow-overwrite": "1",
-      "x-cache-control-max-age": "0",
-    },
-    body: JSON.stringify(value),
-  });
-  if (!res.ok) throw new Error("Blob put failed (" + res.status + "): " + (await res.text()).slice(0, 300));
-  return res.json();
+  return token;
 }
 
 async function readCollection(name) {
   const pathname = PREFIX + name + ".json";
-  const blobs = await blobList(pathname);
+  const token = blobToken();
+  const { blobs } = await list({ prefix: pathname, limit: 1000, token });
   const blob = blobs.find((b) => b.pathname === pathname);
   if (!blob) return [];
-  const data = await blobGetJson(blob.url);
+  // useCache:false -> read latest from origin, never a stale CDN copy
+  const result = await get(blob.url, { access: "private", useCache: false, token });
+  if (!result || result.statusCode !== 200 || !result.stream) return [];
+  const text = await new Response(result.stream).text();
+  if (!text) return [];
+  const data = JSON.parse(text);
   return Array.isArray(data) ? data : [];
 }
+
 async function writeCollection(name, rows) {
-  return blobPutJson(PREFIX + name + ".json", rows);
+  const token = blobToken();
+  return put(PREFIX + name + ".json", JSON.stringify(rows), {
+    access: "private",
+    allowOverwrite: true,
+    addRandomSuffix: false,
+    contentType: "application/json",
+    cacheControlMaxAge: 60, // SDK minimum; reads bypass cache via useCache:false
+    token,
+  });
 }
 
 /* ---------- passwords & sessions ---------- */
@@ -142,7 +108,7 @@ function handler(methods, fn) {
   return async (req, res) => {
     try {
       if (!methods.includes(req.method)) return send(res, 405, { error: "Method not allowed. Use " + methods.join(" or ") + "." });
-      blobConfig(); // clear 503 before any work when token is missing
+      blobToken(); // clear 503 before any work when token is missing
       await fn(req, res);
     } catch (err) {
       send(res, err.status || 500, { error: err.message || "Server error", code: err.code || undefined });
