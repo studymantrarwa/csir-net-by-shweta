@@ -1,0 +1,258 @@
+"use strict";
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const LS={token:"csir_token",user:"csir_user",results:"csir_results",custom:"csir_custom_tests"};
+let seed={units:[],tests:[]}, serverTests=[], tests=[], exam=null, timerId=null, authMode="login";
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3600)}
+async function api(path,opts={}){
+  const token=localStorage.getItem(LS.token);
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),9000);
+  try{
+    const r=await fetch(path,{...opts,signal:ctrl.signal,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||("Request failed ("+r.status+")"));
+    return data;
+  }finally{clearTimeout(to)}
+}
+
+/* ---------- Navigation: only Home / Mock / Mini Mock / More ---------- */
+function show(view,moreTarget){
+  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
+  $$(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));
+  if(view==="more"&&moreTarget)showMore(moreTarget);
+  if(view==="more")renderResults();
+  window.scrollTo({top:0,behavior:"smooth"});
+  history.replaceState(null,"","#"+view);
+}
+function showMore(name){
+  $$(".more-tab").forEach(t=>t.classList.toggle("active",t.dataset.more===name));
+  $$(".more-panel").forEach(p=>p.classList.toggle("active",p.id==="more-"+name));
+  if(name==="results")renderResults();
+}
+document.addEventListener("click",e=>{
+  const nav=e.target.closest("[data-nav]");if(nav){show(nav.dataset.nav,nav.dataset.moreTarget);return}
+  const tab=e.target.closest("[data-more]");if(tab){showMore(tab.dataset.more);return}
+  const start=e.target.closest("[data-start]");if(start)startExam(start.dataset.start);
+});
+
+/* ---------- Data loading: seed fallback + server tests ---------- */
+async function loadData(){
+  try{seed=await (await fetch("data/tests.json")).json()}catch{seed={units:[],tests:[]}}
+  try{const d=await api("/api/tests");serverTests=d.tests||[]}
+  catch(e){serverTests=[];$("#auth-status").textContent="Server storage is not connected yet ("+e.message+"). Seed mock tests are available read-only; results and new tests will be saved on this device."}
+  mergeTests();renderUnits();renderTests();updateAuthUI();
+  const q=seed.tests.reduce((n,t)=>n+t.questions.length,0);
+  $("#stat-tests").textContent=seed.tests.length;$("#stat-questions").textContent=q;
+}
+function mergeTests(){
+  const local=store.get(LS.custom,[]);
+  const byId=new Map();
+  [...seed.tests,...serverTests,...local].forEach(t=>byId.set(t.id,t));
+  tests=[...byId.values()];
+}
+function renderUnits(){
+  $("#units-grid").innerHTML=seed.units.map(u=>`
+    <article class="unit-card"><span class="unit-no">UNIT ${u.unit}</span>
+    <h3>${esc(u.title)}</h3>
+    <ul>${u.topics.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <button class="btn ghost" data-start="mini-${u.unit}">Start Mini Mock ${u.unit}</button></article>`).join("");
+}
+function testCard(t){
+  const mins=t.durationMinutes||Math.max(5,t.questions.length*2);
+  return `<article class="test-card">
+    <span class="test-badge ${t.type==="mini"?"mini":""}">${t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Full Mock"}</span>
+    <h3>${esc(t.title)}</h3><p>${esc(t.description||"Previous-year-pattern practice with explanations.")}</p>
+    <div class="test-meta"><span>${t.questions.length} questions</span><span>⏱ ${mins} min</span><span>+${t.marksPerQuestion??2} / −${t.negativeMarking??0.5}</span><span>${t.questions.length*(t.marksPerQuestion??2)} marks</span></div>
+    <button class="btn primary" data-start="${esc(t.id)}">Start Test</button></article>`;
+}
+function renderTests(){
+  const full=tests.filter(t=>t.type!=="mini"),mini=tests.filter(t=>t.type==="mini");
+  $("#full-tests").innerHTML=full.length?full.map(testCard).join(""):'<p class="muted">No mock tests available.</p>';
+  $("#mini-tests").innerHTML=mini.length?mini.map(testCard).join(""):'<p class="muted">No mini mocks available.</p>';
+}
+
+/* ---------- Exam engine ---------- */
+async function startExam(id){
+  const test=tests.find(t=>t.id===id);
+  if(!test){toast("Test not found.");return}
+  exam={test,idx:0,answers:Array(test.questions.length).fill(null),marked:new Set(),
+        seconds:(test.durationMinutes||test.questions.length*2)*60,attemptId:null,startedAt:Date.now()};
+  show("exam");
+  $("#exam-title").textContent=test.title;
+  $("#exam-meta").textContent=`${test.questions.length} questions · +${test.marksPerQuestion??2} correct · −${test.negativeMarking??0.5} wrong · 0 unattempted`;
+  renderQuestion();startTimer();
+  if(localStorage.getItem(LS.token)){
+    try{const d=await api("/api/start",{method:"POST",body:JSON.stringify({testId:test.id,title:test.title})});exam.attemptId=d.attemptId}
+    catch{/* local attempt still works */}
+  }
+}
+function startTimer(){
+  clearInterval(timerId);paintTimer();
+  timerId=setInterval(()=>{exam.seconds--;paintTimer();if(exam.seconds<=0){clearInterval(timerId);toast("Time is up — submitting your test.");submitExam(true)}},1000);
+}
+function paintTimer(){
+  const s=Math.max(0,exam.seconds),el=$("#exam-timer");
+  el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  el.classList.toggle("danger",s<=60);
+}
+function renderQuestion(){
+  const t=exam.test,q=t.questions[exam.idx],n=t.questions.length;
+  $("#exam-progress-bar").style.width=((exam.idx+1)/n*100)+"%";
+  $("#exam-qmeta").textContent=`Question ${exam.idx+1} of ${n}${q.unit?" · Unit "+q.unit:""}${q.topic?" · "+q.topic:""} · +${q.marks??t.marksPerQuestion??2} / −${q.negative??t.negativeMarking??0.5}`;
+  $("#exam-question").textContent=q.question;
+  $("#exam-options").innerHTML=q.options.map((o,i)=>`
+    <button type="button" class="option ${exam.answers[exam.idx]===i?"selected":""}" data-opt="${i}">
+    <span class="letter">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("");
+  $$("#exam-options .option").forEach(b=>b.onclick=()=>{exam.answers[exam.idx]=+b.dataset.opt;renderQuestion()});
+  $("#exam-mark").textContent=exam.marked.has(exam.idx)?"Unmark review":"Mark for review";
+  $("#exam-prev").disabled=exam.idx===0;
+  $("#exam-next").textContent=exam.idx===n-1?"Save & Review Palette":"Save & Next →";
+  $("#exam-palette").innerHTML=t.questions.map((_,i)=>`
+    <button type="button" data-q="${i}" class="${exam.answers[i]!==null?"answered":""} ${exam.marked.has(i)?"marked":""} ${i===exam.idx?"current":""}">${i+1}</button>`).join("");
+  $$("#exam-palette button").forEach(b=>b.onclick=()=>{exam.idx=+b.dataset.q;renderQuestion()});
+  const done=exam.answers.filter(a=>a!==null).length;
+  $("#exam-summary").textContent=`Answered ${done} · Marked ${exam.marked.size} · Remaining ${n-done}`;
+}
+$("#exam-prev").onclick=()=>{if(exam.idx>0){exam.idx--;renderQuestion()}};
+$("#exam-next").onclick=()=>{if(exam.idx<exam.test.questions.length-1){exam.idx++;renderQuestion()}else toast("Use the palette to review, then Submit Test.")};
+$("#exam-clear").onclick=()=>{exam.answers[exam.idx]=null;renderQuestion()};
+$("#exam-mark").onclick=()=>{exam.marked.has(exam.idx)?exam.marked.delete(exam.idx):exam.marked.add(exam.idx);renderQuestion()};
+$("#exam-quit").onclick=()=>{if(confirm("Quit this test without submitting?")){clearInterval(timerId);exam=null;show("mock")}};
+$("#exam-submit").onclick=()=>{
+  const left=exam.answers.filter(a=>a===null).length;
+  if(left&&!confirm(left+" question(s) unattempted. Submit anyway?"))return;
+  submitExam(false);
+};
+async function submitExam(auto){
+  clearInterval(timerId);
+  const t=exam.test;let score=0,correct=0,wrong=0,skipped=0;
+  const review=t.questions.map((q,i)=>{
+    const chosen=exam.answers[i],marks=q.marks??t.marksPerQuestion??2,neg=q.negative??t.negativeMarking??0.5;
+    let delta=0,verdict="skipped";
+    if(chosen===null)skipped++;
+    else if(chosen===q.answer){correct++;delta=marks;verdict="correct"}
+    else{wrong++;delta=-neg;verdict="wrong"}
+    score+=delta;
+    return {...q,chosen,delta,verdict};
+  });
+  score=Math.round(score*100)/100;
+  const max=t.questions.reduce((n,q)=>n+(q.marks??t.marksPerQuestion??2),0);
+  const result={id:"r-"+Date.now(),testId:t.id,title:t.title,type:t.type,score,max,correct,wrong,skipped,
+    total:t.questions.length,answers:exam.answers,review,autoSubmitted:!!auto,
+    timeTakenSeconds:Math.round((Date.now()-exam.startedAt)/1000),submittedAt:new Date().toISOString()};
+  const local=store.get(LS.results,[]);local.unshift(result);store.set(LS.results,local.slice(0,100));
+  if(localStorage.getItem(LS.token)){
+    try{await api("/api/submit",{method:"POST",body:JSON.stringify({attemptId:exam.attemptId,testId:t.id,title:t.title,answers:exam.answers,score,max,correct,wrong,skipped,total:t.questions.length,review:review.map(r=>({id:r.id,question:r.question,options:r.options,answer:r.answer,chosen:r.chosen,explanation:r.explanation,verdict:r.verdict,delta:r.delta}))})})}
+    catch(e){toast("Saved on this device. Server save failed: "+e.message)}
+  }
+  renderResult(result);exam=null;show("result");
+}
+function renderResult(r){
+  $("#result-title").textContent=r.title;
+  $("#result-score").textContent=r.score;
+  $("#result-max").textContent="out of "+r.max+" marks";
+  $("#result-ring").style.setProperty("--pct",Math.max(0,Math.min(100,r.max?r.score/r.max*100:0)));
+  $("#result-stats").innerHTML=`
+    <div><strong>${r.correct}</strong><span>Correct</span></div>
+    <div><strong>${r.wrong}</strong><span>Wrong</span></div>
+    <div><strong>${r.skipped}</strong><span>Skipped</span></div>
+    <div><strong>${r.total?Math.round(r.correct/r.total*100):0}%</strong><span>Accuracy</span></div>`;
+  $("#result-again").onclick=()=>startExam(r.testId);
+  $("#result-review").innerHTML=r.review.map((q,i)=>`
+    <article class="card review-card ${q.verdict}">
+      <p class="verdict ${q.verdict==="correct"?"ok":q.verdict==="wrong"?"bad":"skip"}">
+        Q${i+1} · ${q.verdict==="correct"?"✓ Correct":q.verdict==="wrong"?"✗ Wrong":"— Skipped"} · ${q.delta>0?"+":""}${q.delta} marks${q.topic?" · "+esc(q.topic):""}</p>
+      <h3>${esc(q.question)}</h3>
+      <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":j===q.chosen?"chosen-wrong":""}">${esc(o)}${j===q.answer?" ✓":""}${j===q.chosen&&j!==q.answer?" (your answer)":""}</li>`).join("")}</ol>
+      <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
+    </article>`).join("");
+}
+
+/* ---------- My Results ---------- */
+async function renderResults(){
+  let rows=store.get(LS.results,[]);
+  if(localStorage.getItem(LS.token)){
+    try{const d=await api("/api/results");if(Array.isArray(d.results)&&d.results.length){
+      const ids=new Set(rows.map(r=>r.id));
+      rows=[...rows,...d.results.filter(r=>!ids.has(r.id))].sort((a,b)=>String(b.submittedAt).localeCompare(String(a.submittedAt)));
+    }}catch{/* local results still shown */}
+  }
+  $("#results-list").innerHTML=rows.length?rows.map(r=>`
+    <div class="result-row"><div><strong>${esc(r.title)}</strong><br>
+    <span class="muted">${new Date(r.submittedAt).toLocaleString()} · ${r.correct} correct · ${r.wrong} wrong · ${r.skipped} skipped</span></div>
+    <span class="score-pill">${r.score} / ${r.max}</span></div>`).join("")
+    :'<p class="muted">No attempts yet. Start a mock test to see your first result.</p>';
+}
+
+/* ---------- Account: Login + Register on one screen ---------- */
+function setAuthMode(mode){
+  authMode=mode;
+  $("#tab-login").classList.toggle("active",mode==="login");
+  $("#tab-register").classList.toggle("active",mode==="register");
+  $("#field-name").hidden=mode!=="register";
+  $("#auth-submit").textContent=mode==="register"?"Create Account":"Login";
+  $("#auth-form").password.autocomplete=mode==="register"?"new-password":"current-password";
+  $("#auth-msg").textContent="";
+}
+$("#tab-login").onclick=()=>setAuthMode("login");
+$("#tab-register").onclick=()=>setAuthMode("register");
+function updateAuthUI(){
+  const user=store.get(LS.user,null),signed=!!(user&&localStorage.getItem(LS.token));
+  $("#auth-form").hidden=signed;$(".auth-toggle").hidden=signed;$("#account-box").hidden=!signed;
+  if(signed){$("#account-name").textContent=user.name||"Student";$("#account-email").textContent=user.email||"";
+    $("#auth-status").textContent="You are signed in. Attempts and added tests are saved to your account."}
+  else if(!$("#auth-status").textContent.includes("not connected"))
+    $("#auth-status").textContent="You can attempt every mock without an account. Register or login here to save results to your account.";
+}
+$("#auth-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),msg=$("#auth-msg");
+  const payload={name:String(f.get("name")||"").trim(),email:String(f.get("email")||"").trim(),password:String(f.get("password")||"")};
+  if(authMode==="register"&&!payload.name){msg.className="form-msg err";msg.textContent="Please enter your full name.";return}
+  msg.className="form-msg";msg.textContent=authMode==="register"?"Creating your account…":"Logging in…";
+  try{
+    const d=await api(authMode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(payload)});
+    localStorage.setItem(LS.token,d.token);store.set(LS.user,d.user);
+    msg.className="form-msg ok";msg.textContent="Welcome, "+(d.user.name||"Student")+"!";
+    updateAuthUI();toast("Signed in successfully.");
+  }catch(err){msg.className="form-msg err";msg.textContent=err.message}
+});
+$("#logout-btn").onclick=()=>{localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);updateAuthUI();toast("Logged out.")};
+
+/* ---------- Add Mock Test ---------- */
+function parseQuestions(text){
+  return text.trim().split(/\n\s*\n/).map((block,i)=>{
+    const lines=block.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(lines.length<7)throw new Error("Question "+(i+1)+" needs 7 lines: question, 4 options, correct number, explanation.");
+    const ans=parseInt(lines[5],10);
+    if(!(ans>=1&&ans<=4))throw new Error("Question "+(i+1)+": correct option must be 1–4.");
+    return {id:"custom-q"+Date.now()+"-"+i,unit:null,topic:"Custom",question:lines[0],
+      options:lines.slice(1,5),answer:ans-1,explanation:lines.slice(6).join(" "),marks:2,negative:0.5};
+  });
+}
+$("#add-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),msg=$("#add-msg");
+  try{
+    const questions=parseQuestions(String(f.get("questions")||""));
+    const test={id:"custom-"+Date.now(),type:String(f.get("type")),unit:null,
+      title:String(f.get("title")).trim(),description:"Custom mock test added by you.",
+      durationMinutes:Math.min(180,Math.max(1,+f.get("duration")||15)),
+      marksPerQuestion:2,negativeMarking:0.5,questions};
+    if(localStorage.getItem(LS.token)){
+      const d=await api("/api/add-test",{method:"POST",body:JSON.stringify(test)});
+      serverTests.unshift(d.test||test);msg.textContent="Test added to your account and listed in Mock.";
+    }else{
+      const local=store.get(LS.custom,[]);local.unshift(test);store.set(LS.custom,local);
+      msg.textContent="Test saved on this device and listed in Mock. Login (in More → Account) to save tests to your account.";
+    }
+    msg.className="form-msg ok";mergeTests();renderTests();e.target.reset();toast("Mock test added.");
+  }catch(err){msg.className="form-msg err";msg.textContent=err.message}
+});
+
+/* ---------- Boot ---------- */
+loadData().then(()=>{
+  const h=location.hash.replace("#","");
+  if(["home","mock","mini","more"].includes(h))show(h);
+});
