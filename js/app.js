@@ -26,7 +26,7 @@ function show(view,moreTarget){
   history.replaceState(null,"","#"+view);
 }
 function showMore(name){
-  $$(".more-tab").forEach(t=>t.classList.toggle("active",t.dataset.more===name));
+  $$(".more-item").forEach(t=>t.classList.toggle("active",t.dataset.more===name));
   $$(".more-panel").forEach(p=>p.classList.toggle("active",p.id==="more-"+name));
   if(name==="results")renderResults();
   if(name==="admin")renderAdmin();
@@ -41,23 +41,24 @@ document.addEventListener("click",e=>{
 async function loadData(){
   try{seed=await (await fetch("data/tests.json")).json()}catch{seed={units:[],tests:[]}}
   try{const d=await api("/api/tests");serverTests=d.tests||[]}
-  catch(e){serverTests=[];$("#auth-status").textContent="Server storage is not connected yet ("+e.message+"). Seed mock tests are available read-only; results and new tests will be saved on this device."}
+  catch(e){serverTests=[];$("#auth-status").textContent="Server storage is not connected yet ("+e.message+"). Seed mock tests are available read-only; results will be saved on this device."}
   mergeTests();renderUnits();renderTests();updateAuthUI();
   const q=seed.tests.reduce((n,t)=>n+t.questions.length,0);
   $("#stat-tests").textContent=seed.tests.length;$("#stat-questions").textContent=q;
 }
 function mergeTests(){
-  const local=store.get(LS.custom,[]);
   const byId=new Map();
-  [...seed.tests,...serverTests,...local].forEach(t=>byId.set(t.id,t));
+  [...seed.tests,...serverTests].forEach(t=>byId.set(t.id,t));
   tests=[...byId.values()].filter(t=>!t.deleted);
 }
 function renderUnits(){
-  $("#units-grid").innerHTML=seed.units.map(u=>`
+  const html=seed.units.map(u=>`
     <article class="unit-card"><span class="unit-no">UNIT ${u.unit}</span>
     <h3>${esc(u.title)}</h3>
     <ul>${u.topics.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
     <button class="btn ghost" data-start="mini-${u.unit}">Start Mini Mock ${u.unit}</button></article>`).join("");
+  $("#units-grid").innerHTML=html;
+  const mg=$("#more-units-grid");if(mg)mg.innerHTML=html;
 }
 function testCard(t){
   const mins=t.durationMinutes||Math.max(5,t.questions.length*2);
@@ -201,9 +202,15 @@ $("#tab-register").onclick=()=>setAuthMode("register");
 function updateAuthUI(){
   const user=store.get(LS.user,null),signed=!!(user&&localStorage.getItem(LS.token));
   $("#auth-form").hidden=signed;$(".auth-toggle").hidden=signed;$("#account-box").hidden=!signed;
-  $("#admin-tab").hidden=!(signed&&user.role==="admin");
+  $("#admin-group").hidden=!(signed&&user.role==="admin");
+  const pname=signed?(user.name||"Student"):"Guest Student";
+  $("#profile-name").textContent=pname;
+  $("#profile-email").textContent=signed?(user.email||""):"Login to save your results to your account";
+  $("#profile-avatar").textContent=pname.trim().charAt(0).toUpperCase()||"G";
+  $("#profile-role").hidden=!(signed&&user.role==="admin");
+  $("#profile-action").textContent=signed?"My Account":"Login / Register";
   if(signed){$("#account-name").textContent=(user.name||"Student")+(user.role==="admin"?" · Admin":"");$("#account-email").textContent=user.email||"";
-    $("#auth-status").textContent="You are signed in. Attempts and added tests are saved to your account."}
+    $("#auth-status").textContent="You are signed in. Attempts and results are saved to your account."}
   else if(!$("#auth-status").textContent.includes("not connected"))
     $("#auth-status").textContent="You can attempt every mock without an account. Register or login here to save results to your account.";
 }
@@ -223,7 +230,7 @@ $("#auth-form").addEventListener("submit",async e=>{
 });
 $("#logout-btn").onclick=()=>{localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);updateAuthUI();showMore("account");toast("Logged out.")};
 
-/* ---------- Add Mock Test ---------- */
+/* ---------- Question block parser (Admin Panel only) ---------- */
 function parseQuestions(text){
   return text.trim().split(/\n\s*\n/).map((block,i)=>{
     const lines=block.split("\n").map(s=>s.trim()).filter(Boolean);
@@ -234,25 +241,6 @@ function parseQuestions(text){
       options:lines.slice(1,5),answer:ans-1,explanation:lines.slice(6).join(" "),marks:2,negative:0.5};
   });
 }
-$("#add-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const f=new FormData(e.target),msg=$("#add-msg");
-  try{
-    const questions=parseQuestions(String(f.get("questions")||""));
-    const test={id:"custom-"+Date.now(),type:String(f.get("type")),unit:null,
-      title:String(f.get("title")).trim(),description:"Custom mock test added by you.",
-      durationMinutes:Math.min(180,Math.max(1,+f.get("duration")||15)),
-      marksPerQuestion:2,negativeMarking:0.5,questions};
-    if(localStorage.getItem(LS.token)){
-      const d=await api("/api/add-test",{method:"POST",body:JSON.stringify(test)});
-      serverTests.unshift(d.test||test);msg.textContent="Test added to your account and listed in Mock.";
-    }else{
-      const local=store.get(LS.custom,[]);local.unshift(test);store.set(LS.custom,local);
-      msg.textContent="Test saved on this device and listed in Mock. Login (in More → Account) to save tests to your account.";
-    }
-    msg.className="form-msg ok";mergeTests();renderTests();e.target.reset();toast("Mock test added.");
-  }catch(err){msg.className="form-msg err";msg.textContent=err.message}
-});
 
 
 /* ---------- Admin Panel (role: admin only) ---------- */
@@ -311,7 +299,6 @@ document.addEventListener("click",async e=>{
     if(!confirm("Delete test \""+(t?t.title:del.dataset.adminDelete)+"\" for everyone?"))return;
     try{await api("/api/admin-tests",{method:"DELETE",body:JSON.stringify({id:del.dataset.adminDelete})});
       serverTests=serverTests.filter(x=>x.id!==del.dataset.adminDelete);
-      const local=store.get(LS.custom,[]).filter(x=>x.id!==del.dataset.adminDelete);store.set(LS.custom,local);
       // seed test: keep a tombstone locally until next load fetches it from server
       serverTests.push({id:del.dataset.adminDelete,deleted:true,questions:[]});
       mergeTests();renderTests();renderAdmin();toast("Test deleted.");
