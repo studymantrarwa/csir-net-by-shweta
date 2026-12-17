@@ -173,6 +173,14 @@ async function requireAdmin(req, res) {
   if (!isAdminUser(user)) { send(res, 403, { error: "Admin access only." }); return null; }
   return user;
 }
+/* Real CSIR NET Grand Mock structure. Counts are fixed by the exam pattern;
+   attempt limits / marks / negative marking may be adjusted by the admin. */
+const GRAND_PARTS = [
+  { key: "A", title: "Part A — General Aptitude", total: 20, attemptLimit: 15, marks: 2, negative: 0.5 },
+  { key: "B", title: "Part B — Subject", total: 50, attemptLimit: 35, marks: 2, negative: 0.5 },
+  { key: "C", title: "Part C — Subject Analytical", total: 75, attemptLimit: 25, marks: 4, negative: 1 },
+];
+
 /* Validate + normalise a test payload (shared by add-test / admin-tests). Returns {test} or {error}. */
 function normalizeTest(b, existing) {
   const title = String((b && b.title) || "").trim();
@@ -181,7 +189,7 @@ function normalizeTest(b, existing) {
   for (let i = 0; i < b.questions.length; i++) {
     const q = b.questions[i];
     if (!q || !String(q.question || "").trim() || !Array.isArray(q.options) || q.options.length !== 4 ||
-        q.options.some((o) => !String(o).trim()) || !(q.answer >= 0 && q.answer <= 3))
+        q.options.some((o) => !String(o).trim()) || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3)
       return { error: "Question " + (i + 1) + " must have a question, 4 options and a correct answer (0-3)." };
   }
   const unit = b.unit === null || b.unit === undefined || b.unit === "" ? null : Number(b.unit);
@@ -193,6 +201,7 @@ function normalizeTest(b, existing) {
   const part = partRaw === undefined || partRaw === null || partRaw === "" ? undefined
     : (typeof partRaw === "number" ? partRaw : String(partRaw).trim().slice(0, 20));
   const grandRaw = pick("grand");
+  const isGrand = !!grandRaw;
   const maxMarksRaw = Number(pick("maxMarks"));
   const attemptLimitRaw = pick("attemptLimit");
   const attemptLimit = attemptLimitRaw === undefined ? undefined
@@ -207,41 +216,105 @@ function normalizeTest(b, existing) {
       .map((s) => JSON.parse(JSON.stringify(s)));
     if (JSON.stringify(sections).length > 20000) sections = undefined;
   }
+
+  /* Grand Mock: canonical Part A/B/C sections + exact question counts.
+     The builder sends sections, but the server never trusts them blindly:
+     totals are forced to 20/50/75 and every question's part is counted. */
+  let grandSections = null, grandMaxMarks = null;
+  if (isGrand) {
+    const given = {};
+    (Array.isArray(sections) ? sections : []).forEach((s) => {
+      const k = String(s.key || "").trim().toUpperCase();
+      if (k) given[k] = s;
+    });
+    grandSections = [];
+    for (const def of GRAND_PARTS) {
+      const g = given[def.key] || {};
+      const attempt = g.attemptLimit === undefined ? def.attemptLimit : Number(g.attemptLimit);
+      const marks = g.marks === undefined ? def.marks : Number(g.marks);
+      const negative = g.negative === undefined ? def.negative : Number(g.negative);
+      if (!Number.isInteger(attempt) || attempt < 1 || attempt > def.total)
+        return { error: "Part " + def.key + " attempt limit 1–" + def.total + " ke beech hona chahiye." };
+      if (!Number.isFinite(marks) || marks <= 0 || marks > 20)
+        return { error: "Part " + def.key + " marks sahi daalo (0 se zyada)." };
+      if (!Number.isFinite(negative) || negative < 0 || negative > marks)
+        return { error: "Part " + def.key + " negative marking 0 se marks ke beech honi chahiye." };
+      grandSections.push({
+        key: def.key,
+        title: String(g.title || def.title).trim().slice(0, 80) || def.title,
+        total: def.total, attemptLimit: attempt, marks, negative,
+      });
+    }
+    const counts = { A: 0, B: 0, C: 0 };
+    for (let i = 0; i < b.questions.length; i++) {
+      const k = String(b.questions[i].part || "").trim().toUpperCase();
+      if (!counts.hasOwnProperty(k))
+        return { error: "Grand Mock question " + (i + 1) + " ka Part A, B ya C hona chahiye." };
+      counts[k]++;
+    }
+    const bad = GRAND_PARTS.filter((d) => counts[d.key] !== d.total);
+    if (bad.length)
+      return { error: "Grand Mock me Part A 20, Part B 50, Part C 75 questions chahiye. Abhi: " +
+        GRAND_PARTS.map((d) => "Part " + d.key + " " + counts[d.key] + "/" + d.total).join(", ") + "." };
+    grandMaxMarks = Math.round(grandSections.reduce((n, s) => n + s.attemptLimit * s.marks, 0) * 100) / 100;
+    sections = grandSections;
+  }
+  const sectionByKey = {};
+  (grandSections || []).forEach((s) => { sectionByKey[s.key] = s; });
+  const durationRaw = b.durationMinutes === undefined
+    ? (existing && existing.durationMinutes) : b.durationMinutes;
+  const seenQids = new Set();
   const test = {
     ...(existing || {}),
     id: (existing && existing.id) || String(b.id || "") || newId("custom"),
-    type: b.type === "mini" ? "mini" : "full",
-    unit: Number.isFinite(unit) ? unit : null,
+    type: isGrand ? "full" : (b.type === "mini" ? "mini" : "full"),
+    unit: isGrand ? null : (Number.isFinite(unit) ? unit : null),
     title,
-    description: String(b.description || (existing && existing.description) || "Custom mock test."),
-    durationMinutes: Math.min(180, Math.max(1, Number(b.durationMinutes) || 15)),
-    marksPerQuestion: Number(b.marksPerQuestion) || 2,
-    negativeMarking: b.negativeMarking === undefined ? 0.5 : Number(b.negativeMarking),
-    ...(part !== undefined ? { part } : {}),
-    ...(grandRaw !== undefined ? { grand: !!grandRaw } : {}),
-    ...(Number.isFinite(maxMarksRaw) && maxMarksRaw > 0 ? { maxMarks: maxMarksRaw } : {}),
+    description: String(b.description || (existing && existing.description) ||
+      (isGrand
+        ? "Real CSIR NET pattern: Part A 20 General Aptitude (attempt any 15, +2 / -0.5), Part B 50 Subject (attempt any 35, +2 / -0.5), Part C 75 Subject Analytical (attempt any 25, +4 / -1). 200 marks, 3 hours."
+        : "Custom mock test.")),
+    durationMinutes: Math.min(180, Math.max(1, Number(durationRaw) || (isGrand ? 180 : 15))),
+    marksPerQuestion: isGrand ? grandSections[0].marks : (Number(b.marksPerQuestion) || 2),
+    negativeMarking: isGrand ? grandSections[0].negative
+      : (b.negativeMarking === undefined ? 0.5 : Number(b.negativeMarking)),
+    ...(part !== undefined && !isGrand ? { part } : {}),
+    ...(grandRaw !== undefined ? { grand: isGrand } : {}),
+    ...(isGrand ? { maxMarks: grandMaxMarks }
+      : (Number.isFinite(maxMarksRaw) && maxMarksRaw > 0 ? { maxMarks: maxMarksRaw } : {})),
     ...(sections !== undefined ? { sections } : {}),
-    ...(attemptLimit !== undefined ? { attemptLimit } : {}),
-    questions: b.questions.map((q, i) => ({
-      id: String(q.id || "q" + (i + 1)),
-      unit: q.unit === undefined ? (Number.isFinite(unit) ? unit : null) : q.unit,
-      topic: String(q.topic || "Custom"),
-      question: String(q.question),
-      options: q.options.map(String),
-      answer: q.answer,
-      explanation: String(q.explanation || ""),
-      marks: Number(q.marks) || 2,
-      negative: q.negative === undefined ? 0.5 : Number(q.negative),
-      ...(q.pattern ? { pattern: String(q.pattern) } : {}),
-      ...(q.part !== undefined && q.part !== null && q.part !== ""
-        ? { part: typeof q.part === "number" ? q.part : String(q.part).trim().slice(0, 20) } : {}),
-    })),
+    ...(attemptLimit !== undefined && !isGrand ? { attemptLimit } : {}),
+    questions: b.questions.map((q, i) => {
+      const qPart = q.part === undefined || q.part === null || q.part === "" ? null
+        : (typeof q.part === "number" ? q.part : String(q.part).trim().toUpperCase().slice(0, 20));
+      const sec = isGrand ? sectionByKey[qPart] : null;
+      let qid = String(q.id || "q" + (i + 1));
+      if (seenQids.has(qid)) { let n = 2; while (seenQids.has(qid + "-" + n)) n++; qid = qid + "-" + n; }
+      seenQids.add(qid);
+      const qUnit = q.unit === undefined || q.unit === null || q.unit === ""
+        ? (isGrand ? (qPart === "A" ? 0 : null) : (Number.isFinite(unit) ? unit : null))
+        : (Number.isFinite(Number(q.unit)) ? Number(q.unit) : null);
+      return {
+        id: qid,
+        unit: qUnit,
+        topic: String(q.topic || (isGrand && qPart === "A" ? "General Aptitude" : "Custom")),
+        question: String(q.question).trim(),
+        options: q.options.map((o) => String(o).trim()),
+        answer: q.answer,
+        explanation: String(q.explanation || ""),
+        marks: sec ? sec.marks : (Number(q.marks) || 2),
+        negative: sec ? sec.negative : (q.negative === undefined ? 0.5 : Number(q.negative)),
+        ...(q.pattern ? { pattern: String(q.pattern) } : {}),
+        ...(qPart !== null ? { part: qPart } : {}),
+      };
+    }),
     updatedAt: new Date().toISOString(),
   };
   // Explicitly cleared fields must not survive via the ...(existing) spread.
-  if (b.part === null || b.part === "") delete test.part;
-  if (b.sections === null) delete test.sections;
-  if (b.maxMarks === null || b.maxMarks === "") delete test.maxMarks;
+  if (b.part === null || b.part === "" || isGrand) delete test.part;
+  if (b.sections === null && !isGrand) delete test.sections;
+  if ((b.maxMarks === null || b.maxMarks === "") && !isGrand) delete test.maxMarks;
+  if (b.grand === false) { delete test.sections; delete test.maxMarks; delete test.attemptLimit; }
   return { test };
 }
 const cleanEmail = (e) => String(e || "").trim().toLowerCase();
@@ -250,6 +323,6 @@ const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 module.exports = {
   readCollection, writeCollection, hashPassword, verifyPassword, createSession,
   authUser, publicUser, send, readBody, handler, requireUser, requireAdmin,
-  adminEmails, isEnvAdmin, roleOf, isAdminUser, normalizeTest,
+  adminEmails, isEnvAdmin, roleOf, isAdminUser, normalizeTest, GRAND_PARTS,
   newId, cleanEmail, validEmail,
 };
