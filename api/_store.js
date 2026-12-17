@@ -19,7 +19,7 @@ function blobConfig() {
     err.status = 503; err.code = "BLOB_TOKEN_MISSING";
     throw err;
   }
-  return { token, access: (process.env.BLOB_ACCESS || "private").toLowerCase() };
+  return { token, access: "private" };
 }
 
 async function blobFetch(url, options = {}) {
