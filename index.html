@@ -93,6 +93,7 @@
       <button type="button" class="more-tab" data-more="guide">Exam Guide</button>
       <button type="button" class="more-tab" data-more="info">Information</button>
       <button type="button" class="more-tab" data-more="privacy">Privacy</button>
+      <button type="button" class="more-tab" data-more="admin" id="admin-tab" hidden>Admin Panel</button>
     </div>
 
     <!-- Account: Login + Register combined single screen -->
@@ -200,6 +201,45 @@
           <li>My Results history and an Add Mock Test tool for your own practice sets.</li>
         </ul>
         <p class="muted">Seed questions are previous-year-pattern practice questions written in CSIR NET Life Science style; they are not reproduced official question papers. CSIR and NTA are the official authorities for the examination, syllabus and notifications.</p>
+      </div>
+    </div>
+
+
+    <!-- Admin Panel (admin role only) -->
+    <div class="more-panel" id="more-admin">
+      <div class="card">
+        <h3>Admin Panel</h3>
+        <p class="muted" id="admin-summary">Loading admin data…</p>
+        <div class="admin-actions">
+          <button class="btn primary" type="button" id="admin-new-test">+ New Mock Test</button>
+          <button class="btn ghost" type="button" id="admin-refresh">Refresh</button>
+        </div>
+        <h4 class="admin-h">Mock Tests — edit / update / delete</h4>
+        <div id="admin-tests-list"><p class="muted">Loading tests…</p></div>
+        <form id="admin-test-form" hidden>
+          <h4 class="admin-h" id="admin-form-title">Edit Test</h4>
+          <input type="hidden" name="id">
+          <label>Test title<input name="title" required placeholder="Test title"></label>
+          <label>Description<input name="description" placeholder="Short description"></label>
+          <div class="form-row">
+            <label>Type<select name="type"><option value="full">Mock</option><option value="mini">Mini Mock</option></select></label>
+            <label>Unit (1–13, blank for full)<input name="unit" type="number" min="1" max="13" placeholder="—"></label>
+            <label>Duration (minutes)<input name="duration" type="number" min="1" max="180" value="15" required></label>
+          </div>
+          <label>Questions (one block per question, blank line between blocks)
+            <textarea name="questions" rows="14" required placeholder="Question line&#10;Option 1&#10;Option 2&#10;Option 3&#10;Option 4&#10;2&#10;Explanation line"></textarea>
+          </label>
+          <p class="muted small">Format per block: question, 4 options, correct option number (1–4), explanation. Editing a seed test saves your updated version for everyone.</p>
+          <div class="admin-actions">
+            <button class="btn primary" type="submit" id="admin-save">Save / Update Test</button>
+            <button class="btn ghost" type="button" id="admin-cancel">Cancel</button>
+          </div>
+          <p class="form-msg" id="admin-msg" role="status"></p>
+        </form>
+        <h4 class="admin-h">Registered Users</h4>
+        <div id="admin-users-list"><p class="muted">Loading users…</p></div>
+        <h4 class="admin-h">All Results</h4>
+        <div id="admin-results-list"><p class="muted">Loading results…</p></div>
       </div>
     </div>
 

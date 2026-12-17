@@ -101,3 +101,8 @@ vercel dev
   a real database (e.g. Postgres) would be the next step.
 - Scores are computed in the browser and stored on submit; seed answers ship in
   `data/tests.json` for the read-only fallback and instant explanations.
+
+## Admin Panel
+- Admin emails: env `ADMIN_EMAILS` (comma-separated), default `studymantrarwa@gmail.com`. Registering/logging in with that email automatically gets role `admin`.
+- Admin sees **More → Admin Panel**: add/edit/update/delete mock tests (seed tests too — edits save as server overrides, deletes as tombstones), view registered users, promote/remove admin, view all results.
+- APIs: `api/admin-tests.js` (GET/POST/PUT/DELETE), `api/admin-users.js` (GET/POST role), `api/admin-results.js` (GET) — all guarded by `requireAdmin` in `api/_store.js`.
