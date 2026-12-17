@@ -196,3 +196,24 @@ select option{color:#111}
 .btn.small{padding:8px 14px;font-size:14px}
 .btn.danger{background:transparent;border:1px solid #fb7185;color:#fb7185}
 .role-pill{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.4);font-weight:800;padding:4px 12px;border-radius:999px;font-size:13px}
+
+/* More — premium profile + grouped menu */
+.profile-card{display:flex;align-items:center;gap:18px;background:linear-gradient(130deg,rgba(20,184,166,.22),rgba(59,130,246,.18) 55%,rgba(139,92,246,.22));border:1px solid var(--line);border-radius:24px;padding:22px 24px;margin-bottom:22px;box-shadow:var(--shadow);animation:fadeUp .5s ease both;flex-wrap:wrap}
+.profile-avatar{flex:0 0 68px;height:68px;border-radius:22px;background:var(--grad);display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff;box-shadow:0 12px 28px rgba(59,130,246,.45)}
+.profile-info{flex:1;min-width:180px;display:flex;flex-direction:column;gap:3px}
+.profile-info strong{font-size:21px}
+.profile-info span{color:var(--muted);font-size:14px;word-break:break-all}
+.profile-info .role-pill{align-self:flex-start;margin-top:4px}
+.more-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:22px}
+.more-group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;backdrop-filter:blur(10px);animation:fadeUp .55s ease both}
+.more-group h3{margin:0 0 12px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.more-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:rgba(255,255,255,.045);border:1px solid transparent;color:var(--text);font:inherit;padding:14px;border-radius:16px;cursor:pointer;transition:.22s;margin-bottom:10px}
+.more-item:last-child{margin-bottom:0}
+.more-item:hover{transform:translateY(-2px);border-color:rgba(20,184,166,.5);background:rgba(255,255,255,.08)}
+.more-item.active{background:linear-gradient(120deg,rgba(20,184,166,.22),rgba(139,92,246,.22));border-color:rgba(59,130,246,.6)}
+.more-icon{flex:0 0 46px;height:46px;border-radius:14px;background:rgba(255,255,255,.09);display:grid;place-items:center;font-size:21px}
+.more-item strong{display:block;font-size:16px}
+.more-item small{color:var(--muted);font-size:13px}
+.more-arrow{margin-left:auto;font-size:24px;color:var(--muted)}
+.admin-group{border-color:rgba(74,222,128,.45)}
+@media (max-width:680px){.profile-card{padding:18px}.profile-avatar{flex-basis:56px;height:56px;font-size:25px}.more-groups{grid-template-columns:1fr}}
