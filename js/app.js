@@ -29,6 +29,7 @@ function showMore(name){
   $$(".more-tab").forEach(t=>t.classList.toggle("active",t.dataset.more===name));
   $$(".more-panel").forEach(p=>p.classList.toggle("active",p.id==="more-"+name));
   if(name==="results")renderResults();
+  if(name==="admin")renderAdmin();
 }
 document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-nav]");if(nav){show(nav.dataset.nav,nav.dataset.moreTarget);return}
@@ -49,7 +50,7 @@ function mergeTests(){
   const local=store.get(LS.custom,[]);
   const byId=new Map();
   [...seed.tests,...serverTests,...local].forEach(t=>byId.set(t.id,t));
-  tests=[...byId.values()];
+  tests=[...byId.values()].filter(t=>!t.deleted);
 }
 function renderUnits(){
   $("#units-grid").innerHTML=seed.units.map(u=>`
@@ -200,7 +201,8 @@ $("#tab-register").onclick=()=>setAuthMode("register");
 function updateAuthUI(){
   const user=store.get(LS.user,null),signed=!!(user&&localStorage.getItem(LS.token));
   $("#auth-form").hidden=signed;$(".auth-toggle").hidden=signed;$("#account-box").hidden=!signed;
-  if(signed){$("#account-name").textContent=user.name||"Student";$("#account-email").textContent=user.email||"";
+  $("#admin-tab").hidden=!(signed&&user.role==="admin");
+  if(signed){$("#account-name").textContent=(user.name||"Student")+(user.role==="admin"?" · Admin":"");$("#account-email").textContent=user.email||"";
     $("#auth-status").textContent="You are signed in. Attempts and added tests are saved to your account."}
   else if(!$("#auth-status").textContent.includes("not connected"))
     $("#auth-status").textContent="You can attempt every mock without an account. Register or login here to save results to your account.";
@@ -215,10 +217,11 @@ $("#auth-form").addEventListener("submit",async e=>{
     const d=await api(authMode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(payload)});
     localStorage.setItem(LS.token,d.token);store.set(LS.user,d.user);
     msg.className="form-msg ok";msg.textContent="Welcome, "+(d.user.name||"Student")+"!";
-    updateAuthUI();toast("Signed in successfully.");
+    try{const me=await api("/api/me");if(me.user){store.set(LS.user,me.user);d.user=me.user}}catch{}
+    updateAuthUI();toast(d.user.role==="admin"?"Signed in as Admin. Admin Panel is in More.":"Signed in successfully.");
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
 });
-$("#logout-btn").onclick=()=>{localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);updateAuthUI();toast("Logged out.")};
+$("#logout-btn").onclick=()=>{localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);updateAuthUI();showMore("account");toast("Logged out.")};
 
 /* ---------- Add Mock Test ---------- */
 function parseQuestions(text){
@@ -251,8 +254,100 @@ $("#add-form").addEventListener("submit",async e=>{
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
 });
 
+
+/* ---------- Admin Panel (role: admin only) ---------- */
+const isAdmin=()=>{const u=store.get(LS.user,null);return !!(u&&u.role==="admin"&&localStorage.getItem(LS.token))};
+let adminEditing=null;
+function serializeQuestions(t){
+  return t.questions.map(q=>[q.question,...q.options,String(q.answer+1),q.explanation||""].join("\n")).join("\n\n");
+}
+async function renderAdmin(){
+  if(!isAdmin()){$("#admin-summary").textContent="Admin access only. Login with an admin account.";return}
+  try{
+    const [u,r]=await Promise.all([api("/api/admin-users"),api("/api/admin-results")]);
+    $("#admin-summary").textContent=`${tests.length} mock tests · ${u.users.length} registered users · ${r.results.length} submitted attempts. Edit any test below — seed tests included; your update replaces it for everyone.`;
+    $("#admin-tests-list").innerHTML=tests.map(t=>`
+      <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
+      <span class="muted">${t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Full Mock"} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min · id: ${esc(t.id)}</span></div>
+      <div class="admin-row-actions">
+        <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">Edit</button>
+        <button class="btn danger small" type="button" data-admin-delete="${esc(t.id)}">Delete</button>
+      </div></div>`).join("")||'<p class="muted">No tests.</p>';
+    $("#admin-users-list").innerHTML=u.users.map(x=>`
+      <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
+      <span class="muted">${esc(x.email)} · ${x.attempts} attempt(s) · joined ${new Date(x.createdAt).toLocaleDateString()}</span></div>
+      ${x.envAdmin?'<span class="muted small">Permanent admin</span>':
+        x.role==="admin"
+          ?`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="student">Remove Admin</button>`
+          :`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="admin">Make Admin</button>`}
+      </div>`).join("")||'<p class="muted">No users yet.</p>';
+    $("#admin-results-list").innerHTML=r.results.length?r.results.slice(0,100).map(x=>`
+      <div class="result-row"><div><strong>${esc(x.title)}</strong><br>
+      <span class="muted">${esc(x.userName)} · ${esc(x.userEmail)} · ${new Date(x.submittedAt).toLocaleString()} · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped</span></div>
+      <span class="score-pill">${x.score} / ${x.max}</span></div>`).join("")
+      :'<p class="muted">No submitted attempts yet.</p>';
+  }catch(e){$("#admin-summary").textContent="Admin data load failed: "+e.message}
+}
+function openAdminForm(t){
+  adminEditing=t||null;
+  const f=$("#admin-test-form");f.hidden=false;
+  $("#admin-form-title").textContent=t?"Edit Test — "+t.title:"New Mock Test";
+  f.id.value=t?t.id:"";f.title.value=t?t.title:"";f.description.value=t?(t.description||""):"";
+  f.type.value=t?t.type:"full";f.unit.value=t&&t.unit!=null?t.unit:"";
+  f.duration.value=t?(t.durationMinutes||15):15;
+  f.questions.value=t?serializeQuestions(t):"";
+  $("#admin-msg").textContent="";
+  f.scrollIntoView({behavior:"smooth"});
+}
+$("#admin-new-test").onclick=()=>openAdminForm(null);
+$("#admin-refresh").onclick=()=>renderAdmin();
+$("#admin-cancel").onclick=()=>{$("#admin-test-form").hidden=true;adminEditing=null};
+document.addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-admin-edit]");
+  if(ed){const t=tests.find(x=>x.id===ed.dataset.adminEdit);if(t)openAdminForm(t);return}
+  const del=e.target.closest("[data-admin-delete]");
+  if(del){
+    const t=tests.find(x=>x.id===del.dataset.adminDelete);
+    if(!confirm("Delete test \""+(t?t.title:del.dataset.adminDelete)+"\" for everyone?"))return;
+    try{await api("/api/admin-tests",{method:"DELETE",body:JSON.stringify({id:del.dataset.adminDelete})});
+      serverTests=serverTests.filter(x=>x.id!==del.dataset.adminDelete);
+      const local=store.get(LS.custom,[]).filter(x=>x.id!==del.dataset.adminDelete);store.set(LS.custom,local);
+      // seed test: keep a tombstone locally until next load fetches it from server
+      serverTests.push({id:del.dataset.adminDelete,deleted:true,questions:[]});
+      mergeTests();renderTests();renderAdmin();toast("Test deleted.");
+    }catch(err){toast("Delete failed: "+err.message)}
+    return;
+  }
+  const role=e.target.closest("[data-admin-role]");
+  if(role){
+    try{await api("/api/admin-users",{method:"POST",body:JSON.stringify({userId:role.dataset.adminRole,role:role.dataset.role})});
+      toast(role.dataset.role==="admin"?"User promoted to Admin.":"Admin access removed.");renderAdmin();
+    }catch(err){toast(err.message)}
+  }
+});
+$("#admin-test-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),msg=$("#admin-msg");
+  try{
+    let questions=parseQuestions(String(f.get("questions")||""));
+    if(adminEditing)questions=questions.map((q,i)=>{const o=adminEditing.questions[i];
+      return o?{...q,id:o.id,unit:o.unit,topic:o.topic,marks:o.marks??2,negative:o.negative??0.5,...(o.pattern?{pattern:o.pattern}:{})}:q});
+    const payload={id:String(f.get("id")||""),title:String(f.get("title")).trim(),
+      description:String(f.get("description")||"").trim(),type:String(f.get("type")),
+      unit:f.get("unit")===""?null:+f.get("unit"),durationMinutes:+f.get("duration")||15,questions};
+    const d=payload.id
+      ?await api("/api/admin-tests",{method:"PUT",body:JSON.stringify(payload)})
+      :await api("/api/admin-tests",{method:"POST",body:JSON.stringify(payload)});
+    serverTests=[d.test,...serverTests.filter(x=>x.id!==d.test.id)];
+    mergeTests();renderTests();
+    msg.className="form-msg ok";msg.textContent="Test saved and updated for everyone.";
+    toast("Test updated.");$("#admin-test-form").hidden=true;adminEditing=null;renderAdmin();
+  }catch(err){msg.className="form-msg err";msg.textContent=err.message}
+});
+
 /* ---------- Boot ---------- */
-loadData().then(()=>{
+loadData().then(async()=>{
+  if(localStorage.getItem(LS.token)){try{const me=await api("/api/me");if(me.user){store.set(LS.user,me.user);updateAuthUI()}}catch{}}
   const h=location.hash.replace("#","");
   if(["home","mock","mini","more"].includes(h))show(h);
 });
