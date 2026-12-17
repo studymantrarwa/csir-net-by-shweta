@@ -1,0 +1,3225 @@
+{
+ "brand": "CSIR NET BY SHWETA",
+ "directedBy": "Shweta Mishra",
+ "subject": "CSIR NET Life Science",
+ "note": "Seed questions are previous-year-pattern practice questions written in CSIR NET Life Science style with explanations; they are not reproduced official question papers.",
+ "units": [
+  {
+   "unit": 1,
+   "title": "Molecules and their Interaction Relevant to Biology",
+   "topics": [
+    "Atomic structure & bonding",
+    "pH, buffers & bioenergetics",
+    "Proteins, enzymes & kinetics",
+    "Carbohydrates, lipids & nucleic acids",
+    "Vitamins & cofactors"
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Cellular Organization",
+   "topics": [
+    "Membrane structure & transport",
+    "Organelles & protein targeting",
+    "Cytoskeleton & cell junctions",
+    "Nucleus & vesicular traffic"
+   ]
+  },
+  {
+   "unit": 3,
+   "title": "Fundamental Processes",
+   "topics": [
+    "DNA replication & repair",
+    "Transcription & RNA processing",
+    "Translation & gene regulation",
+    "Epigenetics & mutation"
+   ]
+  },
+  {
+   "unit": 4,
+   "title": "Cell Communication and Cell Signaling",
+   "topics": [
+    "GPCR & second messengers",
+    "RTK, MAPK & PI3K-Akt",
+    "Notch, Wnt & JAK-STAT",
+    "Apoptosis & cell death"
+   ]
+  },
+  {
+   "unit": 5,
+   "title": "Developmental Biology",
+   "topics": [
+    "Gametogenesis & fertilisation",
+    "Axis formation & morphogens",
+    "Hox genes & patterning",
+    "Stem cells & regeneration"
+   ]
+  },
+  {
+   "unit": 6,
+   "title": "System Physiology – Plant",
+   "topics": [
+    "Photosynthesis & photorespiration",
+    "Respiration & nitrogen assimilation",
+    "Plant hormones & photoreceptors",
+    "Water relations & transport"
+   ]
+  },
+  {
+   "unit": 7,
+   "title": "System Physiology – Animal",
+   "topics": [
+    "Cardiovascular & respiration",
+    "Excretion & endocrine system",
+    "Neurophysiology",
+    "Immunity & digestion"
+   ]
+  },
+  {
+   "unit": 8,
+   "title": "Inheritance Biology",
+   "topics": [
+    "Mendelian & gene interactions",
+    "Linkage & chromosome mapping",
+    "Sex determination & disorders",
+    "Population & bacterial genetics"
+   ]
+  },
+  {
+   "unit": 9,
+   "title": "Diversity of Life Forms",
+   "topics": [
+    "Algae, fungi & bryophytes",
+    "Pteridophytes, gymnosperms, angiosperms",
+    "Invertebrate & vertebrate diversity",
+    "Microbial diversity"
+   ]
+  },
+  {
+   "unit": 10,
+   "title": "Ecological Principles",
+   "topics": [
+    "Ecosystem & productivity",
+    "Population & community ecology",
+    "Interactions & succession",
+    "Conservation & pollution"
+   ]
+  },
+  {
+   "unit": 11,
+   "title": "Evolution and Behavior",
+   "topics": [
+    "Natural selection & drift",
+    "Speciation & phylogeny",
+    "Animal behaviour & kin selection",
+    "Fossils & molecular evolution"
+   ]
+  },
+  {
+   "unit": 12,
+   "title": "Applied Biology",
+   "topics": [
+    "Recombinant DNA & transgenics",
+    "Diagnostics, vaccines & gene therapy",
+    "Industrial & agricultural biotechnology",
+    "Tissue culture & biofertilisers"
+   ]
+  },
+  {
+   "unit": 13,
+   "title": "Methods in Biology",
+   "topics": [
+    "Microscopy & spectroscopy",
+    "Chromatography & centrifugation",
+    "Electrophoresis & blotting",
+    "PCR, sequencing & structural methods"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "mini-1",
+   "type": "mini",
+   "unit": 1,
+   "title": "Mini Mock 1: Molecules and their Interaction Relevant to Biology",
+   "description": "Chapter-wise practice for Unit 1 — Molecules and their Interaction Relevant to Biology. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u1-q1",
+     "unit": 1,
+     "topic": "Acid–base",
+     "question": "At pH = pKa of a weak acid, the ratio of conjugate base to acid is:",
+     "options": [
+      "10:1",
+      "1:10",
+      "100:1",
+      "1:1"
+     ],
+     "answer": 3,
+     "explanation": "Henderson–Hasselbalch: pH=pKa+log([A-]/[HA]); log term is zero, so ratio is 1.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q2",
+     "unit": 1,
+     "topic": "Protein folding",
+     "question": "Which interaction contributes most to the stability of a protein's hydrophobic core in water?",
+     "options": [
+      "Covalent disulfide bonds throughout the core",
+      "Ionic bonds between nonpolar residues",
+      "Hydrophobic effect (entropy gain of water)",
+      "Peptide bonds"
+     ],
+     "answer": 2,
+     "explanation": "Burying nonpolar groups releases ordered water, increasing entropy.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q3",
+     "unit": 1,
+     "topic": "Enzyme kinetics",
+     "question": "In Michaelis–Menten kinetics, Km is the substrate concentration at which velocity is:",
+     "options": [
+      "Equal to Vmax",
+      "Half of Vmax",
+      "One-fourth of Vmax",
+      "Independent of enzyme concentration only"
+     ],
+     "answer": 1,
+     "explanation": "By definition Km gives v = Vmax/2.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q4",
+     "unit": 1,
+     "topic": "Enzyme kinetics",
+     "question": "A competitive inhibitor typically:",
+     "options": [
+      "Increases apparent Km, Vmax unchanged",
+      "Decreases Vmax, Km unchanged",
+      "Decreases both Km and Vmax",
+      "Increases Vmax"
+     ],
+     "answer": 0,
+     "explanation": "Competitor raises substrate needed for half-maximal rate but saturating substrate overcomes it.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q5",
+     "unit": 1,
+     "topic": "Amino acids",
+     "question": "Which amino acid is uniquely able to form disulfide bonds?",
+     "options": [
+      "Methionine",
+      "Serine",
+      "Tyrosine",
+      "Cysteine"
+     ],
+     "answer": 3,
+     "explanation": "Two cysteine thiols oxidise to a cystine disulfide.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q6",
+     "unit": 1,
+     "topic": "Protein structure",
+     "question": "The alpha-helix is stabilised mainly by hydrogen bonds between:",
+     "options": [
+      "Side chains of adjacent residues",
+      "Carbonyl O of i and amide H of i+2",
+      "Carbonyl O of residue i and amide H of residue i+4",
+      "Phosphate groups"
+     ],
+     "answer": 2,
+     "explanation": "The i to i+4 H-bond pattern defines the alpha-helix.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-2",
+   "type": "mini",
+   "unit": 2,
+   "title": "Mini Mock 2: Cellular Organization",
+   "description": "Chapter-wise practice for Unit 2 — Cellular Organization. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u2-q1",
+     "unit": 2,
+     "topic": "Organelles",
+     "question": "Which organelle is the main site of oxidative phosphorylation in eukaryotes?",
+     "options": [
+      "Golgi apparatus",
+      "Lysosome",
+      "Mitochondrion",
+      "Peroxisome"
+     ],
+     "answer": 2,
+     "explanation": "Electron transport and ATP synthase sit in the inner mitochondrial membrane.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q2",
+     "unit": 2,
+     "topic": "Protein targeting",
+     "question": "Signal peptides for the secretory pathway are recognised co-translationally by:",
+     "options": [
+      "Importin alpha",
+      "Signal recognition particle (SRP)",
+      "SecA",
+      "Hsp70 only"
+     ],
+     "answer": 1,
+     "explanation": "SRP pauses translation and targets ribosome to ER translocon.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q3",
+     "unit": 2,
+     "topic": "Cytoskeleton",
+     "question": "Which cytoskeletal element is made of actin monomers?",
+     "options": [
+      "Microfilaments",
+      "Microtubules",
+      "Intermediate filaments",
+      "Centrioles"
+     ],
+     "answer": 0,
+     "explanation": "F-actin forms microfilaments.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q4",
+     "unit": 2,
+     "topic": "Nucleus",
+     "question": "The nuclear pore complex allows passive diffusion of molecules roughly below:",
+     "options": [
+      "~500 kDa",
+      "~5 kDa only",
+      "All proteins freely",
+      "~40 kDa"
+     ],
+     "answer": 3,
+     "explanation": "Small molecules diffuse; larger cargo needs transport receptors.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q5",
+     "unit": 2,
+     "topic": "Membranes",
+     "question": "Which lipid is enriched in the outer leaflet of the plasma membrane?",
+     "options": [
+      "Phosphatidylserine",
+      "Phosphatidylethanolamine mainly inner",
+      "Phosphatidylcholine",
+      "Cardiolipin"
+     ],
+     "answer": 2,
+     "explanation": "PC and sphingomyelin predominate outside; PS is kept inside.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q6",
+     "unit": 2,
+     "topic": "Endocytosis",
+     "question": "Clathrin-mediated endocytosis requires the GTPase:",
+     "options": [
+      "Ran",
+      "Dynamin",
+      "Rho only",
+      "Sar1"
+     ],
+     "answer": 1,
+     "explanation": "Dynamin constricts and pinches off clathrin-coated vesicles.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-3",
+   "type": "mini",
+   "unit": 3,
+   "title": "Mini Mock 3: Fundamental Processes",
+   "description": "Chapter-wise practice for Unit 3 — Fundamental Processes. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u3-q1",
+     "unit": 3,
+     "topic": "Replication",
+     "question": "DNA replication in E. coli is initiated at oriC by binding of:",
+     "options": [
+      "RecA",
+      "DnaA-ATP",
+      "DNA polymerase III alone",
+      "SSB"
+     ],
+     "answer": 1,
+     "explanation": "DnaA-ATP melts the origin unwinding element.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q2",
+     "unit": 3,
+     "topic": "Replication",
+     "question": "Which enzyme removes RNA primers during eukaryotic replication?",
+     "options": [
+      "FEN1 (with RNase H / DNA2)",
+      "Telomerase",
+      "Primase",
+      "Topoisomerase II"
+     ],
+     "answer": 0,
+     "explanation": "Flap endonuclease FEN1 cleaves displaced primer flaps.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q3",
+     "unit": 3,
+     "topic": "Translation",
+     "question": "The Shine–Dalgarno sequence pairs with:",
+     "options": [
+      "23S rRNA",
+      "tRNA anticodon",
+      "mRNA cap",
+      "16S rRNA of the small ribosomal subunit"
+     ],
+     "answer": 3,
+     "explanation": "SD sequence positions start codon via 16S rRNA pairing.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q4",
+     "unit": 3,
+     "topic": "Translation",
+     "question": "Which factor releases the completed polypeptide at a stop codon in eukaryotes?",
+     "options": [
+      "eIF2",
+      "EF-Tu",
+      "eRF1",
+      "Release factor RF2 only in bacteria"
+     ],
+     "answer": 2,
+     "explanation": "eRF1 recognises stop codons and triggers hydrolysis.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q5",
+     "unit": 3,
+     "topic": "Splicing",
+     "question": "Spliceosomal snRNA that base-pairs with the branch point is:",
+     "options": [
+      "U1",
+      "U2",
+      "U6 only",
+      "U4"
+     ],
+     "answer": 1,
+     "explanation": "U2 snRNP pairs around branch-point adenosine.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q6",
+     "unit": 3,
+     "topic": "Transcription",
+     "question": "Promoter element recognised by bacterial sigma70 at -10 is the:",
+     "options": [
+      "Pribnow box (TATAAT)",
+      "Shine–Dalgarno box",
+      "TATA box of Pol II",
+      "CAAT box"
+     ],
+     "answer": 0,
+     "explanation": "-10 Pribnow box is melted during open-complex formation.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-4",
+   "type": "mini",
+   "unit": 4,
+   "title": "Mini Mock 4: Cell Communication and Cell Signaling",
+   "description": "Chapter-wise practice for Unit 4 — Cell Communication and Cell Signaling. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u4-q1",
+     "unit": 4,
+     "topic": "GPCR signalling",
+     "question": "G-protein coupled receptors activate heterotrimeric G proteins by promoting:",
+     "options": [
+      "GDP-to-GTP exchange on G alpha",
+      "ATP hydrolysis by receptor",
+      "Phosphorylation of G beta",
+      "cAMP binding to receptor"
+     ],
+     "answer": 0,
+     "explanation": "Activated GPCR acts as GEF for G alpha.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q2",
+     "unit": 4,
+     "topic": "Second messengers",
+     "question": "Which second messenger is produced by phospholipase C cleavage of PIP2?",
+     "options": [
+      "cAMP",
+      "cGMP",
+      "Ca2+ directly as product",
+      "IP3 and DAG"
+     ],
+     "answer": 3,
+     "explanation": "PLC splits PIP2 into IP3 (releases Ca2+) and DAG (activates PKC).",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q3",
+     "unit": 4,
+     "topic": "RTK signalling",
+     "question": "Receptor tyrosine kinases typically signal via:",
+     "options": [
+      "Adenylyl cyclase only",
+      "JAK-STAT exclusively",
+      "Ras–Raf–MEK–ERK cascade",
+      "Hedgehog cleavage"
+     ],
+     "answer": 2,
+     "explanation": "RTK autophosphorylation recruits Grb2/SOS activating Ras-MAPK.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q4",
+     "unit": 4,
+     "topic": "Hormone signalling",
+     "question": "Which hormone signals mainly through an intracellular nuclear receptor?",
+     "options": [
+      "Insulin",
+      "Cortisol",
+      "Glucagon",
+      "Adrenaline"
+     ],
+     "answer": 1,
+     "explanation": "Steroid hormones bind nuclear receptors regulating transcription.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q5",
+     "unit": 4,
+     "topic": "Calcium signalling",
+     "question": "Calmodulin activates target enzymes after binding:",
+     "options": [
+      "Ca2+",
+      "cAMP",
+      "IP3",
+      "DAG"
+     ],
+     "answer": 0,
+     "explanation": "Ca2+/calmodulin complex regulates kinases and phosphatases.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q6",
+     "unit": 4,
+     "topic": "Notch",
+     "question": "In Notch signalling, ligand binding triggers proteolytic release of:",
+     "options": [
+      "Beta-catenin",
+      "SMAD2",
+      "Gli activator",
+      "Notch intracellular domain (NICD)"
+     ],
+     "answer": 3,
+     "explanation": "Gamma-secretase releases NICD which enters nucleus.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-5",
+   "type": "mini",
+   "unit": 5,
+   "title": "Mini Mock 5: Developmental Biology",
+   "description": "Chapter-wise practice for Unit 5 — Developmental Biology. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u5-q1",
+     "unit": 5,
+     "topic": "Drosophila development",
+     "question": "In Drosophila, bicoid mRNA localised at the anterior determines:",
+     "options": [
+      "Posterior abdomen only",
+      "Dorsal-ventral axis",
+      "Germ cells only",
+      "Head and thorax development"
+     ],
+     "answer": 3,
+     "explanation": "Bicoid morphogen gradient patterns anterior structures.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q2",
+     "unit": 5,
+     "topic": "Germ layers",
+     "question": "Which germ layer gives rise to the nervous system?",
+     "options": [
+      "Mesoderm",
+      "Endoderm",
+      "Ectoderm",
+      "Hypoblast"
+     ],
+     "answer": 2,
+     "explanation": "Neural ectoderm forms CNS and PNS.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q3",
+     "unit": 5,
+     "topic": "Amphibian development",
+     "question": "The organiser in amphibian embryos (Spemann organiser) is located in the:",
+     "options": [
+      "Animal pole",
+      "Dorsal lip of blastopore",
+      "Vegetal pole only",
+      "Ventral marginal zone"
+     ],
+     "answer": 1,
+     "explanation": "Dorsal lip induces neural tube and secondary axis.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q4",
+     "unit": 5,
+     "topic": "Hox genes",
+     "question": "Hox genes primarily control:",
+     "options": [
+      "Anterior-posterior identity of body segments",
+      "Cell metabolism",
+      "Photosynthesis",
+      "Blood clotting"
+     ],
+     "answer": 0,
+     "explanation": "Hox code specifies segment identity along A-P axis.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q5",
+     "unit": 5,
+     "topic": "Reproduction",
+     "question": "In mammals, fertilisation normally occurs in the:",
+     "options": [
+      "Uterus",
+      "Ovary surface",
+      "Cervix",
+      "Ampulla of fallopian tube"
+     ],
+     "answer": 3,
+     "explanation": "Sperm meets oocyte in ampullary region.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q6",
+     "unit": 5,
+     "topic": "Reproduction",
+     "question": "Which hormone surge triggers ovulation?",
+     "options": [
+      "FSH fall only",
+      "Progesterone surge",
+      "LH surge",
+      "Prolactin surge"
+     ],
+     "answer": 2,
+     "explanation": "Mid-cycle LH surge induces ovulation.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-6",
+   "type": "mini",
+   "unit": 6,
+   "title": "Mini Mock 6: System Physiology – Plant",
+   "description": "Chapter-wise practice for Unit 6 — System Physiology – Plant. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u6-q1",
+     "unit": 6,
+     "topic": "Photosynthesis",
+     "question": "Photosystem II splits water releasing:",
+     "options": [
+      "CO2",
+      "NADPH directly",
+      "O2, protons and electrons",
+      "ATP directly"
+     ],
+     "answer": 2,
+     "explanation": "OEC oxidises water: 2H2O -> O2 + 4H+ + 4e-.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q2",
+     "unit": 6,
+     "topic": "Calvin cycle",
+     "question": "The primary CO2 acceptor in C3 plants is:",
+     "options": [
+      "PEP",
+      "Ribulose-1,5-bisphosphate (RuBP)",
+      "Oxaloacetate",
+      "3-PGA"
+     ],
+     "answer": 1,
+     "explanation": "Rubisco carboxylates RuBP to two 3-PGA.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q3",
+     "unit": 6,
+     "topic": "C4 plants",
+     "question": "In C4 plants, initial CO2 fixation by PEP carboxylase occurs in:",
+     "options": [
+      "Mesophyll cells",
+      "Bundle sheath cells",
+      "Guard cells",
+      "Root cortex"
+     ],
+     "answer": 0,
+     "explanation": "Mesophyll makes oxaloacetate; bundle sheath runs Calvin cycle.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q4",
+     "unit": 6,
+     "topic": "Plant hormones",
+     "question": "Which hormone promotes stomatal closure during drought?",
+     "options": [
+      "Gibberellin",
+      "Cytokinin",
+      "Auxin",
+      "Abscisic acid (ABA)"
+     ],
+     "answer": 3,
+     "explanation": "ABA triggers guard-cell ion efflux and closure.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q5",
+     "unit": 6,
+     "topic": "Auxin",
+     "question": "Auxin transport polarity is determined by efflux carriers called:",
+     "options": [
+      "ABC transporters only",
+      "Aquaporins",
+      "PIN proteins",
+      "SUT sucrose transporters"
+     ],
+     "answer": 2,
+     "explanation": "PIN localisation directs polar auxin flow.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q6",
+     "unit": 6,
+     "topic": "Nitrogen assimilation",
+     "question": "Nitrate reductase in plants converts nitrate to:",
+     "options": [
+      "Ammonium directly",
+      "Nitrite",
+      "N2 gas",
+      "Urea"
+     ],
+     "answer": 1,
+     "explanation": "NR: NO3- -> NO2-, then NiR makes ammonium.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-7",
+   "type": "mini",
+   "unit": 7,
+   "title": "Mini Mock 7: System Physiology – Animal",
+   "description": "Chapter-wise practice for Unit 7 — System Physiology – Animal. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u7-q1",
+     "unit": 7,
+     "topic": "Cardiovascular",
+     "question": "The pacemaker of the mammalian heart is the:",
+     "options": [
+      "AV node",
+      "Sinoatrial (SA) node",
+      "Bundle of His",
+      "Purkinje fibres"
+     ],
+     "answer": 1,
+     "explanation": "SA node initiates heartbeat.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q2",
+     "unit": 7,
+     "topic": "Endocrine",
+     "question": "Which hormone lowers blood glucose by promoting cellular uptake?",
+     "options": [
+      "Insulin",
+      "Glucagon",
+      "Cortisol",
+      "Adrenaline"
+     ],
+     "answer": 0,
+     "explanation": "Insulin from beta cells lowers glycaemia.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q3",
+     "unit": 7,
+     "topic": "Respiration",
+     "question": "Oxygen binding curve of haemoglobin is sigmoid due to:",
+     "options": [
+      "Myoglobin contamination",
+      "Bohr effect alone",
+      "2,3-BPG absence",
+      "Cooperative binding between subunits"
+     ],
+     "answer": 3,
+     "explanation": "Allosteric T-to-R transition gives cooperativity.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q4",
+     "unit": 7,
+     "topic": "Excretion",
+     "question": "In the nephron, most filtrate reabsorption occurs in the:",
+     "options": [
+      "Loop of Henle thin segment only",
+      "Collecting duct",
+      "Proximal convoluted tubule",
+      "Distal tubule only"
+     ],
+     "answer": 2,
+     "explanation": "PCT reabsorbs ~65% of filtrate.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q5",
+     "unit": 7,
+     "topic": "Neurophysiology",
+     "question": "Which neurotransmitter is released at neuromuscular junction?",
+     "options": [
+      "Dopamine",
+      "Acetylcholine",
+      "GABA",
+      "Glutamate only"
+     ],
+     "answer": 1,
+     "explanation": "Motor neurons release ACh onto nicotinic receptors.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q6",
+     "unit": 7,
+     "topic": "Neurophysiology",
+     "question": "Action potential upstroke is due to influx of:",
+     "options": [
+      "Na+ through voltage-gated channels",
+      "K+ efflux",
+      "Ca2+ only",
+      "Cl- influx"
+     ],
+     "answer": 0,
+     "explanation": "Rapid Na+ entry depolarises membrane.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-8",
+   "type": "mini",
+   "unit": 8,
+   "title": "Mini Mock 8: Inheritance Biology",
+   "description": "Chapter-wise practice for Unit 8 — Inheritance Biology. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u8-q1",
+     "unit": 8,
+     "topic": "Mendelian genetics",
+     "question": "A test cross is used to determine:",
+     "options": [
+      "Genotype of an individual showing dominant phenotype",
+      "Phenotype only",
+      "Linkage distance only",
+      "Mutation rate"
+     ],
+     "answer": 0,
+     "explanation": "Cross with homozygous recessive reveals gametes.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q2",
+     "unit": 8,
+     "topic": "Mendelian genetics",
+     "question": "In a dihybrid cross AaBb x AaBb (unlinked), phenotypic ratio is:",
+     "options": [
+      "3:1",
+      "1:2:1",
+      "9:7",
+      "9:3:3:1"
+     ],
+     "answer": 3,
+     "explanation": "Independent assortment gives 9:3:3:1.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q3",
+     "unit": 8,
+     "topic": "Gene interaction",
+     "question": "Which phenomenon explains one gene affecting multiple traits?",
+     "options": [
+      "Epistasis",
+      "Codominance",
+      "Pleiotropy",
+      "Linkage"
+     ],
+     "answer": 2,
+     "explanation": "Pleiotropic gene influences several phenotypes.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q4",
+     "unit": 8,
+     "topic": "Blood groups",
+     "question": "Human ABO blood group inheritance shows:",
+     "options": [
+      "Incomplete dominance only",
+      "Codominance and multiple alleles",
+      "Sex linkage",
+      "Polygenic inheritance"
+     ],
+     "answer": 1,
+     "explanation": "IA and IB codominant; three alleles in population.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q5",
+     "unit": 8,
+     "topic": "Linkage",
+     "question": "Recombination frequency of 1% equals:",
+     "options": [
+      "1 centimorgan (map unit)",
+      "10 cM",
+      "0.1 cM",
+      "100 cM"
+     ],
+     "answer": 0,
+     "explanation": "1 cM = 1% recombination.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q6",
+     "unit": 8,
+     "topic": "Chromosomal disorders",
+     "question": "Which syndrome is caused by trisomy 21?",
+     "options": [
+      "Turner syndrome",
+      "Klinefelter syndrome",
+      "Edwards syndrome",
+      "Down syndrome"
+     ],
+     "answer": 3,
+     "explanation": "Extra chromosome 21 causes Down syndrome.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-9",
+   "type": "mini",
+   "unit": 9,
+   "title": "Mini Mock 9: Diversity of Life Forms",
+   "description": "Chapter-wise practice for Unit 9 — Diversity of Life Forms. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u9-q1",
+     "unit": 9,
+     "topic": "Animal diversity",
+     "question": "Which group is characterised by a notochord at some life stage?",
+     "options": [
+      "Arthropods",
+      "Molluscs",
+      "Echinoderms only",
+      "Chordates"
+     ],
+     "answer": 3,
+     "explanation": "Chordata defined by notochord, dorsal nerve cord, pharyngeal slits.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q2",
+     "unit": 9,
+     "topic": "Animal diversity",
+     "question": "Open circulatory system is found in:",
+     "options": [
+      "Annelids",
+      "Cephalopods only",
+      "Arthropods and most molluscs",
+      "Vertebrates"
+     ],
+     "answer": 2,
+     "explanation": "Haemolymph bathes tissues in open system.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q3",
+     "unit": 9,
+     "topic": "Algae",
+     "question": "Which algae are called red algae due to phycoerythrin?",
+     "options": [
+      "Chlorophyta",
+      "Rhodophyta",
+      "Phaeophyta",
+      "Cyanobacteria"
+     ],
+     "answer": 1,
+     "explanation": "Phycoerythrin masks chlorophyll in red algae.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q4",
+     "unit": 9,
+     "topic": "Fungi",
+     "question": "Mycorrhiza is symbiotic association between fungi and:",
+     "options": [
+      "Plant roots",
+      "Algae only",
+      "Bacteria",
+      "Animal gut"
+     ],
+     "answer": 0,
+     "explanation": "Fungal hyphae aid plant nutrient uptake.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q5",
+     "unit": 9,
+     "topic": "Protozoa",
+     "question": "Which protozoan causes malaria?",
+     "options": [
+      "Entamoeba",
+      "Trypanosoma",
+      "Leishmania",
+      "Plasmodium"
+     ],
+     "answer": 3,
+     "explanation": "Plasmodium transmitted by Anopheles mosquito.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q6",
+     "unit": 9,
+     "topic": "Animal diversity",
+     "question": "Water vascular system is characteristic of:",
+     "options": [
+      "Cnidarians",
+      "Poriferans",
+      "Echinoderms",
+      "Platyhelminthes"
+     ],
+     "answer": 2,
+     "explanation": "Tube feet operate via water vascular system.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-10",
+   "type": "mini",
+   "unit": 10,
+   "title": "Mini Mock 10: Ecological Principles",
+   "description": "Chapter-wise practice for Unit 10 — Ecological Principles. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u10-q1",
+     "unit": 10,
+     "topic": "Ecosystem",
+     "question": "In an ecosystem, energy flow is:",
+     "options": [
+      "Cyclic like nutrients",
+      "Increasing at higher levels",
+      "Unidirectional and decreases at each trophic level",
+      "Equal at all levels"
+     ],
+     "answer": 2,
+     "explanation": "~10% transfer; heat lost each step.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q2",
+     "unit": 10,
+     "topic": "Community ecology",
+     "question": "Which is a keystone species concept best illustrated by:",
+     "options": [
+      "Grass in grassland",
+      "Sea otter controlling sea urchins",
+      "Decomposer bacteria",
+      "Producer algae"
+     ],
+     "answer": 1,
+     "explanation": "Removal of keystone causes disproportionate change.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q3",
+     "unit": 10,
+     "topic": "Succession",
+     "question": "Ecological succession on bare rock is called:",
+     "options": [
+      "Primary succession",
+      "Secondary succession",
+      "Climax only",
+      "Eutrophication"
+     ],
+     "answer": 0,
+     "explanation": "Primary succession starts without soil.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q4",
+     "unit": 10,
+     "topic": "Competition",
+     "question": "The competitive exclusion principle was proposed by:",
+     "options": [
+      "Darwin",
+      "Hutchinson",
+      "Odum",
+      "Gause"
+     ],
+     "answer": 3,
+     "explanation": "Two species cannot occupy same niche indefinitely.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q5",
+     "unit": 10,
+     "topic": "Productivity",
+     "question": "Which biome has highest net primary productivity per area?",
+     "options": [
+      "Desert",
+      "Tundra",
+      "Tropical rainforest / estuaries",
+      "Open ocean per area"
+     ],
+     "answer": 2,
+     "explanation": "Warm wet tropics and estuaries most productive per m2.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q6",
+     "unit": 10,
+     "topic": "Life history",
+     "question": "r-selected species typically have:",
+     "options": [
+      "Few offspring, long life",
+      "Many offspring, little parental care",
+      "Late maturity only",
+      "Large body size"
+     ],
+     "answer": 1,
+     "explanation": "r-strategists maximise reproduction rate.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-11",
+   "type": "mini",
+   "unit": 11,
+   "title": "Mini Mock 11: Evolution and Behavior",
+   "description": "Chapter-wise practice for Unit 11 — Evolution and Behavior. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u11-q1",
+     "unit": 11,
+     "topic": "Evolution",
+     "question": "Natural selection acts on:",
+     "options": [
+      "Genotypes directly only",
+      "Phenotypes, changing allele frequencies",
+      "Acquired characters",
+      "Mutations directed by need"
+     ],
+     "answer": 1,
+     "explanation": "Selection sorts phenotypes; alleles follow.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q2",
+     "unit": 11,
+     "topic": "Evolution",
+     "question": "Which evidence supports endosymbiotic origin of mitochondria?",
+     "options": [
+      "Own circular DNA and 70S ribosomes",
+      "Double membrane only",
+      "ATP production",
+      "Large size"
+     ],
+     "answer": 0,
+     "explanation": "Bacterial features support endosymbiosis.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q3",
+     "unit": 11,
+     "topic": "Population genetics",
+     "question": "Genetic drift has strongest effect in:",
+     "options": [
+      "Large populations",
+      "Panmictic infinite populations",
+      "Asexual clones only",
+      "Small populations"
+     ],
+     "answer": 3,
+     "explanation": "Random sampling error larger when N small.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q4",
+     "unit": 11,
+     "topic": "Evolution",
+     "question": "Homologous organs indicate:",
+     "options": [
+      "Convergent evolution",
+      "No relation",
+      "Common ancestry (divergent evolution)",
+      "Lamarckism"
+     ],
+     "answer": 2,
+     "explanation": "Same origin, different function = homology.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q5",
+     "unit": 11,
+     "topic": "Population genetics",
+     "question": "The Hardy-Weinberg allele frequencies p and q relate as:",
+     "options": [
+      "p x q = 1",
+      "p + q = 1",
+      "p2 + q2 = 1 only",
+      "p - q = 1"
+     ],
+     "answer": 1,
+     "explanation": "Two alleles sum to unity.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q6",
+     "unit": 11,
+     "topic": "Evolution history",
+     "question": "Which scientist proposed inheritance of acquired characters?",
+     "options": [
+      "Lamarck",
+      "Darwin",
+      "Wallace",
+      "Mendel"
+     ],
+     "answer": 0,
+     "explanation": "Lamarckism: use/disuse inherited.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-12",
+   "type": "mini",
+   "unit": 12,
+   "title": "Mini Mock 12: Applied Biology",
+   "description": "Chapter-wise practice for Unit 12 — Applied Biology. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u12-q1",
+     "unit": 12,
+     "topic": "Biotechnology",
+     "question": "Golden rice is engineered to produce:",
+     "options": [
+      "Beta-carotene (provitamin A)",
+      "Insulin",
+      "Golden pigment only",
+      "Extra protein only"
+     ],
+     "answer": 0,
+     "explanation": "Beta-carotene addresses vitamin A deficiency.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q2",
+     "unit": 12,
+     "topic": "Biotechnology",
+     "question": "Bt cotton expresses cry genes from:",
+     "options": [
+      "Agrobacterium",
+      "E. coli",
+      "Bacillus subtilis only",
+      "Bacillus thuringiensis"
+     ],
+     "answer": 3,
+     "explanation": "Cry toxins kill bollworm larvae.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q3",
+     "unit": 12,
+     "topic": "Plant biotechnology",
+     "question": "Which vector is commonly used to transform plants?",
+     "options": [
+      "Lambda phage",
+      "SV40",
+      "Ti plasmid of Agrobacterium tumefaciens",
+      "Retrovirus only"
+     ],
+     "answer": 2,
+     "explanation": "Agrobacterium transfers T-DNA into plant genome.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q4",
+     "unit": 12,
+     "topic": "Immunotechnology",
+     "question": "Monoclonal antibodies are produced by:",
+     "options": [
+      "PCR",
+      "Hybridoma technology",
+      "Fermentation of yeast",
+      "Transgenic plants only"
+     ],
+     "answer": 1,
+     "explanation": "B cell + myeloma fusion gives hybridoma.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q5",
+     "unit": 12,
+     "topic": "PCR",
+     "question": "Which enzyme is used in PCR for heat stability?",
+     "options": [
+      "Taq polymerase",
+      "DNA ligase",
+      "Reverse transcriptase",
+      "Polymerase I"
+     ],
+     "answer": 0,
+     "explanation": "Taq from Thermus aquaticus withstands denaturation.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q6",
+     "unit": 12,
+     "topic": "Diagnostics",
+     "question": "ELISA detects antigen/antibody using:",
+     "options": [
+      "Radioactivity only",
+      "Fluorescence only",
+      "Electrophoresis",
+      "Enzyme-labelled antibody and substrate colour"
+     ],
+     "answer": 3,
+     "explanation": "Enzyme conjugate produces coloured product.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "mini-13",
+   "type": "mini",
+   "unit": 13,
+   "title": "Mini Mock 13: Methods in Biology",
+   "description": "Chapter-wise practice for Unit 13 — Methods in Biology. Previous-year-pattern questions with explanations.",
+   "durationMinutes": 12,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u13-q1",
+     "unit": 13,
+     "topic": "Electrophoresis",
+     "question": "In gel electrophoresis, DNA migrates towards:",
+     "options": [
+      "Cathode",
+      "No movement",
+      "Depends on pH only",
+      "Anode (positive electrode)"
+     ],
+     "answer": 3,
+     "explanation": "Negatively charged DNA moves to positive anode.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q2",
+     "unit": 13,
+     "topic": "Electrophoresis",
+     "question": "SDS-PAGE separates proteins mainly by:",
+     "options": [
+      "Charge only",
+      "Isoelectric point",
+      "Molecular weight (size)",
+      "Shape native"
+     ],
+     "answer": 2,
+     "explanation": "SDS gives uniform charge-to-mass; separation by size.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q3",
+     "unit": 13,
+     "topic": "Proteomics",
+     "question": "Which technique separates proteins by pI first then size?",
+     "options": [
+      "Western blot",
+      "2D gel electrophoresis",
+      "Southern blot",
+      "Northern blot"
+     ],
+     "answer": 1,
+     "explanation": "IEF then SDS-PAGE = 2D electrophoresis.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q4",
+     "unit": 13,
+     "topic": "Blotting",
+     "question": "Southern blotting detects:",
+     "options": [
+      "DNA sequences",
+      "RNA",
+      "Proteins",
+      "Lipids"
+     ],
+     "answer": 0,
+     "explanation": "Southern = DNA, Northern = RNA, Western = protein.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q5",
+     "unit": 13,
+     "topic": "Spectroscopy",
+     "question": "Beer–Lambert law relates absorbance to:",
+     "options": [
+      "Temperature only",
+      "pH",
+      "Molecular weight only",
+      "Concentration and path length"
+     ],
+     "answer": 3,
+     "explanation": "A = epsilon x c x l.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q6",
+     "unit": 13,
+     "topic": "Microscopy",
+     "question": "Which microscope gives 3D surface images?",
+     "options": [
+      "TEM",
+      "Phase contrast",
+      "Scanning electron microscope (SEM)",
+      "Fluorescence only"
+     ],
+     "answer": 2,
+     "explanation": "SEM scans surface for topography.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "full-1",
+   "type": "full",
+   "unit": null,
+   "title": "Full Mock Test 1",
+   "description": "All-unit CSIR NET Life Science pattern mock covering Units 1–13, with timer, palette and negative marking.",
+   "durationMinutes": 30,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u9-q9",
+     "unit": 9,
+     "topic": "Microbiology",
+     "question": "Which bacteria fix nitrogen symbiotically in legume root nodules?",
+     "options": [
+      "Azotobacter free-living only",
+      "Nitrobacter",
+      "Pseudomonas only",
+      "Rhizobium"
+     ],
+     "answer": 3,
+     "explanation": "Rhizobium forms nodules fixing N2.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q10",
+     "unit": 2,
+     "topic": "Vesicular transport",
+     "question": "Which coat protein mediates ER-to-Golgi transport?",
+     "options": [
+      "COPI",
+      "COPII",
+      "Clathrin",
+      "Retromer"
+     ],
+     "answer": 1,
+     "explanation": "COPII vesicles move cargo anterograde ER to Golgi; COPI is retrograde.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q7",
+     "unit": 7,
+     "topic": "Immunity",
+     "question": "Which cells produce antibodies?",
+     "options": [
+      "T helper cells",
+      "NK cells",
+      "Macrophages",
+      "Plasma cells (differentiated B cells)"
+     ],
+     "answer": 3,
+     "explanation": "Plasma cells secrete immunoglobulins.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q8",
+     "unit": 1,
+     "topic": "Enzyme kinetics",
+     "question": "In a Lineweaver–Burk plot, the x-intercept equals:",
+     "options": [
+      "-1/Km",
+      "1/Vmax",
+      "Km",
+      "-Vmax"
+     ],
+     "answer": 0,
+     "explanation": "Double-reciprocal plot: x-intercept is -1/Km, y-intercept 1/Vmax.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q10",
+     "unit": 11,
+     "topic": "Speciation",
+     "question": "Speciation without geographic barrier is:",
+     "options": [
+      "Sympatric speciation",
+      "Allopatric speciation",
+      "Parapatric only",
+      "Artificial selection"
+     ],
+     "answer": 0,
+     "explanation": "Sympatric: reproductive isolation in same area.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q10",
+     "unit": 10,
+     "topic": "Conservation",
+     "question": "Biodiversity hotspot concept was given by:",
+     "options": [
+      "E.O. Wilson only",
+      "Norman Myers",
+      "Darwin",
+      "Odum"
+     ],
+     "answer": 1,
+     "explanation": "Myers identified regions of high endemism under threat.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q8",
+     "unit": 3,
+     "topic": "Gene regulation",
+     "question": "Lac operon is induced when allolactose binds and inactivates:",
+     "options": [
+      "CAP",
+      "RNA polymerase",
+      "Lac repressor (LacI)",
+      "Lac permease"
+     ],
+     "answer": 2,
+     "explanation": "Allolactose is the natural inducer relieving LacI repression.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q12",
+     "unit": 4,
+     "topic": "JAK-STAT",
+     "question": "Which cytokine signalling uses JAK-STAT?",
+     "options": [
+      "Wnt",
+      "Interferon-gamma",
+      "Hedgehog",
+      "Notch"
+     ],
+     "answer": 1,
+     "explanation": "Cytokine receptors activate JAKs phosphorylating STATs.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q12",
+     "unit": 6,
+     "topic": "Water relations",
+     "question": "Transpiration pull cohesion-tension theory was proposed by:",
+     "options": [
+      "Munch",
+      "Calvin",
+      "Blackman",
+      "Dixon and Joly"
+     ],
+     "answer": 3,
+     "explanation": "Cohesion of water column transmits tension from leaves.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q11",
+     "unit": 5,
+     "topic": "Fertilisation",
+     "question": "The acrosome reaction in sperm is triggered mainly by:",
+     "options": [
+      "Progesterone fall",
+      "Zona pellucida glycoproteins (ZP3)",
+      "Low pH of uterus",
+      "Fructose"
+     ],
+     "answer": 1,
+     "explanation": "ZP binding triggers acrosomal exocytosis.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q10",
+     "unit": 7,
+     "topic": "Digestion",
+     "question": "Bile salts aid digestion mainly by:",
+     "options": [
+      "Emulsifying fats",
+      "Hydrolysing proteins",
+      "Activating amylase",
+      "Absorbing glucose"
+     ],
+     "answer": 0,
+     "explanation": "Emulsification increases lipase surface area.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q12",
+     "unit": 7,
+     "topic": "Blood",
+     "question": "Erythropoietin is produced mainly by:",
+     "options": [
+      "Liver only",
+      "Bone marrow",
+      "Kidney peritubular cells",
+      "Spleen"
+     ],
+     "answer": 2,
+     "explanation": "Hypoxia stimulates renal EPO increasing RBC production.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q11",
+     "unit": 10,
+     "topic": "Climate",
+     "question": "Which gas is major contributor to greenhouse effect by abundance?",
+     "options": [
+      "Water vapour, with CO2 key anthropogenic",
+      "Methane only",
+      "Nitrous oxide only",
+      "Ozone only"
+     ],
+     "answer": 0,
+     "explanation": "Water vapour largest; CO2 main human-driven.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q12",
+     "unit": 3,
+     "topic": "Transcription",
+     "question": "Which polymerase synthesises most rRNA in eukaryotes?",
+     "options": [
+      "RNA polymerase II",
+      "RNA polymerase III",
+      "RNA polymerase I",
+      "Mitochondrial polymerase"
+     ],
+     "answer": 2,
+     "explanation": "Pol I makes 45S pre-rRNA; Pol III makes 5S and tRNA.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q10",
+     "unit": 9,
+     "topic": "Plant diversity",
+     "question": "Double fertilisation is unique to:",
+     "options": [
+      "Gymnosperms",
+      "Ferns",
+      "Angiosperms",
+      "Mosses"
+     ],
+     "answer": 2,
+     "explanation": "Syngamy + triple fusion form embryo and endosperm.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "full-2",
+   "type": "full",
+   "unit": null,
+   "title": "Full Mock Test 2",
+   "description": "All-unit CSIR NET Life Science pattern mock covering Units 1–13, with timer, palette and negative marking.",
+   "durationMinutes": 30,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u8-q13",
+     "unit": 8,
+     "topic": "Replication",
+     "question": "Which enzyme joins Okazaki fragments by sealing nicks?",
+     "options": [
+      "DNA ligase",
+      "Primase",
+      "Helicase",
+      "Topoisomerase"
+     ],
+     "answer": 0,
+     "explanation": "Ligase forms phosphodiester bond sealing nick.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q13",
+     "unit": 9,
+     "topic": "Plant diversity",
+     "question": "Which is a living fossil plant?",
+     "options": [
+      "Mango",
+      "Wheat",
+      "Rose",
+      "Ginkgo biloba"
+     ],
+     "answer": 3,
+     "explanation": "Ginkgo unchanged lineage since Mesozoic.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q7",
+     "unit": 11,
+     "topic": "Selection",
+     "question": "Industrial melanism in peppered moth demonstrates:",
+     "options": [
+      "Genetic drift",
+      "Speciation completed",
+      "Mutation pressure only",
+      "Directional natural selection"
+     ],
+     "answer": 3,
+     "explanation": "Dark morph favoured on sooty trees.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q9",
+     "unit": 8,
+     "topic": "Population genetics",
+     "question": "Hardy–Weinberg equilibrium requires all EXCEPT:",
+     "options": [
+      "Natural selection acting strongly",
+      "Random mating",
+      "No mutation",
+      "Large population"
+     ],
+     "answer": 0,
+     "explanation": "Selection changes allele frequencies, breaking equilibrium.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q7",
+     "unit": 9,
+     "topic": "Plant diversity",
+     "question": "Which plant group first evolved seeds?",
+     "options": [
+      "Bryophytes",
+      "Gymnosperms",
+      "Pteridophytes",
+      "Algae"
+     ],
+     "answer": 1,
+     "explanation": "Seed habit appears in gymnosperms (naked seeds).",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q7",
+     "unit": 8,
+     "topic": "Sex determination",
+     "question": "Barr body is:",
+     "options": [
+      "Y chromosome",
+      "Nucleolus",
+      "Inactivated X chromosome",
+      "Extra autosome"
+     ],
+     "answer": 2,
+     "explanation": "Lyonisation condenses one X in female cells.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q9",
+     "unit": 13,
+     "topic": "PCR",
+     "question": "PCR cycle steps in order are:",
+     "options": [
+      "Annealing, denaturation, extension",
+      "Extension, denaturation, annealing",
+      "Denaturation, extension, annealing",
+      "Denaturation, annealing, extension"
+     ],
+     "answer": 3,
+     "explanation": "Heat melt, primer bind, polymerase extend.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q13",
+     "unit": 11,
+     "topic": "Behaviour",
+     "question": "Imprinting in young birds was studied by:",
+     "options": [
+      "Pavlov",
+      "Konrad Lorenz",
+      "Skinner",
+      "Tinbergen only"
+     ],
+     "answer": 1,
+     "explanation": "Lorenz showed goslings imprint on first moving object.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q7",
+     "unit": 10,
+     "topic": "Pollution",
+     "question": "Eutrophication of lakes is mainly caused by excess:",
+     "options": [
+      "Nitrogen and phosphorus",
+      "Carbon dioxide",
+      "Oxygen",
+      "Silica"
+     ],
+     "answer": 0,
+     "explanation": "Nutrient enrichment causes algal blooms.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q12",
+     "unit": 5,
+     "topic": "Limb development",
+     "question": "Which signalling molecule patterns the vertebrate limb ZPA?",
+     "options": [
+      "Sonic hedgehog (Shh)",
+      "BMP only",
+      "Wnt3a only",
+      "FGF8 only"
+     ],
+     "answer": 0,
+     "explanation": "ZPA secretes Shh patterning digits posterior-anterior.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q8",
+     "unit": 2,
+     "topic": "Organelles",
+     "question": "Peroxisomes are chiefly involved in:",
+     "options": [
+      "ATP synthesis by chemiosmosis",
+      "Protein glycosylation",
+      "DNA replication",
+      "Very-long-chain fatty acid oxidation and H2O2 metabolism"
+     ],
+     "answer": 3,
+     "explanation": "Peroxisomal beta-oxidation and catalase handle VLCFA/H2O2.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q9",
+     "unit": 6,
+     "topic": "Root anatomy",
+     "question": "The Casparian strip in roots is made of:",
+     "options": [
+      "Cellulose only",
+      "Lignin in xylem vessels",
+      "Suberin in endodermal cell walls",
+      "Cutin on leaves"
+     ],
+     "answer": 2,
+     "explanation": "Suberin strip forces apoplastic water through membranes.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q9",
+     "unit": 11,
+     "topic": "Behaviour",
+     "question": "Which mating system has one male with many females?",
+     "options": [
+      "Polyandry",
+      "Polygyny",
+      "Monogamy",
+      "Promiscuity only"
+     ],
+     "answer": 1,
+     "explanation": "Polygyny: one male, multiple females.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q9",
+     "unit": 5,
+     "topic": "Plant development",
+     "question": "Which structure in plant embryogenesis establishes root pole?",
+     "options": [
+      "Suspensor only",
+      "Cotyledon",
+      "Shoot apical meristem only",
+      "Hypophysis giving quiescent centre"
+     ],
+     "answer": 3,
+     "explanation": "Hypophysis derivatives form root meristem organiser.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q8",
+     "unit": 7,
+     "topic": "Excretion",
+     "question": "The hormone ADH (vasopressin) acts on collecting duct to increase:",
+     "options": [
+      "Sodium excretion",
+      "Glucose reabsorption",
+      "Water reabsorption via aquaporin-2",
+      "Urea synthesis"
+     ],
+     "answer": 2,
+     "explanation": "ADH inserts AQP2, concentrating urine.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "full-3",
+   "type": "full",
+   "unit": null,
+   "title": "Full Mock Test 3",
+   "description": "All-unit CSIR NET Life Science pattern mock covering Units 1–13, with timer, palette and negative marking.",
+   "durationMinutes": 30,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u9-q12",
+     "unit": 9,
+     "topic": "Lichens",
+     "question": "Lichens are symbiotic association of fungi with:",
+     "options": [
+      "Algae or cyanobacteria",
+      "Plant roots",
+      "Bacteria only",
+      "Mosses"
+     ],
+     "answer": 0,
+     "explanation": "Photobiont supplies carbon; fungus provides structure.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q13",
+     "unit": 6,
+     "topic": "Phloem",
+     "question": "Which cells lack nucleus at maturity yet conduct sugars?",
+     "options": [
+      "Companion cells",
+      "Xylem parenchyma",
+      "Sieve tube elements",
+      "Guard cells"
+     ],
+     "answer": 2,
+     "explanation": "Sieve elements depend on companion cells.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q11",
+     "unit": 6,
+     "topic": "Plant hormones",
+     "question": "Gibberellins promote seed germination by inducing synthesis of:",
+     "options": [
+      "Alpha-amylase in aleurone layer",
+      "ABA",
+      "Ethylene only",
+      "Chlorophyll"
+     ],
+     "answer": 0,
+     "explanation": "GA signals aleurone to secrete amylase mobilising starch.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q12",
+     "unit": 13,
+     "topic": "Immunotechniques",
+     "question": "ELISA plate wells are typically made of:",
+     "options": [
+      "Polystyrene",
+      "Glass",
+      "Agarose",
+      "Nitrocellulose only"
+     ],
+     "answer": 0,
+     "explanation": "Polystyrene binds proteins for assay.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q11",
+     "unit": 7,
+     "topic": "Nervous system",
+     "question": "Which part of brain regulates body temperature and hunger?",
+     "options": [
+      "Cerebellum",
+      "Medulla only",
+      "Hippocampus",
+      "Hypothalamus"
+     ],
+     "answer": 3,
+     "explanation": "Hypothalamus is homeostatic control centre.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q8",
+     "unit": 12,
+     "topic": "Diseases",
+     "question": "Which disease is caused by HIV?",
+     "options": [
+      "Hepatitis B",
+      "AIDS",
+      "Dengue",
+      "Tuberculosis"
+     ],
+     "answer": 1,
+     "explanation": "HIV destroys CD4 T cells causing AIDS.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q12",
+     "unit": 2,
+     "topic": "Cell junctions",
+     "question": "Gap junctions are built from connexin proteins forming:",
+     "options": [
+      "Desmosomal plaques",
+      "Occludin strands",
+      "Integrin clusters",
+      "Connexons (hemichannels)"
+     ],
+     "answer": 3,
+     "explanation": "Two connexons dock to form an intercellular channel.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q8",
+     "unit": 6,
+     "topic": "Photorespiration",
+     "question": "Photorespiration begins when Rubisco acts as:",
+     "options": [
+      "Carboxylase",
+      "Kinase",
+      "Reductase",
+      "Oxygenase on RuBP"
+     ],
+     "answer": 3,
+     "explanation": "Oxygenation yields 2-phosphoglycolate, wasting carbon.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q9",
+     "unit": 4,
+     "topic": "Insulin signalling",
+     "question": "Insulin receptor signalling activates PI3K leading to activation of:",
+     "options": [
+      "Akt (PKB)",
+      "PKA",
+      "JNK only",
+      "PLC gamma only"
+     ],
+     "answer": 0,
+     "explanation": "PIP3 recruits PDK1/Akt to membrane.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q11",
+     "unit": 3,
+     "topic": "RNA processing",
+     "question": "In eukaryotes, mRNA capping occurs:",
+     "options": [
+      "After polyadenylation only",
+      "In the cytoplasm",
+      "At the 3' end",
+      "Co-transcriptionally at the 5' end"
+     ],
+     "answer": 3,
+     "explanation": "7-methylguanosine cap added soon after transcription starts.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q9",
+     "unit": 10,
+     "topic": "Population ecology",
+     "question": "Carrying capacity (K) is:",
+     "options": [
+      "Birth rate",
+      "Death rate",
+      "Maximum population environment can sustain",
+      "Migration rate"
+     ],
+     "answer": 2,
+     "explanation": "Logistic growth levels at K.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q12",
+     "unit": 10,
+     "topic": "Ecosystem",
+     "question": "In a food chain, decomposers are mainly:",
+     "options": [
+      "Herbivores",
+      "Carnivores",
+      "Producers",
+      "Bacteria and fungi"
+     ],
+     "answer": 3,
+     "explanation": "Saprotrophs recycle nutrients.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q10",
+     "unit": 8,
+     "topic": "Inheritance",
+     "question": "Which organelle genome shows maternal inheritance in humans?",
+     "options": [
+      "Nuclear DNA",
+      "Plasmid",
+      "Chloroplast in humans",
+      "Mitochondrial DNA"
+     ],
+     "answer": 3,
+     "explanation": "mtDNA transmitted through egg cytoplasm.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q7",
+     "unit": 2,
+     "topic": "Cell junctions",
+     "question": "Which structure anchors intermediate filaments at cell–cell junctions in epithelia?",
+     "options": [
+      "Desmosomes",
+      "Gap junctions",
+      "Tight junctions",
+      "Focal adhesions"
+     ],
+     "answer": 0,
+     "explanation": "Desmosomes link keratin filaments between cells.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q13",
+     "unit": 5,
+     "topic": "Stem cells",
+     "question": "Totipotent cells can form:",
+     "options": [
+      "Only blood cells",
+      "Only germ layers without placenta",
+      "No differentiated cells",
+      "Entire organism including extraembryonic tissues"
+     ],
+     "answer": 3,
+     "explanation": "Zygote/early blastomeres are totipotent.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "full-4",
+   "type": "full",
+   "unit": null,
+   "title": "Full Mock Test 4",
+   "description": "All-unit CSIR NET Life Science pattern mock covering Units 1–13, with timer, palette and negative marking.",
+   "durationMinutes": 30,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u11-q11",
+     "unit": 11,
+     "topic": "Fossils",
+     "question": "Fossil Archaeopteryx is connecting link between:",
+     "options": [
+      "Fish and amphibians",
+      "Amphibians and reptiles",
+      "Birds and mammals",
+      "Reptiles and birds"
+     ],
+     "answer": 3,
+     "explanation": "Feathers plus reptilian teeth/tail.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q9",
+     "unit": 1,
+     "topic": "Vitamins/cofactors",
+     "question": "Which vitamin is a precursor of NAD+ and NADP+?",
+     "options": [
+      "Riboflavin (B2)",
+      "Thiamine (B1)",
+      "Biotin (B7)",
+      "Niacin (vitamin B3)"
+     ],
+     "answer": 3,
+     "explanation": "Niacin provides the nicotinamide ring of NAD(P)+.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q9",
+     "unit": 3,
+     "topic": "Epigenetics",
+     "question": "Which histone modification is generally associated with active transcription?",
+     "options": [
+      "H3K9 trimethylation",
+      "H3K4 trimethylation",
+      "H3K27 trimethylation",
+      "H4K20 trimethylation only"
+     ],
+     "answer": 1,
+     "explanation": "H3K4me3 marks active promoters; H3K9/K27me3 are repressive.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q10",
+     "unit": 6,
+     "topic": "Photosynthesis",
+     "question": "Which element is central atom of chlorophyll?",
+     "options": [
+      "Iron",
+      "Magnesium",
+      "Manganese",
+      "Copper"
+     ],
+     "answer": 1,
+     "explanation": "Mg2+ sits at centre of chlorin ring.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q8",
+     "unit": 8,
+     "topic": "Bacterial genetics",
+     "question": "In bacteria, transfer of DNA via virus is called:",
+     "options": [
+      "Transformation",
+      "Transduction",
+      "Conjugation",
+      "Transfection only"
+     ],
+     "answer": 1,
+     "explanation": "Phage-mediated gene transfer is transduction.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q8",
+     "unit": 4,
+     "topic": "cAMP signalling",
+     "question": "Which kinase is directly activated by cAMP?",
+     "options": [
+      "PKC",
+      "Protein kinase A (PKA)",
+      "CaMKII",
+      "Akt"
+     ],
+     "answer": 1,
+     "explanation": "cAMP binds PKA regulatory subunits freeing catalytic subunits.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q9",
+     "unit": 12,
+     "topic": "Biotechnology",
+     "question": "Insulin produced by recombinant DNA in E. coli was first marketed as:",
+     "options": [
+      "Humulin",
+      "Humalog only later",
+      "Novolin only",
+      "Glargine"
+     ],
+     "answer": 0,
+     "explanation": "Humulin was first recombinant human insulin.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q10",
+     "unit": 4,
+     "topic": "Apoptosis",
+     "question": "Apoptosis intrinsic pathway is triggered by release of which mitochondrial protein?",
+     "options": [
+      "ATP synthase",
+      "Cardiolipin only",
+      "Hsp60",
+      "Cytochrome c"
+     ],
+     "answer": 3,
+     "explanation": "Cytochrome c forms apoptosome activating caspase-9.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q12",
+     "unit": 1,
+     "topic": "Acid–base",
+     "question": "A buffer is most effective when pH is:",
+     "options": [
+      "Within about one unit of its pKa",
+      "Far above its pKa",
+      "Exactly 7 always",
+      "Below 2"
+     ],
+     "answer": 0,
+     "explanation": "Buffering capacity peaks near pKa.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q13",
+     "unit": 1,
+     "topic": "Carbohydrates",
+     "question": "Which sugar is a ketose?",
+     "options": [
+      "Glucose",
+      "Galactose",
+      "Mannose",
+      "Fructose"
+     ],
+     "answer": 3,
+     "explanation": "Fructose has a ketone group at C-2; the others are aldoses.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q11",
+     "unit": 9,
+     "topic": "Animal diversity",
+     "question": "Which phylum includes animals with jointed appendages and exoskeleton?",
+     "options": [
+      "Annelida",
+      "Arthropoda",
+      "Mollusca",
+      "Chordata"
+     ],
+     "answer": 1,
+     "explanation": "Arthropods: jointed legs, chitinous exoskeleton.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q13",
+     "unit": 7,
+     "topic": "Immunity",
+     "question": "Which immunoglobulin crosses placenta to fetus?",
+     "options": [
+      "IgM",
+      "IgG",
+      "IgA only",
+      "IgE"
+     ],
+     "answer": 1,
+     "explanation": "FcRn transports IgG across placenta.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q13",
+     "unit": 12,
+     "topic": "Vaccines",
+     "question": "Which vaccine type uses weakened live pathogen?",
+     "options": [
+      "Live attenuated vaccine",
+      "Inactivated vaccine",
+      "Toxoid",
+      "Subunit vaccine"
+     ],
+     "answer": 0,
+     "explanation": "Attenuated organisms mimic infection safely.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q9",
+     "unit": 2,
+     "topic": "Cytoskeleton",
+     "question": "Microtubule plus ends grow by addition of:",
+     "options": [
+      "ATP-actin",
+      "Keratin tetramers",
+      "GTP-bound tubulin dimers",
+      "Myosin heads"
+     ],
+     "answer": 2,
+     "explanation": "GTP-tubulin cap stabilises growing plus end.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q7",
+     "unit": 13,
+     "topic": "Chromatography",
+     "question": "In chromatography, Rf value is:",
+     "options": [
+      "Retention time only",
+      "Distance moved by solute / distance by solvent front",
+      "Peak area",
+      "Flow rate"
+     ],
+     "answer": 1,
+     "explanation": "Rf between 0 and 1 identifies compounds.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "full-5",
+   "type": "full",
+   "unit": null,
+   "title": "Full Mock Test 5",
+   "description": "All-unit CSIR NET Life Science pattern mock covering Units 1–13, with timer, palette and negative marking.",
+   "durationMinutes": 30,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u4-q7",
+     "unit": 4,
+     "topic": "Wnt",
+     "question": "Wnt signalling stabilises which transcriptional co-activator?",
+     "options": [
+      "NF-kappaB",
+      "CREB",
+      "Beta-catenin",
+      "STAT3"
+     ],
+     "answer": 2,
+     "explanation": "Wnt inhibits GSK3 destruction complex, beta-catenin accumulates.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q10",
+     "unit": 12,
+     "topic": "Gene therapy",
+     "question": "Gene therapy for ADA deficiency treats:",
+     "options": [
+      "Diabetes",
+      "Haemophilia only",
+      "Cancer only",
+      "Severe combined immunodeficiency (SCID)"
+     ],
+     "answer": 3,
+     "explanation": "ADA-SCID first approved gene therapy target.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u7-q9",
+     "unit": 7,
+     "topic": "Nutrition",
+     "question": "Which vitamin deficiency causes scurvy?",
+     "options": [
+      "Vitamin D",
+      "Vitamin C",
+      "Vitamin B12",
+      "Vitamin K"
+     ],
+     "answer": 1,
+     "explanation": "Ascorbate needed for collagen hydroxylation.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q13",
+     "unit": 3,
+     "topic": "Mutation",
+     "question": "A missense mutation that creates a premature stop codon is called:",
+     "options": [
+      "Silent mutation",
+      "Nonsense mutation",
+      "Frameshift only",
+      "Splice-site mutation"
+     ],
+     "answer": 1,
+     "explanation": "Nonsense = stop-gain mutation.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q7",
+     "unit": 1,
+     "topic": "Bioenergetics",
+     "question": "Which nucleotide is the immediate energy currency coupling most cellular work?",
+     "options": [
+      "GTP only",
+      "ATP",
+      "cAMP",
+      "NADH"
+     ],
+     "answer": 1,
+     "explanation": "ATP hydrolysis drives most coupled cellular processes.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q10",
+     "unit": 13,
+     "topic": "Structural biology",
+     "question": "X-ray crystallography determines:",
+     "options": [
+      "DNA sequence",
+      "Protein pI",
+      "3D atomic structure of crystals",
+      "Cell viability"
+     ],
+     "answer": 2,
+     "explanation": "Diffraction pattern yields electron density map.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u9-q8",
+     "unit": 9,
+     "topic": "Animal diversity",
+     "question": "Cnidarians possess stinging cells called:",
+     "options": [
+      "Cnidocytes (nematocysts)",
+      "Choanocytes",
+      "Flame cells",
+      "Nephridia"
+     ],
+     "answer": 0,
+     "explanation": "Cnidocytes discharge nematocysts for prey capture.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q8",
+     "unit": 13,
+     "topic": "Centrifugation",
+     "question": "Which centrifuge technique separates by buoyant density?",
+     "options": [
+      "Isopycnic (density gradient) centrifugation",
+      "Differential only",
+      "Ultracentrifuge pelleting only",
+      "Filtration"
+     ],
+     "answer": 0,
+     "explanation": "Particles band where density equals medium.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q11",
+     "unit": 8,
+     "topic": "Gene interaction",
+     "question": "Epistasis ratio 9:7 in F2 indicates:",
+     "options": [
+      "Duplicate dominant genes",
+      "Recessive epistasis 9:3:4",
+      "Complementary gene interaction",
+      "Codominance"
+     ],
+     "answer": 2,
+     "explanation": "Both dominant alleles needed for phenotype: 9:7.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q12",
+     "unit": 12,
+     "topic": "Tissue culture",
+     "question": "Tissue culture totipotency was demonstrated by:",
+     "options": [
+      "Mendel",
+      "Haberlandt concept / Steward carrot cultures",
+      "Morgan",
+      "Watson"
+     ],
+     "answer": 1,
+     "explanation": "Single plant cells regenerate whole plants.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u4-q11",
+     "unit": 4,
+     "topic": "Apoptosis",
+     "question": "Executioner caspase most central to apoptosis is:",
+     "options": [
+      "Caspase-1",
+      "Caspase-8 only",
+      "Caspase-3",
+      "Caspase-9 only"
+     ],
+     "answer": 2,
+     "explanation": "Caspase-3 cleaves many structural substrates.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q8",
+     "unit": 11,
+     "topic": "Behaviour",
+     "question": "Altruism in social insects is explained by:",
+     "options": [
+      "Group selection only",
+      "Lamarckism",
+      "Kin selection / inclusive fitness",
+      "Mutation"
+     ],
+     "answer": 2,
+     "explanation": "Hamilton's rule rb > c favours helping kin.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u12-q7",
+     "unit": 12,
+     "topic": "Biofertilisers",
+     "question": "Biofertiliser Azolla is associated with cyanobacterium:",
+     "options": [
+      "Rhizobium",
+      "Azotobacter",
+      "Anabaena",
+      "Nostoc only free"
+     ],
+     "answer": 2,
+     "explanation": "Azolla-Anabaena symbiosis fixes nitrogen in rice fields.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q8",
+     "unit": 10,
+     "topic": "Interactions",
+     "question": "Which interaction is (+/-)?",
+     "options": [
+      "Mutualism",
+      "Commensalism",
+      "Competition (-/-)",
+      "Predation / parasitism"
+     ],
+     "answer": 3,
+     "explanation": "Predator benefits, prey harmed.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q8",
+     "unit": 5,
+     "topic": "Model organisms",
+     "question": "In C. elegans, the invariant cell lineage was mapped by:",
+     "options": [
+      "Sulston and colleagues",
+      "Morgan",
+      "Spemann",
+      "Mendel"
+     ],
+     "answer": 0,
+     "explanation": "Sulston traced all 959 somatic cells.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  },
+  {
+   "id": "full-6",
+   "type": "full",
+   "unit": null,
+   "title": "Full Mock Test 6",
+   "description": "All-unit CSIR NET Life Science pattern mock covering Units 1–13, with timer, palette and negative marking.",
+   "durationMinutes": 30,
+   "marksPerQuestion": 2,
+   "negativeMarking": 0.5,
+   "questions": [
+    {
+     "id": "u4-q13",
+     "unit": 4,
+     "topic": "Cell communication",
+     "question": "Gap-junction communication allows direct passage of:",
+     "options": [
+      "Ions and small metabolites (<~1 kDa)",
+      "Whole proteins",
+      "mRNA",
+      "Organelles"
+     ],
+     "answer": 0,
+     "explanation": "Connexon channels pass small molecules between cytoplasms.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q13",
+     "unit": 13,
+     "topic": "Spectroscopy",
+     "question": "In spectrophotometry, blank is used to:",
+     "options": [
+      "Increase absorbance",
+      "Calibrate wavelength only",
+      "Measure fluorescence",
+      "Zero instrument against solvent/reagent background"
+     ],
+     "answer": 3,
+     "explanation": "Blank corrects background absorption.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u13-q11",
+     "unit": 13,
+     "topic": "Electrophoresis",
+     "question": "Which stain is used for DNA in agarose gels commonly?",
+     "options": [
+      "Coomassie blue",
+      "Ethidium bromide / safer dyes like GelRed",
+      "Silver stain for DNA only",
+      "Gram stain"
+     ],
+     "answer": 1,
+     "explanation": "Intercalating dyes fluoresce under UV/blue light.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q11",
+     "unit": 1,
+     "topic": "Proteases",
+     "question": "Which bond is cleaved by trypsin preferentially on the carboxyl side of:",
+     "options": [
+      "Phenylalanine and tyrosine",
+      "Lysine and arginine",
+      "Aspartate and glutamate",
+      "Glycine and alanine"
+     ],
+     "answer": 1,
+     "explanation": "Trypsin is specific for basic residues Lys/Arg.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u8-q12",
+     "unit": 8,
+     "topic": "Chromosomal disorders",
+     "question": "A Barr-body positive male with 47,XXY has:",
+     "options": [
+      "Turner syndrome",
+      "Klinefelter syndrome",
+      "Down syndrome",
+      "Cri-du-chat"
+     ],
+     "answer": 1,
+     "explanation": "XXY males show Klinefelter features.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u11-q12",
+     "unit": 11,
+     "topic": "Speciation",
+     "question": "Which is a prezygotic reproductive barrier?",
+     "options": [
+      "Hybrid sterility",
+      "Hybrid inviability",
+      "Behavioural isolation",
+      "Hybrid breakdown"
+     ],
+     "answer": 2,
+     "explanation": "Prezygotic barriers prevent mating/fertilisation.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q11",
+     "unit": 2,
+     "topic": "Membranes",
+     "question": "The fluid mosaic model was proposed by:",
+     "options": [
+      "Singer and Nicolson",
+      "Watson and Crick",
+      "Schleiden and Schwann",
+      "Davson and Danielli only"
+     ],
+     "answer": 0,
+     "explanation": "Singer–Nicolson (1972) described proteins in a fluid lipid bilayer.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u10-q13",
+     "unit": 10,
+     "topic": "Adaptation",
+     "question": "Mimicry where harmless species resembles harmful one is:",
+     "options": [
+      "Mullerian mimicry",
+      "Crypsis only",
+      "Batesian mimicry",
+      "Aposematism only"
+     ],
+     "answer": 2,
+     "explanation": "Batesian mimic gains protection without defence.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u2-q13",
+     "unit": 2,
+     "topic": "Organelles",
+     "question": "Which organelle modifies, sorts and packages proteins for secretion?",
+     "options": [
+      "Nucleolus",
+      "Centrosome",
+      "Golgi apparatus",
+      "Vacuole only"
+     ],
+     "answer": 2,
+     "explanation": "Golgi processes and sorts secretory cargo.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q10",
+     "unit": 3,
+     "topic": "Replication",
+     "question": "Telomerase extends chromosome ends using:",
+     "options": [
+      "Its own RNA template",
+      "DNA polymerase alpha primase only",
+      "Homologous recombination always",
+      "Reverse transcriptase from retroviruses"
+     ],
+     "answer": 0,
+     "explanation": "TERT reverse-transcribes telomeric repeats from TERC RNA.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q7",
+     "unit": 5,
+     "topic": "Morphogenesis",
+     "question": "Apoptosis shaping digits by removing interdigital tissue is an example of:",
+     "options": [
+      "Necrosis",
+      "Programmed cell death in morphogenesis",
+      "Autophagy only",
+      "Senescence"
+     ],
+     "answer": 1,
+     "explanation": "Interdigital apoptosis separates fingers/toes.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u5-q10",
+     "unit": 5,
+     "topic": "Stem cells",
+     "question": "Induced pluripotent stem cells were first generated by Yamanaka using:",
+     "options": [
+      "Nanog only",
+      "Insulin and EGF",
+      "Oct4, Sox2, Klf4, c-Myc",
+      "Retinoic acid"
+     ],
+     "answer": 2,
+     "explanation": "OSKM factors reprogram somatic cells to pluripotency.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u6-q7",
+     "unit": 6,
+     "topic": "Photoreceptors",
+     "question": "Which pigment absorbs far-red light in phytochrome Pfr form?",
+     "options": [
+      "Pfr absorbs ~730 nm",
+      "Pr absorbs 730 nm",
+      "Chlorophyll b 730 nm",
+      "Carotenoid 730 nm"
+     ],
+     "answer": 0,
+     "explanation": "Pr (660) converts to Pfr (730) on red light.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u1-q10",
+     "unit": 1,
+     "topic": "Amino acids",
+     "question": "The isoelectric point (pI) of a protein is the pH at which it has:",
+     "options": [
+      "Maximum positive charge",
+      "Maximum solubility in all cases",
+      "Zero net charge",
+      "No ionisable groups"
+     ],
+     "answer": 2,
+     "explanation": "At pI positive and negative charges balance.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+     "id": "u3-q7",
+     "unit": 3,
+     "topic": "DNA repair",
+     "question": "Which repair pathway removes bulky UV-induced pyrimidine dimers in humans?",
+     "options": [
+      "Base excision repair only",
+      "Mismatch repair",
+      "Direct reversal by photolyase in humans",
+      "Nucleotide excision repair"
+     ],
+     "answer": 3,
+     "explanation": "NER excises a ~24-32 nt segment containing the lesion.",
+     "marks": 2,
+     "negative": 0.5,
+     "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+   ]
+  }
+ ]
+}
