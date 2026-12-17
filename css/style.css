@@ -217,3 +217,23 @@ select option{color:#111}
 .more-arrow{margin-left:auto;font-size:24px;color:var(--muted)}
 .admin-group{border-color:rgba(74,222,128,.45)}
 @media (max-width:680px){.profile-card{padding:18px}.profile-avatar{flex-basis:56px;height:56px;font-size:25px}.more-groups{grid-template-columns:1fr}}
+
+/* Admin dashboard */
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px;align-items:center}
+.admin-tab{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font:inherit;font-weight:800;padding:10px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+.admin-tab:hover{transform:translateY(-1px);color:var(--text)}
+.admin-tab.active{background:var(--grad);color:#fff;border-color:transparent}
+.admin-pane{display:none;animation:fadeUp .35s ease both}
+.admin-pane.active{display:block}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.admin-stat{background:linear-gradient(140deg,rgba(20,184,166,.16),rgba(139,92,246,.16));border:1px solid var(--line);border-radius:16px;padding:16px}
+.admin-stat strong{display:block;font-size:27px}
+.admin-stat span{color:var(--muted);font-size:13px}
+.admin-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:14px}
+.admin-filters input,.admin-filters select{margin-top:0}
+.admin-bars{display:grid;gap:7px;margin-top:10px}
+.admin-bar-row{display:grid;grid-template-columns:52px 1fr 34px;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+.admin-bar{height:14px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.admin-bar i{display:block;height:100%;background:var(--grad);border-radius:99px;min-width:2px;transition:width .4s ease}
+.admin-detail{margin-top:18px;border-top:1px dashed var(--line);padding-top:6px}
+@media (max-width:680px){.admin-filters{grid-template-columns:1fr}.admin-stats{grid-template-columns:repeat(2,1fr)}}
