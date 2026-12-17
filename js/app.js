@@ -24,7 +24,9 @@ if(!navigator.onLine)$("#offline-banner").hidden=false;
 const MORE_PAGES=["account","results","syllabus","guide","info","admin","privacy"];
 let currentView="home", currentMore=null;
 function setHash(h,push){try{history[push?"pushState":"replaceState"](null,"",h)}catch{}}
+function setExamChrome(on){document.body.classList.toggle("exam-active",!!on);const b=$("#exam-submit-bar");if(b)b.hidden=!on}
 function show(view,moreTarget,push=true){
+  setExamChrome(false);
   currentView=view;
   $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
   $$(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.nav===view||(view==="more"&&b.dataset.nav==="more")));
@@ -159,15 +161,17 @@ function openInstructions(id){
       <li>Negative marking 25% hai — andha guess mat karo, 2 option eliminate ho tabhi attempt karo.</li>
       <li>Palette se kisi bhi question par ja sakte ho. Mark for Review wale baad me dekh lena.</li>
       <li>Timer khatam hote hi test auto-submit ho jayega. Progress auto-save hota hai — page band ho jaye to resume kar sakte ho.</li>
+      <li><strong>Submit Test button hamesha screen ke neeche dikhega</strong> — kabhi bhi, kitne bhi attempt par submit kar sakte ho.</li>
     </ul>`
     :`<p><strong>${test.questions.length} questions · ${max} marks · ${test.durationMinutes||test.questions.length*2} minutes · +${test.marksPerQuestion??2} correct · −${test.negativeMarking??0.5} wrong · 0 unattempted.</strong></p>
-    <ul><li>Palette se kisi bhi question par ja sakte ho, Mark for Review bhi hai.</li>
+    <ul><li>Palette se kisi bhi question par ja sakte ho, Mark for Review bhi hai.</li><li><strong>Submit Test button hamesha screen ke neeche dikhega</strong> — kabhi bhi submit kar sakte ho.</li>
     <li>Timer khatam hote hi auto-submit. Progress auto-save hota hai.</li></ul>`}
     ${localStorage.getItem(LS.token)?"":'<p class="muted">💡 Login karke test doge to result account me save hoga aur admin/teacher ko dikhega. Bina login result sirf is device par rahega.</p>'}
     <div class="admin-actions">
       ${canResume?`<button class="btn primary" id="instr-resume" type="button">▶ Resume Saved Attempt (${saved.answers.filter(a=>a!==null).length} answered)</button>`:""}
       <button class="btn ${canResume?"ghost":"primary"}" id="instr-start" type="button">${canResume?"Fresh Start":"✓ Start Test"}</button>
     </div>`;
+  setExamChrome(false);
   $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-instructions"));
   window.scrollTo({top:0});
   $("#instr-start").onclick=()=>startExam(test.id,false);
@@ -191,6 +195,7 @@ async function startExam(id,resume){
         seconds:saved&&saved.seconds>0?saved.seconds:(test.durationMinutes||test.questions.length*2)*60,
         attemptId:saved?saved.attemptId||null:null,startedAt:saved?saved.startedAt||Date.now():Date.now()};
   $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-exam"));
+  setExamChrome(true);
   window.scrollTo({top:0});
   $("#exam-title").textContent=test.title;
   const max=test.maxMarks||test.questions.reduce((n,q)=>n+(q.marks??test.marksPerQuestion??2),0);
@@ -260,7 +265,7 @@ function renderQuestion(){
   $$("#exam-options .option").forEach(b=>b.onclick=()=>selectAnswer(+b.dataset.opt));
   $("#exam-mark").textContent=exam.marked.has(exam.idx)?"Unmark review":"Mark for review";
   $("#exam-prev").disabled=exam.idx===0;
-  $("#exam-next").textContent=exam.idx===n-1?"Save & Review Palette":"Save & Next →";
+  $("#exam-next").textContent=exam.idx===n-1?"Review & Submit ✓":"Save & Next →";
   /* palette grouped by Part */
   const secs=sectionsOf(t);
   const btn=i=>`<button type="button" data-q="${i}" aria-label="Question ${i+1}" class="${exam.answers[i]!==null?"answered":""} ${exam.marked.has(i)?"marked":""} ${i===exam.idx?"current":""}">${i+1}</button>`;
@@ -275,12 +280,15 @@ function renderQuestion(){
   $$("#exam-palette button[data-q]").forEach(b=>b.onclick=()=>{exam.idx=+b.dataset.q;renderQuestion()});
   const done=exam.answers.filter(a=>a!==null).length;
   $("#exam-summary").textContent=`Answered ${done} · Marked ${exam.marked.size} · Remaining ${n-done}`;
+  const bar=$("#exam-bar-summary");if(bar)bar.textContent=`${done}/${n} answered · ${exam.marked.size} marked · Q${exam.idx+1}`;
 }
 $("#exam-prev").onclick=()=>{if(exam.idx>0){exam.idx--;renderQuestion()}};
-$("#exam-next").onclick=()=>{if(exam.idx<exam.test.questions.length-1){exam.idx++;renderQuestion()}else toast("Palette se review karke Submit karo.")};
+$("#exam-next").onclick=()=>{if(!exam)return;if(exam.idx<exam.test.questions.length-1){exam.idx++;renderQuestion()}else openSubmitModal()};
 $("#exam-clear").onclick=()=>{exam.answers[exam.idx]=null;saveProgress();renderQuestion()};
 $("#exam-mark").onclick=()=>{exam.marked.has(exam.idx)?exam.marked.delete(exam.idx):exam.marked.add(exam.idx);saveProgress();renderQuestion()};
-$("#exam-quit").onclick=()=>{if(confirm("Quit karne par saved progress bhi hat jayega. Pakka quit karein?")){clearInterval(timerId);localStorage.removeItem(LS.progress);exam=null;show("mock")}};
+function quitExam(){if(confirm("Quit karne par saved progress bhi hat jayega. Pakka quit karein?")){clearInterval(timerId);localStorage.removeItem(LS.progress);exam=null;setExamChrome(false);show("mock")}}
+$("#exam-quit").onclick=quitExam;
+$("#exam-quit-bar").onclick=quitExam;
 document.addEventListener("keydown",e=>{
   if(!exam||!$("#view-exam").classList.contains("active"))return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
@@ -290,21 +298,27 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="ArrowRight")$("#exam-next").click();
   else if(e.key==="ArrowLeft")$("#exam-prev").click();
 });
-$("#exam-submit").onclick=()=>{
+function openSubmitModal(){
+  if(!exam)return; /* 0 attempted / part-limit se kam — tab bhi submit hamesha chalega */
   const t=exam.test,secs=sectionsOf(t);
   const done=exam.answers.filter(a=>a!==null).length;
-  $("#submit-summary").innerHTML=secs
+  const warn=done===0?`<p class="form-msg err">⚠️ Abhi 0 question attempt hue hain. Phir bhi submit kar sakte ho — score 0 aayega.</p>`:"";
+  $("#submit-summary").innerHTML=warn+(secs
     ?`<table class="pattern-table"><thead><tr><th>Part</th><th>Attempted</th><th>Limit</th><th>Marked</th></tr></thead><tbody>
       ${secs.map(s=>`<tr><td>Part ${esc(s.key)}</td><td><strong>${attemptedInPart(s.key)}</strong></td><td>${s.attemptLimit}</td><td>${t.questions.filter((q,i)=>partOf(q)===s.key&&exam.marked.has(i)).length}</td></tr>`).join("")}
-      </tbody></table><p class="muted">Kul attempted ${done}. Submit ke baad answer nahi badlega.</p>`
-    :`<p>${done} answered · ${t.questions.length-done} unattempted · ${exam.marked.size} marked for review.</p><p class="muted">Submit ke baad answer nahi badlega.</p>`;
+      </tbody></table><p class="muted">Kul attempted ${done}. Limit se kam attempt par bhi submit ho jayega. Submit ke baad answer nahi badlega.</p>`
+    :`<p>${done} answered · ${t.questions.length-done} unattempted · ${exam.marked.size} marked for review.</p><p class="muted">Submit ke baad answer nahi badlega.</p>`);
+  $("#submit-confirm").disabled=false;
   $("#submit-modal").hidden=false;
-};
+  $("#submit-confirm").focus();
+}
+["#exam-submit","#exam-submit-top","#exam-submit-sticky"].forEach(sel=>{const el=$(sel);if(el)el.onclick=openSubmitModal});
 $("#submit-cancel").onclick=()=>{$("#submit-modal").hidden=true};
-$("#submit-confirm").onclick=()=>{$("#submit-modal").hidden=true;submitExam(false)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#submit-modal").hidden=true});
+$("#submit-confirm").onclick=e=>{e.currentTarget.disabled=true;$("#submit-modal").hidden=true;submitExam(false)};
 async function submitExam(auto){
-  if(!exam)return;
-  clearInterval(timerId);
+  if(!exam||exam._submitting)return;exam._submitting=true;
+  clearInterval(timerId);setExamChrome(false);$("#submit-modal").hidden=true;
   const t=exam.test;let score=0,correct=0,wrong=0,skipped=0;
   const review=t.questions.map((q,i)=>{
     const chosen=exam.answers[i],marks=q.marks??t.marksPerQuestion??2,neg=q.negative??t.negativeMarking??0.5;
