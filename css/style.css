@@ -310,3 +310,43 @@ body.exam-active .toast{bottom:104px}
   .exam-bar-submit{padding:14px 18px;font-size:15.5px}
 }
 @media print{.exam-submit-bar,.exam-submit-top{display:none!important}}
+
+/* ===== Grand Mock Builder (Admin Panel) ===== */
+.btn.grand-btn{background:linear-gradient(120deg,#f59e0b,#ec4899);color:#fff;border:0}
+.gb-card label{display:block;margin-top:12px}
+.gb-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.gb-progress .gb-prog{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,.045)}
+.gb-progress .gb-prog strong{display:block;font-size:18px}
+.gb-progress .gb-prog small{color:var(--muted)}
+.gb-progress .gb-prog.ok{border-color:rgba(74,222,128,.6)}
+.gb-progress .gb-prog.over{border-color:rgba(251,113,133,.7)}
+.gb-progress .admin-bar{margin-top:7px}
+.gb-settings{display:grid;grid-template-columns:150px repeat(3,1fr);gap:12px;align-items:start;margin-top:6px}
+.gb-part-setting{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.04)}
+.gb-part-setting label{margin-top:8px;font-size:13px;color:var(--muted)}
+.gb-part-setting input{margin-top:4px;padding:9px 10px}
+.gb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.gb-tab{border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font:inherit;font-weight:900;padding:12px 18px;border-radius:999px;cursor:pointer;transition:.2s}
+.gb-tab.active{background:linear-gradient(120deg,#f59e0b,#ec4899);color:#fff;border-color:transparent}
+.gb-tab.ok:not(.active){border-color:rgba(74,222,128,.65);color:#4ade80}
+.gb-tab.over:not(.active){border-color:rgba(251,113,133,.75);color:#fb7185}
+.gb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;align-items:start}
+.gb-box{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(255,255,255,.035)}
+.gb-box h4{margin:0 0 6px}
+.gb-box textarea{font-size:14px}
+.gb-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gb-file{cursor:pointer}
+.gb-qrow{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:9px;background:rgba(255,255,255,.04)}
+.gb-qrow .gb-qnum{flex:0 0 auto;font-weight:900;background:rgba(245,158,11,.18);color:#fde68a;border-radius:10px;padding:4px 9px}
+.gb-qrow .gb-qbody{flex:1;min-width:0}
+.gb-qrow .gb-qbody strong{display:block;overflow-wrap:anywhere}
+.gb-qrow .gb-qbody small{color:var(--muted);display:block;margin-top:3px;overflow-wrap:anywhere}
+.gb-qrow .admin-row-actions{flex:0 0 auto}
+.gb-validate{margin-top:20px;border:1px dashed var(--line);border-radius:14px;padding:13px 16px}
+.gb-validate.ok{border-color:rgba(74,222,128,.65)}
+.gb-validate ul{margin:6px 0 0;padding-left:20px}
+.gb-save-row{margin-top:16px}
+.gb-save-row .btn.primary{padding:15px 26px;font-size:16px}
+@media(max-width:900px){.gb-settings{grid-template-columns:1fr 1fr}.gb-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.gb-progress{grid-template-columns:1fr}.gb-settings{grid-template-columns:1fr}.gb-options{grid-template-columns:1fr}.gb-qrow{flex-wrap:wrap}}
+@media print{#view-grand-builder{display:none!important}}
