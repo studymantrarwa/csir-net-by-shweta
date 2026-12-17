@@ -6,11 +6,22 @@
 <title>CSIR NET BY SHWETA — Life Science Mock Tests</title>
 <meta name="description" content="CSIR NET Life Science full mock tests and chapter-wise mini mocks for all 13 units, directed by Shweta Mishra. Timer, question palette, negative marking and explained results.">
 <meta name="theme-color" content="#0b1026">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csir-net-by-shweta.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CSIR NET BY SHWETA — Life Science Mock Tests">
+<meta property="og:description" content="Real-pattern CSIR NET Life Science grand mocks (Part A/B/C, 200 marks, 3 hours), full mocks and chapter-wise mini mocks for all 13 units. Directed by Shweta Mishra.">
+<meta property="og:url" content="https://csir-net-by-shweta.vercel.app/">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CSIR NET BY SHWETA","url":"https://csir-net-by-shweta.vercel.app/","description":"CSIR NET Life Science mock tests directed by Shweta Mishra"}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip-link" href="#app">Skip to content</a>
+<div class="offline-banner" id="offline-banner" hidden>⚠️ Internet connection nahi hai — saved results dikhenge, naya data load nahi hoga.</div>
 <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <header class="topbar">
@@ -33,17 +44,17 @@
       <div class="hero-copy">
         <p class="eyebrow">CSIR NET · Life Science</p>
         <h1>Practice like the <span class="grad">real exam.</span><br>Learn from every answer.</h1>
-        <p class="lead">Full mock tests and chapter-wise mini mocks across all 13 units — with a live timer, question palette, negative marking and a full explanation for every question.</p>
+        <p class="lead">Real-pattern Grand Mocks (Part A + B + C · 200 marks · 3 hours), full mocks and chapter-wise mini mocks across all 13 units — with a live timer, question palette, negative marking and a full explanation for every question.</p>
         <p class="directed">Directed by <strong>Shweta Mishra</strong></p>
         <div class="hero-cta">
-          <button class="btn primary" data-nav="mock">Start a Full Mock</button>
+          <button class="btn primary" data-nav="mock">Start Grand Mock — Real Pattern</button>
           <button class="btn ghost" data-nav="mini">Chapter Mini Mocks</button>
         </div>
         <div class="hero-stats" id="hero-stats">
-          <div><strong id="stat-tests">19</strong><span>Mock tests</span></div>
-          <div><strong id="stat-questions">168</strong><span>Questions</span></div>
+          <div><strong id="stat-tests">—</strong><span>Mock tests</span></div>
+          <div><strong id="stat-questions">—</strong><span>Questions</span></div>
           <div><strong>13</strong><span>Units covered</span></div>
-          <div><strong>−0.5</strong><span>Negative marking</span></div>
+          <div><strong>200</strong><span>Grand Mock marks</span></div>
         </div>
       </div>
       <div class="hero-card reveal" aria-hidden="true">
@@ -66,25 +77,29 @@
     <div class="units-grid" id="units-grid"><p class="muted">Loading syllabus…</p></div>
 
     <div class="cta-band reveal">
-      <div><h2>Ready when you are.</h2><p>Your first full mock takes 30 minutes. Your rank will thank you.</p></div>
+      <div><h2>Ready when you are.</h2><p>Grand Mock bilkul real exam jaisa hai — 145 questions, 200 marks, 3 hours. Your rank will thank you.</p></div>
       <button class="btn light" data-nav="mock">Open Mock Tests</button>
     </div>
   </section>
 
   <!-- MOCK -->
   <section class="view" id="view-mock">
-    <div class="section-head"><p class="eyebrow">Full-length practice</p><h2>Mock Tests</h2><p>All-unit tests in previous-year pattern. 15 questions · 30 minutes · +2 / −0.5 marking.</p></div>
+    <div class="section-head"><p class="eyebrow">Real exam pattern</p><h2>Mock Tests</h2><p><strong>Grand Mock</strong> = bilkul CSIR NET jaisa: Part A 20 (attempt 15) · Part B 50 (attempt 35) · Part C 75 (attempt 25) = 145 questions, 200 marks, 3 hours. Neeche practice full mocks bhi hain.</p></div>
+    <div class="list-tools"><input type="search" id="mock-search" placeholder="🔍 Mock test search karo…" aria-label="Search mock tests">
+    <select id="mock-filter" aria-label="Filter mock tests"><option value="">Sab tests</option><option value="grand">Sirf Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Jo diye hain</option><option value="pending">Jo baki hain</option></select></div>
     <div class="tests-grid" id="full-tests"><p class="muted">Loading mock tests…</p></div>
   </section>
 
   <!-- MINI MOCK -->
   <section class="view" id="view-mini">
     <div class="section-head"><p class="eyebrow">Chapter-wise practice</p><h2>Mini Mock Tests</h2><p>One mini mock for every unit. 6 questions · 12 minutes · +2 / −0.5 marking.</p></div>
+    <div class="list-tools"><input type="search" id="mini-search" placeholder="🔍 Unit / mini mock search karo…" aria-label="Search mini mocks"></div>
     <div class="tests-grid" id="mini-tests"><p class="muted">Loading mini mocks…</p></div>
   </section>
 
   <!-- MORE -->
   <section class="view" id="view-more">
+    <div id="more-menu-wrap">
     <div class="section-head"><p class="eyebrow">Everything else</p><h2>More</h2><p>Your account, results, syllabus, exam guidance and information — all in one place.</p></div>
     <div class="profile-card" id="profile-card">
       <div class="profile-avatar" id="profile-avatar">G</div>
@@ -113,8 +128,10 @@
       </div>
     </div>
 
+    </div><!-- /more-menu-wrap -->
     <!-- Account: Login + Register combined single screen -->
     <div class="more-panel active" id="more-account">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Login / Register</h2></div>
       <div class="auth-wrap">
         <div class="auth-intro">
           <img src="assets/logo.svg" alt="" width="72" height="72">
@@ -135,7 +152,7 @@
               <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
             </label>
             <label>Password
-              <input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters">
+              <span class="pw-wrap"><input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters"><button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">👁</button></span>
             </label>
             <button class="btn primary wide" type="submit" id="auth-submit">Login</button>
             <p class="form-msg" id="auth-msg" role="status"></p>
@@ -150,6 +167,7 @@
 
     <!-- My Results -->
     <div class="more-panel" id="more-results">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>My Results</h2></div>
       <div class="card">
         <h3>My Results</h3>
         <p class="muted">Every submitted attempt is saved here on this device, and to your account when you are signed in.</p>
@@ -159,6 +177,7 @@
 
     <!-- Syllabus -->
     <div class="more-panel" id="more-syllabus">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Syllabus — 13 Units</h2></div>
       <div class="card"><h3>Syllabus — 13 Units</h3>
       <p class="muted">Complete CSIR NET Life Science syllabus, unit by unit. Start the mini mock of any unit directly.</p>
       <div class="units-grid" id="more-units-grid"><p class="muted">Loading syllabus…</p></div></div>
@@ -166,6 +185,7 @@
 
     <!-- Exam Guide -->
     <div class="more-panel" id="more-guide">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Exam Guide</h2></div>
       <div class="card prose">
         <h3>Exam Guide — CSIR NET Life Science</h3>
         <h4>Paper pattern (official structure)</h4>
@@ -190,13 +210,14 @@
 
     <!-- Information -->
     <div class="more-panel" id="more-info">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Information</h2></div>
       <div class="card prose">
         <img src="assets/logo.svg" alt="" width="64" height="64">
         <h3>Information</h3>
         <p><strong>CSIR NET BY SHWETA</strong> is a practice platform for the CSIR NET Life Science examination: full mock tests, chapter-wise mini mocks for all 13 units, timed exam interface with question palette and negative marking, and explained results.</p>
         <p>Directed by <strong>Shweta Mishra</strong>.</p>
         <ul>
-          <li>6 full mock tests covering Units 1–13.</li>
+          <li>Grand Mocks in exact CSIR NET pattern — Part A/B/C, 145 questions, 200 marks, 3 hours.</li><li>Full practice mocks covering Units 1–13.</li>
           <li>13 mini mock tests — one for every unit of the syllabus.</li>
           <li>Previous-year-pattern questions with explanations for every answer.</li>
           <li>My Results history with score, accuracy and full answer review.</li>
@@ -208,6 +229,7 @@
 
     <!-- Admin Panel (admin role only) -->
     <div class="more-panel" id="more-admin">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Admin Panel</h2></div>
       <div class="card">
         <h3>Admin Panel</h3>
         <p class="muted" id="admin-summary">Loading admin data…</p>
@@ -288,6 +310,7 @@
 
     <!-- Privacy -->
     <div class="more-panel" id="more-privacy">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Privacy Policy</h2></div>
       <div class="card prose">
         <h3>Privacy Policy</h3>
         <p>Last updated: December 2026.</p>
@@ -305,12 +328,25 @@
     </div>
   </section>
 
+  <!-- INSTRUCTIONS (full page, real-exam style) -->
+  <section class="view" id="view-instructions">
+    <div class="subpage-head"><button type="button" class="btn ghost small back-btn" id="instr-back">← Back</button><h2>Exam Instructions</h2></div>
+    <div class="card prose" id="instr-body"><p class="muted">Loading…</p></div>
+  </section>
+
+  <!-- ADMIN DETAIL (full page) -->
+  <section class="view" id="view-admin-detail">
+    <div class="subpage-head"><button type="button" class="btn ghost small back-btn" id="admin-detail-back">← Back to Admin Panel</button><h2 id="admin-detail-title">Detail</h2></div>
+    <div id="admin-detail-body"><p class="muted">Loading…</p></div>
+  </section>
+
   <!-- EXAM -->
   <section class="view" id="view-exam">
     <div class="exam-head card">
       <div><h2 id="exam-title">Mock Test</h2><p class="muted" id="exam-meta"></p></div>
       <div class="timer" id="exam-timer" aria-label="Time remaining">00:00</div>
     </div>
+    <div class="exam-sections" id="exam-sections" role="tablist" aria-label="Exam parts"></div>
     <div class="exam-layout">
       <div class="card exam-main">
         <div class="exam-progress"><span id="exam-progress-bar"></span></div>
@@ -347,10 +383,12 @@
       <h2 id="result-title"></h2>
       <div class="score-ring" id="result-ring"><strong id="result-score"></strong><span id="result-max"></span></div>
       <div class="result-stats" id="result-stats"></div>
+      <div id="result-breakdown"></div>
       <div class="hero-cta center">
         <button class="btn primary" id="result-again" type="button">Attempt Again</button>
         <button class="btn ghost" data-nav="more" data-more-target="results" type="button">My Results</button>
         <button class="btn ghost" data-nav="mock" type="button">More Mocks</button>
+        <button class="btn ghost" id="result-share" type="button">📤 Share Result</button>
       </div>
     </div>
     <div class="section-head"><h2>Answer key &amp; explanations</h2><p>Review every question — right, wrong and skipped.</p></div>
@@ -358,10 +396,16 @@
   </section>
 </main>
 
+<div class="modal-backdrop" id="submit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+  <div class="modal card"><h3 id="submit-modal-title">Submit test?</h3><div id="submit-summary"></div>
+  <div class="admin-actions"><button class="btn primary" id="submit-confirm" type="button">Yes, Submit</button>
+  <button class="btn ghost" id="submit-cancel" type="button">Review Answers</button></div></div>
+</div>
 <footer class="footer">
   <img src="assets/logo.svg" alt="" width="34" height="34">
   <p><strong>CSIR NET BY SHWETA</strong> · Life Science mock tests · Directed by Shweta Mishra</p>
   <p class="muted small">Practice questions in previous-year pattern. Confirm official pattern, syllabus and dates with CSIR / NTA.</p>
+  <p class="footer-links"><button type="button" data-nav="more" data-more-target="guide">Exam Guide</button>·<button type="button" data-nav="more" data-more-target="syllabus">Syllabus</button>·<button type="button" data-nav="more" data-more-target="info">Information</button>·<button type="button" data-nav="more" data-more-target="privacy">Privacy</button></p>
 </footer>
 
 <nav class="bottomnav" aria-label="Primary mobile">

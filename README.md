@@ -114,3 +114,9 @@ vercel dev
 - Admin emails: env `ADMIN_EMAILS` (comma-separated), default `studymantrarwa@gmail.com`. Registering/logging in with that email automatically gets role `admin`.
 - Admin sees **More → Admin Panel**: add/edit/update/delete mock tests (seed tests too — edits save as server overrides, deletes as tombstones), view registered users, promote/remove admin, view all results.
 - APIs: `api/admin-tests.js` (GET/POST/PUT/DELETE), `api/admin-users.js` (GET/POST role), `api/admin-results.js` (GET) — all guarded by `requireAdmin` in `api/_store.js`.
+
+## Update — Deep analysis round (17 Dec 2026)
+- More sub-pages (Account, My Results, Syllabus, Exam Guide, Information, Admin, Privacy) ab FULL PAGE khulte hain — menu gayab, Back button, deep-link `#more/<page>`, browser back support. Admin user/result detail bhi full page.
+- **Grand Mock (Real CSIR Pattern):** 2 grand mocks `data/grand-mocks.json` — Part A 20 (attempt 15, +2/−0.5), Part B 50 (attempt 35, +2/−0.5), Part C 75 (attempt 25, +4/−1) = 145 questions, 200 marks, 180 min. Attempt limit enforce hoti hai, section tabs, grouped palette, instructions page, submit summary, part/unit-wise result, progress auto-save/resume.
+- Admin users/email/results fix: har admin section alag load (ek fail = baki dikhen), 30s timeout, role server se fresh, backend Blob cache, slim payloads, tombstone delete propagation.
+- Professional: search/filter mocks, best-score badge, share result, password toggle, offline banner, SEO/OG/manifest/robots/sitemap, focus/skip-link/print styles.
