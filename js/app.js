@@ -243,38 +243,127 @@ function parseQuestions(text){
 }
 
 
-/* ---------- Admin Panel (role: admin only) ---------- */
+/* ---------- Admin Panel (role: admin only): dashboard, users, results, tests ---------- */
 const isAdmin=()=>{const u=store.get(LS.user,null);return !!(u&&u.role==="admin"&&localStorage.getItem(LS.token))};
-let adminEditing=null;
+let adminEditing=null, adminData={users:[],results:[],overview:null};
 function serializeQuestions(t){
   return t.questions.map(q=>[q.question,...q.options,String(q.answer+1),q.explanation||""].join("\n")).join("\n\n");
 }
+const fmtDate=s=>s?new Date(s).toLocaleString():"—";
+const pctOf=x=>x.max?Math.round(x.score/x.max*1000)/10:0;
+function showAdminTab(name){
+  $$(".admin-tab").forEach(t=>t.classList.toggle("active",t.dataset.adminTab===name));
+  $$(".admin-pane").forEach(p=>p.classList.toggle("active",p.id==="admin-pane-"+name));
+}
+document.addEventListener("click",e=>{
+  const tab=e.target.closest("[data-admin-tab]");if(tab)showAdminTab(tab.dataset.adminTab);
+});
 async function renderAdmin(){
   if(!isAdmin()){$("#admin-summary").textContent="Admin access only. Login with an admin account.";return}
   try{
-    const [u,r]=await Promise.all([api("/api/admin-users"),api("/api/admin-results")]);
-    $("#admin-summary").textContent=`${tests.length} mock tests · ${u.users.length} registered users · ${r.results.length} submitted attempts. Edit any test below — seed tests included; your update replaces it for everyone.`;
-    $("#admin-tests-list").innerHTML=tests.map(t=>`
-      <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
-      <span class="muted">${t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Full Mock"} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min · id: ${esc(t.id)}</span></div>
-      <div class="admin-row-actions">
-        <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">Edit</button>
-        <button class="btn danger small" type="button" data-admin-delete="${esc(t.id)}">Delete</button>
-      </div></div>`).join("")||'<p class="muted">No tests.</p>';
-    $("#admin-users-list").innerHTML=u.users.map(x=>`
+    const [ov,u,r]=await Promise.all([api("/api/admin-overview"),api("/api/admin-users"),api("/api/admin-results")]);
+    adminData={overview:ov,users:u.users,results:r.results};
+    const s=ov.stats;
+    $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalUsers} registered users · ${s.submittedAttempts} submitted attempts. Sab kuch yahin se dekho aur manage karo.`;
+    const cards=[["👥 Total Users",s.totalUsers],["🎓 Students",s.students],["🛡️ Admins",s.admins],
+      ["🆕 New (7 days)",s.newUsers7d],["🏆 Submitted Attempts",s.submittedAttempts],
+      ["📈 Attempts (7 days)",s.attempts7d],["▶️ Started, not submitted",s.startedAttempts],
+      ["⭐ Active Students",s.activeStudents],["📊 Average Score",s.avgPercent+"%"],
+      ["📝 Server Tests",s.serverTests]];
+    $("#admin-stats").innerHTML=cards.map(c=>`<div class="admin-stat"><strong>${esc(c[1])}</strong><span>${esc(c[0])}</span></div>`).join("");
+    const maxDay=Math.max(1,...ov.dailyAttempts.map(d=>d.count));
+    $("#admin-daily").innerHTML=ov.dailyAttempts.map(d=>`
+      <div class="admin-bar-row"><span>${esc(d.date.slice(5))}</span>
+      <div class="admin-bar"><i style="width:${d.count/maxDay*100}%"></i></div><strong>${d.count}</strong></div>`).join("");
+    $("#admin-top-tests").innerHTML=ov.topTests.length?ov.topTests.map(t=>`
+      <div class="result-row"><div><strong>${esc(t.title)}</strong><br><span class="muted">${t.attempts} attempt(s) · average ${t.avgPercent}%</span></div></div>`).join("")
+      :'<p class="muted">No attempts yet.</p>';
+    $("#admin-recent-results").innerHTML=ov.recentResults.length?ov.recentResults.map(resultRow).join(""):'<p class="muted">No results yet.</p>';
+    $("#admin-recent-users").innerHTML=ov.recentUsers.map(x=>`
       <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
-      <span class="muted">${esc(x.email)} · ${x.attempts} attempt(s) · joined ${new Date(x.createdAt).toLocaleDateString()}</span></div>
+      <span class="muted">${esc(x.email)} · joined ${fmtDate(x.createdAt)}</span></div>
+      <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View</button></div>`).join("")||'<p class="muted">No users yet.</p>';
+    renderAdminUsers();renderAdminResults();renderAdminTests();
+    const sel=$("#admin-result-test"),cur=sel.value;
+    sel.innerHTML='<option value="">All tests</option>'+tests.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");
+    sel.value=cur;
+  }catch(e){$("#admin-summary").textContent="Admin data load failed: "+e.message}
+}
+function resultRow(x){
+  return `<div class="result-row"><div><strong>${esc(x.title)}</strong><br>
+    <span class="muted">${esc(x.userName)} · ${esc(x.userEmail)} · ${fmtDate(x.submittedAt)} · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped · ${x.percent??pctOf(x)}%</span></div>
+    <span class="score-pill">${x.score} / ${x.max}</span>
+    <button class="btn ghost small" type="button" data-admin-result="${esc(x.id)}">Answer Review</button></div>`;
+}
+function renderAdminUsers(){
+  const q=($("#admin-user-search").value||"").toLowerCase(),role=$("#admin-user-role").value;
+  const rows=adminData.users.filter(x=>(!q||(x.name+" "+x.email).toLowerCase().includes(q))&&(!role||x.role===role));
+  $("#admin-users-list").innerHTML=rows.length?rows.map(x=>`
+    <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
+    <span class="muted">${esc(x.email)} · ${x.attempts} submitted · ${x.started??0} started · avg ${x.avgPercent==null?"—":x.avgPercent+"%"} · best ${x.bestPercent==null?"—":x.bestPercent+"%"} · accuracy ${x.accuracy==null?"—":x.accuracy+"%"}<br>
+    Joined ${fmtDate(x.createdAt)}${x.lastAttemptAt?" · last attempt "+fmtDate(x.lastAttemptAt):""}</span></div>
+    <div class="admin-row-actions">
+      <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View Detail</button>
       ${x.envAdmin?'<span class="muted small">Permanent admin</span>':
         x.role==="admin"
           ?`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="student">Remove Admin</button>`
           :`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="admin">Make Admin</button>`}
-      </div>`).join("")||'<p class="muted">No users yet.</p>';
-    $("#admin-results-list").innerHTML=r.results.length?r.results.slice(0,100).map(x=>`
-      <div class="result-row"><div><strong>${esc(x.title)}</strong><br>
-      <span class="muted">${esc(x.userName)} · ${esc(x.userEmail)} · ${new Date(x.submittedAt).toLocaleString()} · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped</span></div>
-      <span class="score-pill">${x.score} / ${x.max}</span></div>`).join("")
-      :'<p class="muted">No submitted attempts yet.</p>';
-  }catch(e){$("#admin-summary").textContent="Admin data load failed: "+e.message}
+    </div></div>`).join("")
+    :'<p class="muted">No users match your search.</p>';
+}
+function renderAdminResults(){
+  const q=($("#admin-result-search").value||"").toLowerCase(),tid=$("#admin-result-test").value,sort=$("#admin-result-sort").value;
+  let rows=adminData.results.filter(x=>(!tid||x.testId===tid)&&(!q||(x.userName+" "+x.userEmail+" "+x.title).toLowerCase().includes(q)));
+  const sorters={new:(a,b)=>String(b.submittedAt).localeCompare(String(a.submittedAt)),
+    old:(a,b)=>String(a.submittedAt).localeCompare(String(b.submittedAt)),
+    high:(a,b)=>(b.percent??pctOf(b))-(a.percent??pctOf(a)),low:(a,b)=>(a.percent??pctOf(a))-(b.percent??pctOf(b))};
+  rows.sort(sorters[sort]||sorters.new);
+  $("#admin-results-count").textContent=rows.length+" result(s) dikh rahe hain · kul "+adminData.results.length;
+  $("#admin-results-list").innerHTML=rows.length?rows.slice(0,200).map(resultRow).join(""):'<p class="muted">No results match this filter.</p>';
+}
+function renderAdminTests(){
+  $("#admin-tests-list").innerHTML=tests.map(t=>`
+    <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
+    <span class="muted">${t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Full Mock"} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min · id: ${esc(t.id)}</span></div>
+    <div class="admin-row-actions">
+      <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">Edit</button>
+      <button class="btn danger small" type="button" data-admin-delete="${esc(t.id)}">Delete</button>
+    </div></div>`).join("")||'<p class="muted">No tests.</p>';
+}
+async function showAdminUser(id){
+  showAdminTab("users");
+  const box=$("#admin-user-detail");box.innerHTML='<p class="muted">Loading user detail…</p>';
+  try{
+    const d=await api("/api/admin-users?id="+encodeURIComponent(id)),u=d.user;
+    box.innerHTML=`<div class="admin-detail">
+      <h4 class="admin-h">${esc(u.name)} ${u.role==="admin"?'<span class="role-pill">Admin</span>':""}</h4>
+      <p class="muted">${esc(u.email)} · joined ${fmtDate(u.createdAt)} · ${u.attempts} submitted · avg ${u.avgPercent==null?"—":u.avgPercent+"%"} · best ${u.bestPercent==null?"—":u.bestPercent+"%"} · accuracy ${u.accuracy==null?"—":u.accuracy+"%"}</p>
+      <h4 class="admin-h">Is user ke saare attempts</h4>
+      ${d.attempts.length?d.attempts.map(a=>a.status==="submitted"
+        ?resultRow({...a,userName:u.name,userEmail:u.email})
+        :`<div class="result-row"><div><strong>${esc(a.title)}</strong><br><span class="muted">Started ${fmtDate(a.startedAt)} · submit nahi kiya</span></div></div>`).join("")
+        :'<p class="muted">Is user ne abhi koi test nahi diya.</p>'}
+    </div>`;
+    box.scrollIntoView({behavior:"smooth"});
+  }catch(e){box.innerHTML='<p class="form-msg err">'+esc(e.message)+"</p>"}
+}
+async function showAdminResult(id){
+  const box=$("#admin-result-detail");box.innerHTML='<p class="muted">Loading answer review…</p>';
+  try{
+    const d=await api("/api/admin-results?id="+encodeURIComponent(id)),x=d.result;
+    box.innerHTML=`<div class="admin-detail">
+      <h4 class="admin-h">${esc(x.title)} — ${esc(x.userName)}</h4>
+      <p class="muted">${esc(x.userEmail)} · ${fmtDate(x.submittedAt)} · score ${x.score}/${x.max} (${x.percent}%) · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped</p>
+      ${(x.review||[]).map((q,i)=>`
+        <article class="card review-card ${q.verdict}">
+          <p class="verdict ${q.verdict==="correct"?"ok":q.verdict==="wrong"?"bad":"skip"}">Q${i+1} · ${q.verdict} · ${q.delta>0?"+":""}${q.delta} marks</p>
+          <h3>${esc(q.question)}</h3>
+          <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":j===q.chosen?"chosen-wrong":""}">${esc(o)}${j===q.answer?" ✓":""}${j===q.chosen&&j!==q.answer?" (student ka answer)":""}</li>`).join("")}</ol>
+          <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
+        </article>`).join("")||'<p class="muted">Answer review saved nahi hai is attempt me.</p>'}
+    </div>`;
+    box.scrollIntoView({behavior:"smooth"});
+  }catch(e){box.innerHTML='<p class="form-msg err">'+esc(e.message)+"</p>"}
 }
 function openAdminForm(t){
   adminEditing=t||null;
@@ -290,7 +379,11 @@ function openAdminForm(t){
 $("#admin-new-test").onclick=()=>openAdminForm(null);
 $("#admin-refresh").onclick=()=>renderAdmin();
 $("#admin-cancel").onclick=()=>{$("#admin-test-form").hidden=true;adminEditing=null};
+["admin-user-search","admin-user-role"].forEach(id=>$("#"+id).addEventListener("input",renderAdminUsers));
+["admin-result-search","admin-result-test","admin-result-sort"].forEach(id=>$("#"+id).addEventListener("input",renderAdminResults));
 document.addEventListener("click",async e=>{
+  const uv=e.target.closest("[data-admin-user]");if(uv){showAdminUser(uv.dataset.adminUser);return}
+  const rv=e.target.closest("[data-admin-result]");if(rv){showAdminTab("results");showAdminResult(rv.dataset.adminResult);return}
   const ed=e.target.closest("[data-admin-edit]");
   if(ed){const t=tests.find(x=>x.id===ed.dataset.adminEdit);if(t)openAdminForm(t);return}
   const del=e.target.closest("[data-admin-delete]");
@@ -299,7 +392,6 @@ document.addEventListener("click",async e=>{
     if(!confirm("Delete test \""+(t?t.title:del.dataset.adminDelete)+"\" for everyone?"))return;
     try{await api("/api/admin-tests",{method:"DELETE",body:JSON.stringify({id:del.dataset.adminDelete})});
       serverTests=serverTests.filter(x=>x.id!==del.dataset.adminDelete);
-      // seed test: keep a tombstone locally until next load fetches it from server
       serverTests.push({id:del.dataset.adminDelete,deleted:true,questions:[]});
       mergeTests();renderTests();renderAdmin();toast("Test deleted.");
     }catch(err){toast("Delete failed: "+err.message)}
