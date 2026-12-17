@@ -281,7 +281,9 @@
         <div class="admin-pane" id="admin-pane-tests">
           <div class="admin-actions">
             <button class="btn primary" type="button" id="admin-new-test">+ New Mock Test</button>
+            <button class="btn grand-btn" type="button" id="admin-new-grand">🏆 + New Grand Mock (145 Q)</button>
           </div>
+          <p class="muted small">Grand Mock = real CSIR NET pattern — Part A 20 (attempt 15) · Part B 50 (attempt 35) · Part C 75 (attempt 25) · 200 marks · 3 hours. Grand Mock ke Edit par bhi yahi builder khulega.</p>
           <h4 class="admin-h">Mock Tests — edit / update / delete</h4>
           <div id="admin-tests-list"><p class="muted">Loading tests…</p></div>
           <form id="admin-test-form" hidden>
@@ -338,6 +340,92 @@
   <section class="view" id="view-admin-detail">
     <div class="subpage-head"><button type="button" class="btn ghost small back-btn" id="admin-detail-back">← Back to Admin Panel</button><h2 id="admin-detail-title">Detail</h2></div>
     <div id="admin-detail-body"><p class="muted">Loading…</p></div>
+  </section>
+
+  <!-- GRAND MOCK BUILDER (Admin Panel, full page) -->
+  <section class="view" id="view-grand-builder">
+    <div class="subpage-head">
+      <button type="button" class="btn ghost small back-btn" id="gb-back">← Back to Admin Panel</button>
+      <h2 id="gb-heading">🏆 Grand Mock Builder</h2>
+    </div>
+    <div class="card gb-card">
+      <p class="muted" id="gb-intro">Real CSIR NET pattern — <strong>Part A 20</strong> General Aptitude (attempt 15, +2/−0.5) · <strong>Part B 50</strong> Subject (attempt 35, +2/−0.5) · <strong>Part C 75</strong> Analytical (attempt 25, +4/−1) · <strong>145 questions · 200 marks · 180 minute</strong>. Har Part ke questions bulk paste/import ya ek-ek karke form se jodo. Draft is device par auto-save hota hai.</p>
+      <div class="gb-progress" id="gb-progress" aria-live="polite"></div>
+      <label>Grand Mock title<input id="gb-title" placeholder="Grand Mock 3 — Full CSIR NET Pattern (145 Questions)"></label>
+      <label>Description<input id="gb-description" placeholder="Real CSIR NET pattern: Part A 20 …"></label>
+      <div class="gb-settings">
+        <label>Duration (minutes)<input id="gb-duration" type="number" min="1" max="180" value="180"></label>
+        <div class="gb-part-setting"><strong>Part A</strong>
+          <label>Attempt<input id="gb-attempt-A" type="number" min="1" max="20" value="15"></label>
+          <label>Marks<input id="gb-marks-A" type="number" min="0.5" step="0.5" value="2"></label>
+          <label>Negative<input id="gb-negative-A" type="number" min="0" step="0.25" value="0.5"></label>
+        </div>
+        <div class="gb-part-setting"><strong>Part B</strong>
+          <label>Attempt<input id="gb-attempt-B" type="number" min="1" max="50" value="35"></label>
+          <label>Marks<input id="gb-marks-B" type="number" min="0.5" step="0.5" value="2"></label>
+          <label>Negative<input id="gb-negative-B" type="number" min="0" step="0.25" value="0.5"></label>
+        </div>
+        <div class="gb-part-setting"><strong>Part C</strong>
+          <label>Attempt<input id="gb-attempt-C" type="number" min="1" max="75" value="25"></label>
+          <label>Marks<input id="gb-marks-C" type="number" min="0.5" step="0.5" value="4"></label>
+          <label>Negative<input id="gb-negative-C" type="number" min="0" step="0.25" value="1"></label>
+        </div>
+      </div>
+      <p class="muted small" id="gb-maxmarks"></p>
+
+      <div class="gb-tabs" role="tablist" aria-label="Grand Mock parts">
+        <button type="button" class="gb-tab active" data-gb-part="A">Part A · <span id="gb-count-A">0/20</span></button>
+        <button type="button" class="gb-tab" data-gb-part="B">Part B · <span id="gb-count-B">0/50</span></button>
+        <button type="button" class="gb-tab" data-gb-part="C">Part C · <span id="gb-count-C">0/75</span></button>
+      </div>
+      <h3 class="admin-h" id="gb-part-title">Part A — General Aptitude (20 questions)</h3>
+
+      <div class="gb-grid">
+        <div class="gb-box">
+          <h4>📥 Bulk paste / import — is Part ke questions</h4>
+          <p class="muted small">Ek block = 7 line: question, 4 options, sahi option number (1–4) ya <code>Answer: B</code>, explanation. Blocks ke beech blank line. Ya JSON paste karo: <code>[{"question":"…","options":["…","…","…","…"],"answer":0,"explanation":"…","unit":1,"topic":"…"}]</code> (answer 0–3 ya 1–4 letter bhi chalega).</p>
+          <textarea id="gb-bulk" rows="10" placeholder="Question line&#10;Option 1&#10;Option 2&#10;Option 3&#10;Option 4&#10;2&#10;Explanation line&#10;&#10;Next question…"></textarea>
+          <div class="admin-actions">
+            <button class="btn primary small" type="button" id="gb-bulk-append">➕ Paste wale jodo</button>
+            <button class="btn ghost small" type="button" id="gb-bulk-replace">↻ Is Part ko replace karo</button>
+            <label class="btn ghost small gb-file">📂 File import (.json/.txt)<input type="file" id="gb-file" accept=".json,.txt,application/json,text/plain" hidden></label>
+          </div>
+          <p class="form-msg" id="gb-bulk-msg" role="status"></p>
+        </div>
+
+        <form class="gb-box" id="gb-qform">
+          <h4 id="gb-qform-title">✍️ Ek question jodo</h4>
+          <label>Question<textarea id="gb-q-question" rows="3" required placeholder="Question likho…"></textarea></label>
+          <div class="gb-options">
+            <label>Option A<input id="gb-q-opt-0" required></label>
+            <label>Option B<input id="gb-q-opt-1" required></label>
+            <label>Option C<input id="gb-q-opt-2" required></label>
+            <label>Option D<input id="gb-q-opt-3" required></label>
+          </div>
+          <div class="form-row">
+            <label>Sahi answer<select id="gb-q-answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+            <label>Unit (Part A = 0, B/C = 1–13)<input id="gb-q-unit" type="number" min="0" max="13" placeholder="—"></label>
+          </div>
+          <label>Topic<input id="gb-q-topic" placeholder="e.g. Cell Biology"></label>
+          <label>Explanation<textarea id="gb-q-explanation" rows="2" placeholder="Sahi answer kyun hai…"></textarea></label>
+          <div class="admin-actions">
+            <button class="btn primary small" type="submit" id="gb-q-save">➕ Question jodo</button>
+            <button class="btn ghost small" type="button" id="gb-q-cancel" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </div>
+
+      <h4 class="admin-h">Is Part ke questions <span class="muted" id="gb-list-count"></span></h4>
+      <div id="gb-question-list"></div>
+
+      <div class="gb-validate" id="gb-validate" aria-live="polite"></div>
+      <div class="admin-actions gb-save-row">
+        <button class="btn primary" type="button" id="gb-save">💾 Grand Mock Save karo</button>
+        <button class="btn ghost" type="button" id="gb-export">⬇ JSON export</button>
+        <button class="btn ghost" type="button" id="gb-clear-draft">Draft saaf karo</button>
+      </div>
+      <p class="form-msg" id="gb-msg" role="status"></p>
+    </div>
   </section>
 
   <!-- EXAM -->
