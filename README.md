@@ -1,0 +1,103 @@
+# CSIR NET BY SHWETA
+
+CSIR NET Life Science mock-test platform, **Directed by Shweta Mishra** (no photo used anywhere).
+Plain HTML/CSS/JS frontend + Vercel serverless functions. **No npm dependencies** — Node builtins and `fetch` only.
+
+## Features
+
+- Responsive premium design with animations; `assets/logo.svg` + `assets/favicon.svg`.
+- Navigation has **only 4 options** (top bar and mobile bottom bar): **Home / Mock / Mini Mock / More**.
+- **Login + Register are one combined screen inside More → Account** (toggle on a single card).
+  There is no login/register entry in the top or bottom navigation.
+- Home: hero, how-it-works, and the complete **13-unit syllabus** section.
+- **6 full mock tests** + **13 chapter mini mocks** (one per unit) in `data/tests.json` —
+  **168 unique previous-year-pattern questions** with explanations.
+- Exam hall: countdown **timer** (auto-submit at zero), **question palette**
+  (answered / marked / current), mark-for-review, clear answer, progress bar.
+- Marking: **+2 correct, −0.5 wrong** (25% negative marking), 0 unattempted.
+- **Result** screen: score ring, correct/wrong/skipped/accuracy, full answer key with explanations.
+- **My Results** (More): attempt history — local device always, account when signed in.
+- **Add Mock Test** (More): create a test from text blocks; saved to your account when
+  signed in, otherwise on the device and listed under Mock.
+- **Exam Guide**, **Information** (Directed by Shweta Mishra) and **Privacy** sections in More.
+
+## Structure
+
+```
+index.html            Single-page app (Home / Mock / Mini Mock / More / Exam / Result)
+css/style.css         Premium responsive theme + animations
+js/app.js             SPA logic, exam engine, auth, results, add-test
+data/tests.json       Seed data: 13 units, 6 full mocks, 13 mini mocks, 168 questions
+assets/logo.svg       Brand logo (DNA helix mark)
+assets/favicon.svg    Favicon
+api/_store.js         Shared helpers: Vercel Blob REST, scrypt hashing, sessions
+api/register.js       POST  create account -> { token, user }
+api/login.js          POST  login -> { token, user }
+api/me.js             GET   current user (Bearer token)
+api/tests.js          GET   server-added tests (frontend merges with seed tests)
+api/start.js          POST  start an attempt (auth) -> { attemptId }
+api/submit.js         POST  submit answers + score (auth)
+api/results.js        GET   signed-in user's submitted attempts (auth)
+api/add-test.js       POST  add a custom mock test (auth)
+vercel.json           Function + cache/security header config
+```
+
+## Backend storage (Vercel Blob)
+
+Users, sessions, added tests and attempts persist as JSON blobs via the
+**Vercel Blob REST API** (`put` / `list` / `get`) using `process.env.BLOB_READ_WRITE_TOKEN`:
+
+```
+csir-net-by-shweta/users.json
+csir-net-by-shweta/sessions.json   (only SHA-256 hashes of session tokens)
+csir-net-by-shweta/tests.json
+csir-net-by-shweta/attempts.json
+```
+
+- Passwords are hashed with Node `crypto.scrypt` (per-user salt, timing-safe compare).
+- Session tokens are random 32-byte values; only their hash is stored; 30-day expiry.
+- `BLOB_ACCESS` defaults to `private` — create a **Private** Blob store (recommended,
+  since user data is stored). If you use a public store instead, set `BLOB_ACCESS=public`.
+
+### If the Blob token is missing
+
+Every API route returns a clear `503` JSON error (`BLOB_TOKEN_MISSING`, with setup
+instructions). The frontend still loads fully: seed mock tests work **read-only**,
+and results / added tests are saved in the browser's local storage on that device.
+
+## Setup / deploy (Vercel)
+
+1. Push this folder to a GitHub repository (or import the folder in Vercel).
+2. In Vercel: **Add New → Project**, import the repo. Framework preset: **Other**.
+   No build command, no output directory change — it is a static site + `api/` functions.
+3. In the project: **Storage → Create Database → Blob**, choose **Private** access,
+   and connect it to the project. This sets `BLOB_READ_WRITE_TOKEN` automatically.
+   (For a public store, also add env var `BLOB_ACCESS=public`.)
+4. Deploy. Open the site, go to **More → Account**, register, attempt a mock,
+   and confirm the result appears in **More → My Results**.
+
+## Local testing
+
+```bash
+# syntax-check all API files
+for f in api/*.js js/app.js; do node --check "$f"; done
+
+# serve the static site
+python3 -m http.server 8000
+# open http://localhost:8000  (API calls will 404 locally without `vercel dev`;
+# seed tests still load read-only and results save on-device)
+
+# full local stack (needs Vercel CLI + linked Blob store)
+vercel dev
+```
+
+## Notes & limits
+
+- Seed questions are previous-year-**pattern** practice questions written in CSIR NET
+  Life Science style with explanations; they are not reproduced official papers.
+  Confirm the official pattern/syllabus/dates with CSIR / NTA.
+- Each collection is a single JSON blob (read-modify-write). This is simple and
+  dependency-free and fine for a growing platform; under heavy simultaneous writes
+  a real database (e.g. Postgres) would be the next step.
+- Scores are computed in the browser and stored on submit; seed answers ship in
+  `data/tests.json` for the read-only fallback and instant explanations.

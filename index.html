@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSIR NET BY SHWETA — Life Science Mock Tests</title>
+<meta name="description" content="CSIR NET Life Science full mock tests and chapter-wise mini mocks for all 13 units, directed by Shweta Mishra. Timer, question palette, negative marking and explained results.">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#home" data-nav="home" aria-label="CSIR NET BY SHWETA home">
+    <img src="assets/logo.svg" alt="" width="46" height="46">
+    <span class="brand-text"><strong>CSIR NET</strong><small>BY SHWETA</small></span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <button type="button" data-nav="home" class="nav-btn active">Home</button>
+    <button type="button" data-nav="mock" class="nav-btn">Mock</button>
+    <button type="button" data-nav="mini" class="nav-btn">Mini Mock</button>
+    <button type="button" data-nav="more" class="nav-btn">More</button>
+  </nav>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hero reveal">
+      <div class="hero-copy">
+        <p class="eyebrow">CSIR NET · Life Science</p>
+        <h1>Practice like the <span class="grad">real exam.</span><br>Learn from every answer.</h1>
+        <p class="lead">Full mock tests and chapter-wise mini mocks across all 13 units — with a live timer, question palette, negative marking and a full explanation for every question.</p>
+        <p class="directed">Directed by <strong>Shweta Mishra</strong></p>
+        <div class="hero-cta">
+          <button class="btn primary" data-nav="mock">Start a Full Mock</button>
+          <button class="btn ghost" data-nav="mini">Chapter Mini Mocks</button>
+        </div>
+        <div class="hero-stats" id="hero-stats">
+          <div><strong id="stat-tests">19</strong><span>Mock tests</span></div>
+          <div><strong id="stat-questions">168</strong><span>Questions</span></div>
+          <div><strong>13</strong><span>Units covered</span></div>
+          <div><strong>−0.5</strong><span>Negative marking</span></div>
+        </div>
+      </div>
+      <div class="hero-card reveal" aria-hidden="true">
+        <img src="assets/logo.svg" alt="" class="hero-logo">
+        <div class="hero-card-lines"><span></span><span></span><span></span></div>
+        <div class="hero-chip chip-a">⏱ Timed exam hall</div>
+        <div class="hero-chip chip-b">▦ Question palette</div>
+        <div class="hero-chip chip-c">✓ Explained results</div>
+      </div>
+    </div>
+
+    <div class="section-head reveal"><h2>How it works</h2><p>Three steps, exactly like exam day — minus the stress.</p></div>
+    <div class="steps">
+      <article class="card reveal"><div class="step-no">1</div><h3>Pick your test</h3><p>Choose a full mock for exam stamina, or a mini mock to master one unit at a time.</p></article>
+      <article class="card reveal"><div class="step-no">2</div><h3>Attempt under time</h3><p>Live countdown, question palette, mark-for-review and negative marking keep it realistic.</p></article>
+      <article class="card reveal"><div class="step-no">3</div><h3>Review &amp; improve</h3><p>Instant score with correct answers and explanations, saved in My Results.</p></article>
+    </div>
+
+    <div class="section-head reveal"><h2>Complete syllabus — 13 units</h2><p>Every unit of CSIR NET Life Science, mapped to its own mini mock.</p></div>
+    <div class="units-grid" id="units-grid"><p class="muted">Loading syllabus…</p></div>
+
+    <div class="cta-band reveal">
+      <div><h2>Ready when you are.</h2><p>Your first full mock takes 30 minutes. Your rank will thank you.</p></div>
+      <button class="btn light" data-nav="mock">Open Mock Tests</button>
+    </div>
+  </section>
+
+  <!-- MOCK -->
+  <section class="view" id="view-mock">
+    <div class="section-head"><p class="eyebrow">Full-length practice</p><h2>Mock Tests</h2><p>All-unit tests in previous-year pattern. 15 questions · 30 minutes · +2 / −0.5 marking.</p></div>
+    <div class="tests-grid" id="full-tests"><p class="muted">Loading mock tests…</p></div>
+  </section>
+
+  <!-- MINI MOCK -->
+  <section class="view" id="view-mini">
+    <div class="section-head"><p class="eyebrow">Chapter-wise practice</p><h2>Mini Mock Tests</h2><p>One mini mock for every unit. 6 questions · 12 minutes · +2 / −0.5 marking.</p></div>
+    <div class="tests-grid" id="mini-tests"><p class="muted">Loading mini mocks…</p></div>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="view-more">
+    <div class="section-head"><p class="eyebrow">Everything else</p><h2>More</h2><p>Your account, results, new tests, exam guidance and information — all in one place.</p></div>
+    <div class="more-menu" role="tablist" aria-label="More sections">
+      <button type="button" class="more-tab active" data-more="account">Account</button>
+      <button type="button" class="more-tab" data-more="results">My Results</button>
+      <button type="button" class="more-tab" data-more="add">Add Mock Test</button>
+      <button type="button" class="more-tab" data-more="guide">Exam Guide</button>
+      <button type="button" class="more-tab" data-more="info">Information</button>
+      <button type="button" class="more-tab" data-more="privacy">Privacy</button>
+    </div>
+
+    <!-- Account: Login + Register combined single screen -->
+    <div class="more-panel active" id="more-account">
+      <div class="auth-wrap">
+        <div class="auth-intro">
+          <img src="assets/logo.svg" alt="" width="72" height="72">
+          <h3>One account, every mock.</h3>
+          <p>Login and register live on this single screen. Your attempts and results are saved to your account when the server is connected; on this device they are always kept in My Results.</p>
+          <p class="muted" id="auth-status">Checking account status…</p>
+        </div>
+        <div class="card auth-card">
+          <div class="auth-toggle" role="tablist" aria-label="Login or register">
+            <button type="button" id="tab-login" class="auth-tab active">Login</button>
+            <button type="button" id="tab-register" class="auth-tab">Register</button>
+          </div>
+          <form id="auth-form" autocomplete="on">
+            <label id="field-name" hidden>Full name
+              <input name="name" type="text" autocomplete="name" placeholder="Your full name">
+            </label>
+            <label>Email
+              <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </label>
+            <label>Password
+              <input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters">
+            </label>
+            <button class="btn primary wide" type="submit" id="auth-submit">Login</button>
+            <p class="form-msg" id="auth-msg" role="status"></p>
+          </form>
+          <div id="account-box" hidden>
+            <p>Signed in as <strong id="account-name"></strong><br><span class="muted" id="account-email"></span></p>
+            <button class="btn ghost" type="button" id="logout-btn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Results -->
+    <div class="more-panel" id="more-results">
+      <div class="card">
+        <h3>My Results</h3>
+        <p class="muted">Every submitted attempt is saved here on this device, and to your account when you are signed in.</p>
+        <div id="results-list"><p class="muted">No attempts yet. Start a mock test to see your first result.</p></div>
+      </div>
+    </div>
+
+    <!-- Add Mock Test -->
+    <div class="more-panel" id="more-add">
+      <div class="card">
+        <h3>Add Mock Test</h3>
+        <p class="muted">Create your own practice test. Add one question per block — question, four options, correct option number (1–4) and explanation. Signed-in tests are saved to the server; otherwise the test is saved on this device and appears in Mock.</p>
+        <form id="add-form">
+          <label>Test title<input name="title" required placeholder="e.g. My Unit 3 Revision Mock"></label>
+          <div class="form-row">
+            <label>Duration (minutes)<input name="duration" type="number" min="1" max="180" value="15" required></label>
+            <label>Type
+              <select name="type"><option value="full">Mock</option><option value="mini">Mini Mock</option></select>
+            </label>
+          </div>
+          <label>Questions (one block per question, blank line between blocks)
+            <textarea name="questions" rows="12" required placeholder="Which organelle produces ATP?&#10;Golgi apparatus&#10;Mitochondrion&#10;Lysosome&#10;Ribosome&#10;2&#10;Mitochondria run oxidative phosphorylation."></textarea>
+          </label>
+          <p class="muted small">Format per block: question line, 4 option lines, correct option number (1–4), explanation line.</p>
+          <button class="btn primary" type="submit">Add Mock Test</button>
+          <p class="form-msg" id="add-msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Exam Guide -->
+    <div class="more-panel" id="more-guide">
+      <div class="card prose">
+        <h3>Exam Guide — CSIR NET Life Science</h3>
+        <h4>Paper pattern (official structure)</h4>
+        <ul>
+          <li><strong>Part A</strong> — General aptitude: 20 questions, attempt any 15, 2 marks each.</li>
+          <li><strong>Part B</strong> — Subject questions: 50 questions, attempt any 35, 2 marks each.</li>
+          <li><strong>Part C</strong> — Higher-order / analytical questions: 75 questions, attempt any 25, 4 marks each.</li>
+          <li>Total 200 marks, 3 hours, computer-based test. Negative marking is 25% of the marks for the question.</li>
+        </ul>
+        <p class="muted">Always confirm the latest pattern and dates from the official CSIR / NTA notification for your cycle.</p>
+        <h4>How to use these mocks</h4>
+        <ul>
+          <li>Use <strong>Mini Mocks</strong> unit-by-unit while studying; aim for 10+/12 before moving on.</li>
+          <li>Use <strong>Full Mocks</strong> weekly under strict time — no pausing, palette first, guess only when you can eliminate two options (negative marking punishes blind guessing).</li>
+          <li>After every attempt, read every explanation — including questions you got right by luck — and note the topic for revision.</li>
+          <li>Track your trend in <strong>My Results</strong>; a rising score at the same accuracy means speed is improving.</li>
+        </ul>
+        <h4>Marking on this platform</h4>
+        <p>Each question carries <strong>+2 marks</strong>; a wrong answer deducts <strong>0.5 marks</strong> (25% negative marking, matching the CSIR pattern); unattempted questions score 0.</p>
+      </div>
+    </div>
+
+    <!-- Information -->
+    <div class="more-panel" id="more-info">
+      <div class="card prose">
+        <img src="assets/logo.svg" alt="" width="64" height="64">
+        <h3>Information</h3>
+        <p><strong>CSIR NET BY SHWETA</strong> is a practice platform for the CSIR NET Life Science examination: full mock tests, chapter-wise mini mocks for all 13 units, timed exam interface with question palette and negative marking, and explained results.</p>
+        <p>Directed by <strong>Shweta Mishra</strong>.</p>
+        <ul>
+          <li>6 full mock tests covering Units 1–13.</li>
+          <li>13 mini mock tests — one for every unit of the syllabus.</li>
+          <li>Previous-year-pattern questions with explanations for every answer.</li>
+          <li>My Results history and an Add Mock Test tool for your own practice sets.</li>
+        </ul>
+        <p class="muted">Seed questions are previous-year-pattern practice questions written in CSIR NET Life Science style; they are not reproduced official question papers. CSIR and NTA are the official authorities for the examination, syllabus and notifications.</p>
+      </div>
+    </div>
+
+    <!-- Privacy -->
+    <div class="more-panel" id="more-privacy">
+      <div class="card prose">
+        <h3>Privacy Policy</h3>
+        <p>Last updated: December 2026.</p>
+        <h4>What we collect</h4>
+        <p>When you register, we store your name, email address and a securely hashed password (never your plain password). When you attempt a test while signed in, we store your attempt, answers and score so you can view them in My Results. Tests you add are stored with your account.</p>
+        <h4>What stays on your device</h4>
+        <p>Results and tests created without an account are stored only in your browser's local storage on this device and are not sent to the server.</p>
+        <h4>How data is used</h4>
+        <p>Your data is used only to run your account, save your attempts and show your results. We do not sell personal data and we do not use it for advertising.</p>
+        <h4>Sessions</h4>
+        <p>A session token is kept in your browser after login so you stay signed in. Logging out removes it from this device.</p>
+        <h4>Your choices</h4>
+        <p>You may stop using the platform at any time, clear local data from your browser settings, and request deletion of your account data from the platform administrator.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section class="view" id="view-exam">
+    <div class="exam-head card">
+      <div><h2 id="exam-title">Mock Test</h2><p class="muted" id="exam-meta"></p></div>
+      <div class="timer" id="exam-timer" aria-label="Time remaining">00:00</div>
+    </div>
+    <div class="exam-layout">
+      <div class="card exam-main">
+        <div class="exam-progress"><span id="exam-progress-bar"></span></div>
+        <p class="muted" id="exam-qmeta"></p>
+        <h3 id="exam-question"></h3>
+        <div class="options" id="exam-options"></div>
+        <div class="exam-actions">
+          <button class="btn ghost" id="exam-prev" type="button">← Previous</button>
+          <button class="btn ghost" id="exam-mark" type="button">Mark for review</button>
+          <button class="btn ghost" id="exam-clear" type="button">Clear answer</button>
+          <button class="btn primary" id="exam-next" type="button">Save &amp; Next →</button>
+        </div>
+      </div>
+      <aside class="card palette-card">
+        <h3>Question Palette</h3>
+        <div class="palette" id="exam-palette"></div>
+        <div class="legend">
+          <span><i class="dot answered"></i>Answered</span>
+          <span><i class="dot current"></i>Current</span>
+          <span><i class="dot marked"></i>Marked</span>
+          <span><i class="dot skipped"></i>Not answered</span>
+        </div>
+        <p class="muted" id="exam-summary"></p>
+        <button class="btn primary wide" id="exam-submit" type="button">Submit Test</button>
+        <button class="btn ghost wide" id="exam-quit" type="button">Quit without submitting</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="view" id="view-result">
+    <div class="card result-hero">
+      <p class="eyebrow">Result</p>
+      <h2 id="result-title"></h2>
+      <div class="score-ring" id="result-ring"><strong id="result-score"></strong><span id="result-max"></span></div>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="hero-cta center">
+        <button class="btn primary" id="result-again" type="button">Attempt Again</button>
+        <button class="btn ghost" data-nav="more" data-more-target="results" type="button">My Results</button>
+        <button class="btn ghost" data-nav="mock" type="button">More Mocks</button>
+      </div>
+    </div>
+    <div class="section-head"><h2>Answer key &amp; explanations</h2><p>Review every question — right, wrong and skipped.</p></div>
+    <div id="result-review"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <img src="assets/logo.svg" alt="" width="34" height="34">
+  <p><strong>CSIR NET BY SHWETA</strong> · Life Science mock tests · Directed by Shweta Mishra</p>
+  <p class="muted small">Practice questions in previous-year pattern. Confirm official pattern, syllabus and dates with CSIR / NTA.</p>
+</footer>
+
+<nav class="bottomnav" aria-label="Primary mobile">
+  <button type="button" data-nav="home" class="nav-btn active"><span>⌂</span>Home</button>
+  <button type="button" data-nav="mock" class="nav-btn"><span>▦</span>Mock</button>
+  <button type="button" data-nav="mini" class="nav-btn"><span>▤</span>Mini Mock</button>
+  <button type="button" data-nav="more" class="nav-btn"><span>☰</span>More</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
