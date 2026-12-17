@@ -344,7 +344,10 @@
   <section class="view" id="view-exam">
     <div class="exam-head card">
       <div><h2 id="exam-title">Mock Test</h2><p class="muted" id="exam-meta"></p></div>
-      <div class="timer" id="exam-timer" aria-label="Time remaining">00:00</div>
+      <div class="exam-head-side">
+        <div class="timer" id="exam-timer" aria-label="Time remaining">00:00</div>
+        <button class="btn primary exam-submit-top" id="exam-submit-top" type="button">✓ Submit Test</button>
+      </div>
     </div>
     <div class="exam-sections" id="exam-sections" role="tablist" aria-label="Exam parts"></div>
     <div class="exam-layout">
@@ -395,6 +398,13 @@
     <div id="result-review"></div>
   </section>
 </main>
+
+<!-- Always-visible submit bar during any exam (full / mini / grand) -->
+<div class="exam-submit-bar" id="exam-submit-bar" hidden role="region" aria-label="Submit test">
+  <span class="exam-bar-summary" id="exam-bar-summary">0 answered</span>
+  <button class="btn ghost exam-bar-quit" id="exam-quit-bar" type="button">Quit</button>
+  <button class="btn primary exam-bar-submit" id="exam-submit-sticky" type="button">✓ Submit Test</button>
+</div>
 
 <div class="modal-backdrop" id="submit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
   <div class="modal card"><h3 id="submit-modal-title">Submit test?</h3><div id="submit-summary"></div>
