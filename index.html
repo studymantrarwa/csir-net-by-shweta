@@ -85,15 +85,32 @@
 
   <!-- MORE -->
   <section class="view" id="view-more">
-    <div class="section-head"><p class="eyebrow">Everything else</p><h2>More</h2><p>Your account, results, new tests, exam guidance and information — all in one place.</p></div>
-    <div class="more-menu" role="tablist" aria-label="More sections">
-      <button type="button" class="more-tab active" data-more="account">Account</button>
-      <button type="button" class="more-tab" data-more="results">My Results</button>
-      <button type="button" class="more-tab" data-more="add">Add Mock Test</button>
-      <button type="button" class="more-tab" data-more="guide">Exam Guide</button>
-      <button type="button" class="more-tab" data-more="info">Information</button>
-      <button type="button" class="more-tab" data-more="privacy">Privacy</button>
-      <button type="button" class="more-tab" data-more="admin" id="admin-tab" hidden>Admin Panel</button>
+    <div class="section-head"><p class="eyebrow">Everything else</p><h2>More</h2><p>Your account, results, syllabus, exam guidance and information — all in one place.</p></div>
+    <div class="profile-card" id="profile-card">
+      <div class="profile-avatar" id="profile-avatar">G</div>
+      <div class="profile-info">
+        <strong id="profile-name">Guest Student</strong>
+        <span id="profile-email">Login to save your results to your account</span>
+        <span class="role-pill" id="profile-role" hidden>Admin</span>
+      </div>
+      <button type="button" class="btn primary small" data-more="account" id="profile-action">Login / Register</button>
+    </div>
+    <div class="more-groups" role="tablist" aria-label="More sections">
+      <div class="more-group"><h3>👤 My Account</h3>
+        <button type="button" class="more-item active" data-more="account"><span class="more-icon">🔐</span><span><strong>Login / Register</strong><small>One screen for both</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Scores, accuracy &amp; history</small></span><span class="more-arrow">›</span></button>
+      </div>
+      <div class="more-group"><h3>📚 Study</h3>
+        <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Every unit with its mini mock</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern, marking &amp; strategy</small></span><span class="more-arrow">›</span></button>
+      </div>
+      <div class="more-group"><h3>ℹ️ About</h3>
+        <button type="button" class="more-item" data-more="info"><span class="more-icon">✨</span><span><strong>Information</strong><small>About CSIR NET BY SHWETA</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="privacy"><span class="more-icon">🛡️</span><span><strong>Privacy Policy</strong><small>How your data is handled</small></span><span class="more-arrow">›</span></button>
+      </div>
+      <div class="more-group admin-group" id="admin-group" hidden><h3>⚙️ Administration</h3>
+        <button type="button" class="more-item" data-more="admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Add, edit &amp; delete tests · users · results</small></span><span class="more-arrow">›</span></button>
+      </div>
     </div>
 
     <!-- Account: Login + Register combined single screen -->
@@ -140,27 +157,11 @@
       </div>
     </div>
 
-    <!-- Add Mock Test -->
-    <div class="more-panel" id="more-add">
-      <div class="card">
-        <h3>Add Mock Test</h3>
-        <p class="muted">Create your own practice test. Add one question per block — question, four options, correct option number (1–4) and explanation. Signed-in tests are saved to the server; otherwise the test is saved on this device and appears in Mock.</p>
-        <form id="add-form">
-          <label>Test title<input name="title" required placeholder="e.g. My Unit 3 Revision Mock"></label>
-          <div class="form-row">
-            <label>Duration (minutes)<input name="duration" type="number" min="1" max="180" value="15" required></label>
-            <label>Type
-              <select name="type"><option value="full">Mock</option><option value="mini">Mini Mock</option></select>
-            </label>
-          </div>
-          <label>Questions (one block per question, blank line between blocks)
-            <textarea name="questions" rows="12" required placeholder="Which organelle produces ATP?&#10;Golgi apparatus&#10;Mitochondrion&#10;Lysosome&#10;Ribosome&#10;2&#10;Mitochondria run oxidative phosphorylation."></textarea>
-          </label>
-          <p class="muted small">Format per block: question line, 4 option lines, correct option number (1–4), explanation line.</p>
-          <button class="btn primary" type="submit">Add Mock Test</button>
-          <p class="form-msg" id="add-msg" role="status"></p>
-        </form>
-      </div>
+    <!-- Syllabus -->
+    <div class="more-panel" id="more-syllabus">
+      <div class="card"><h3>Syllabus — 13 Units</h3>
+      <p class="muted">Complete CSIR NET Life Science syllabus, unit by unit. Start the mini mock of any unit directly.</p>
+      <div class="units-grid" id="more-units-grid"><p class="muted">Loading syllabus…</p></div></div>
     </div>
 
     <!-- Exam Guide -->
@@ -198,7 +199,7 @@
           <li>6 full mock tests covering Units 1–13.</li>
           <li>13 mini mock tests — one for every unit of the syllabus.</li>
           <li>Previous-year-pattern questions with explanations for every answer.</li>
-          <li>My Results history and an Add Mock Test tool for your own practice sets.</li>
+          <li>My Results history with score, accuracy and full answer review.</li>
         </ul>
         <p class="muted">Seed questions are previous-year-pattern practice questions written in CSIR NET Life Science style; they are not reproduced official question papers. CSIR and NTA are the official authorities for the examination, syllabus and notifications.</p>
       </div>
@@ -249,9 +250,9 @@
         <h3>Privacy Policy</h3>
         <p>Last updated: December 2026.</p>
         <h4>What we collect</h4>
-        <p>When you register, we store your name, email address and a securely hashed password (never your plain password). When you attempt a test while signed in, we store your attempt, answers and score so you can view them in My Results. Tests you add are stored with your account.</p>
+        <p>When you register, we store your name, email address and a securely hashed password (never your plain password). When you attempt a test while signed in, we store your attempt, answers and score so you can view them in My Results. </p>
         <h4>What stays on your device</h4>
-        <p>Results and tests created without an account are stored only in your browser's local storage on this device and are not sent to the server.</p>
+        <p>Results attempted without an account are stored only in your browser's local storage on this device and are not sent to the server.</p>
         <h4>How data is used</h4>
         <p>Your data is used only to run your account, save your attempts and show your results. We do not sell personal data and we do not use it for advertising.</p>
         <h4>Sessions</h4>

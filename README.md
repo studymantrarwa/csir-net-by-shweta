@@ -17,16 +17,21 @@ Plain HTML/CSS/JS frontend + Vercel serverless functions. **No npm dependencies*
 - Marking: **+2 correct, −0.5 wrong** (25% negative marking), 0 unattempted.
 - **Result** screen: score ring, correct/wrong/skipped/accuracy, full answer key with explanations.
 - **My Results** (More): attempt history — local device always, account when signed in.
-- **Add Mock Test** (More): create a test from text blocks; saved to your account when
-  signed in, otherwise on the device and listed under Mock.
-- **Exam Guide**, **Information** (Directed by Shweta Mishra) and **Privacy** sections in More.
+- **More**: premium profile card + grouped menu — Login/Register (one screen),
+  My Results, Syllabus (13 units), Exam Guide, Information (Directed by
+  Shweta Mishra), Privacy, and **Admin Panel** (admin only).
+- **Admin Panel** (More, admin role only): add / edit / update / delete mock
+  tests (seed tests included), registered users (Make/Remove Admin), all
+  results. Students can only attempt tests — there is no Add Test option in
+  the student panel, and `api/add-test.js` requires admin (403 for students).
+  Admin emails come from `ADMIN_EMAILS` (default `studymantrarwa@gmail.com`).
 
 ## Structure
 
 ```
 index.html            Single-page app (Home / Mock / Mini Mock / More / Exam / Result)
 css/style.css         Premium responsive theme + animations
-js/app.js             SPA logic, exam engine, auth, results, add-test
+js/app.js             SPA logic, exam engine, auth, results, admin panel
 data/tests.json       Seed data: 13 units, 6 full mocks, 13 mini mocks, 168 questions
 assets/logo.svg       Brand logo (DNA helix mark)
 assets/favicon.svg    Favicon
@@ -38,7 +43,10 @@ api/tests.js          GET   server-added tests (frontend merges with seed tests)
 api/start.js          POST  start an attempt (auth) -> { attemptId }
 api/submit.js         POST  submit answers + score (auth)
 api/results.js        GET   signed-in user's submitted attempts (auth)
-api/add-test.js       POST  add a custom mock test (auth)
+api/add-test.js       POST  add a mock test (ADMIN only, 403 for students)
+api/admin-tests.js    POST/PUT/DELETE  admin test add/edit/delete
+api/admin-users.js    GET/POST  admin user list + role change
+api/admin-results.js  GET   admin: all submitted attempts
 vercel.json           Function + cache/security header config
 ```
 
