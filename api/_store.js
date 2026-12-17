@@ -86,7 +86,15 @@ async function authUser(req) {
   const users = await readCollection("users");
   return users.find((u) => u.id === session.userId) || null;
 }
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt });
+/* ---------- roles / admin ---------- */
+function adminEmails() {
+  const raw = process.env.ADMIN_EMAILS || "studymantrarwa@gmail.com";
+  return raw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+}
+const isEnvAdmin = (u) => !!u && adminEmails().includes(String(u.email || "").toLowerCase());
+const roleOf = (u) => (isEnvAdmin(u) || (u && u.role === "admin") ? "admin" : "student");
+const isAdminUser = (u) => roleOf(u) === "admin";
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: roleOf(u), createdAt: u.createdAt });
 
 /* ---------- HTTP helpers ---------- */
 function send(res, status, body) {
@@ -120,10 +128,55 @@ async function requireUser(req, res) {
   if (!user) { send(res, 401, { error: "Please login first (More → Account)." }); return null; }
   return user;
 }
+async function requireAdmin(req, res) {
+  const user = await requireUser(req, res);
+  if (!user) return null;
+  if (!isAdminUser(user)) { send(res, 403, { error: "Admin access only." }); return null; }
+  return user;
+}
+/* Validate + normalise a test payload (shared by add-test / admin-tests). Returns {test} or {error}. */
+function normalizeTest(b, existing) {
+  const title = String((b && b.title) || "").trim();
+  if (!title) return { error: "Test title is required." };
+  if (!Array.isArray(b.questions) || !b.questions.length) return { error: "Add at least one question." };
+  for (let i = 0; i < b.questions.length; i++) {
+    const q = b.questions[i];
+    if (!q || !String(q.question || "").trim() || !Array.isArray(q.options) || q.options.length !== 4 ||
+        q.options.some((o) => !String(o).trim()) || !(q.answer >= 0 && q.answer <= 3))
+      return { error: "Question " + (i + 1) + " must have a question, 4 options and a correct answer (0-3)." };
+  }
+  const unit = b.unit === null || b.unit === undefined || b.unit === "" ? null : Number(b.unit);
+  return { test: {
+    ...(existing || {}),
+    id: (existing && existing.id) || String(b.id || "") || newId("custom"),
+    type: b.type === "mini" ? "mini" : "full",
+    unit: Number.isFinite(unit) ? unit : null,
+    title,
+    description: String(b.description || (existing && existing.description) || "Custom mock test."),
+    durationMinutes: Math.min(180, Math.max(1, Number(b.durationMinutes) || 15)),
+    marksPerQuestion: Number(b.marksPerQuestion) || 2,
+    negativeMarking: b.negativeMarking === undefined ? 0.5 : Number(b.negativeMarking),
+    questions: b.questions.map((q, i) => ({
+      id: String(q.id || "q" + (i + 1)),
+      unit: q.unit === undefined ? (Number.isFinite(unit) ? unit : null) : q.unit,
+      topic: String(q.topic || "Custom"),
+      question: String(q.question),
+      options: q.options.map(String),
+      answer: q.answer,
+      explanation: String(q.explanation || ""),
+      marks: Number(q.marks) || 2,
+      negative: q.negative === undefined ? 0.5 : Number(q.negative),
+      ...(q.pattern ? { pattern: String(q.pattern) } : {}),
+    })),
+    updatedAt: new Date().toISOString(),
+  } };
+}
 const cleanEmail = (e) => String(e || "").trim().toLowerCase();
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 module.exports = {
   readCollection, writeCollection, hashPassword, verifyPassword, createSession,
-  authUser, publicUser, send, readBody, handler, requireUser, newId, cleanEmail, validEmail,
+  authUser, publicUser, send, readBody, handler, requireUser, requireAdmin,
+  adminEmails, isEnvAdmin, roleOf, isAdminUser, normalizeTest,
+  newId, cleanEmail, validEmail,
 };
