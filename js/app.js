@@ -116,8 +116,8 @@ function testCard(t){
   return `<article class="test-card ${t.grand?"grand-card":""}">
     <span class="test-badge ${t.type==="mini"?"mini":t.grand?"grand":""}">${badge}</span>
     <h3>${esc(t.title)}</h3><p>${esc(t.description||"Previous-year-pattern practice with explanations.")}</p>
-    ${t.grand?'<div class="pattern-strip"><span>Part A · 20 (attempt 15)</span><span>Part B · 50 (attempt 35)</span><span>Part C · 75 (attempt 25)</span></div>':""}
-    <div class="test-meta"><span>${t.questions.length} questions</span><span>⏱ ${mins>=60?Math.floor(mins/60)+"h"+(mins%60?" "+mins%60+"m":""):mins+" min"}</span><span>${max} marks</span>${t.grand?"<span>+2/−0.5 · Part C +4/−1</span>":`<span>+${t.marksPerQuestion??2} / −${t.negativeMarking??0.5}</span>`}${best?`<span class="done-pill">✓ Best: ${best.score}/${best.max}</span>`:""}</div>
+    ${t.grand&&Array.isArray(t.sections)?`<div class="pattern-strip">${t.sections.map(s=>`<span>Part ${esc(s.key)} · ${s.total} (attempt ${s.attemptLimit})</span>`).join("")}</div>`:""}
+    <div class="test-meta"><span>${t.questions.length} questions</span><span>⏱ ${mins>=60?Math.floor(mins/60)+"h"+(mins%60?" "+mins%60+"m":""):mins+" min"}</span><span>${max} marks</span>${t.grand&&Array.isArray(t.sections)?`<span>${t.sections.map(s=>`Part ${esc(s.key)} +${s.marks}/−${s.negative}`).join(" · ")}</span>`:`<span>+${t.marksPerQuestion??2} / −${t.negativeMarking??0.5}</span>`}${best?`<span class="done-pill">✓ Best: ${best.score}/${best.max}</span>`:""}</div>
     <button class="btn primary" data-start="${esc(t.id)}">${best?"Attempt Again":"Start Test"}</button></article>`;
 }
 function renderTests(){
@@ -154,7 +154,7 @@ function openInstructions(id){
     <p>${esc(test.description||"")}</p>
     ${secs?`<table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>Attempt karne hain</th><th>Marks</th><th>Negative</th></tr></thead>
     <tbody>${secs.map(s=>`<tr><td><strong>Part ${esc(s.key)}</strong> — ${esc(s.title||"")}</td><td>${s.total}</td><td><strong>${s.attemptLimit}</strong></td><td>+${s.marks} each</td><td>−${s.negative}</td></tr>`).join("")}</tbody></table>
-    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes (3 hours)</strong> — bilkul real CSIR NET pattern.</p>
+    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong> — bilkul real CSIR NET pattern.</p>
     <ul>
       <li>Har Part me attempt limit hai — usse zyada answer select nahi hoga (real exam jaisa). Answer badalna/clear karna kabhi bhi sakte ho.</li>
       <li>Part A = General Aptitude, Part B = Subject, Part C = Higher-order analytical (4 marks wale).</li>
@@ -199,8 +199,8 @@ async function startExam(id,resume){
   window.scrollTo({top:0});
   $("#exam-title").textContent=test.title;
   const max=test.maxMarks||test.questions.reduce((n,q)=>n+(q.marks??test.marksPerQuestion??2),0);
-  $("#exam-meta").textContent=test.grand
-    ?`145 questions · 200 marks · Part A attempt 15 · Part B attempt 35 · Part C attempt 25`
+  $("#exam-meta").textContent=test.grand&&Array.isArray(test.sections)
+    ?`${test.questions.length} questions · ${max} marks · ${test.sections.map(s=>`Part ${s.key} attempt ${s.attemptLimit}`).join(" · ")}`
     :`${test.questions.length} questions · ${max} marks · +${test.marksPerQuestion??2} correct · −${test.negativeMarking??0.5} wrong`;
   renderQuestion();startTimer();saveProgress();
   if(localStorage.getItem(LS.token)&&!exam.attemptId){
@@ -584,7 +584,7 @@ function renderAdminTests(){
     <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
     <span class="muted">${t.grand?"🏆 Grand Mock (Real Pattern)":t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Practice Full Mock"} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min · id: ${esc(t.id)}</span></div>
     <div class="admin-row-actions">
-      <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">Edit</button>
+      <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">${t.grand?"🏆 Edit Grand":"Edit"}</button>
       <button class="btn danger small" type="button" data-admin-delete="${esc(t.id)}">Delete</button>
     </div></div>`).join("")||'<p class="muted">No tests.</p>';
 }
@@ -630,7 +630,7 @@ async function showAdminResult(id){
   }catch(e){openAdminDetail("Answer Review",errBox(e.message))}
 }
 function openAdminForm(t){
-  if(t&&t.grand&&!confirm("Ye Grand Mock hai (145 questions, Part A/B/C). Text-format edit se Part/marks structure bigad sakta hai. Phir bhi edit karein?"))return;
+  if(t&&t.grand){openGrandBuilder(t);return} /* Grand Mock hamesha builder me edit hoga */
   adminEditing=t||null;
   const f=$("#admin-test-form");f.hidden=false;
   $("#admin-form-title").textContent=t?"Edit Test — "+t.title:"New Mock Test";
@@ -689,6 +689,364 @@ $("#admin-test-form").addEventListener("submit",async e=>{
     toast("Test updated.");$("#admin-test-form").hidden=true;adminEditing=null;renderAdmin();
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
 });
+
+/* ---------- Grand Mock Builder (Admin Panel) ----------
+   Admin yahin se Grand Mock banata/edit karta hai — Part A 20 / B 50 / C 75,
+   attempt 15/35/25, marks +2/+2/+4, negative −0.5/−0.5/−1, 180 minute.
+   Save /api/admin-tests se hota hai (server bhi counts validate karta hai),
+   isliye naya Grand Mock seedha Mock list me dikhta hai. */
+const GB_PARTS=[
+  {key:"A",title:"Part A — General Aptitude",total:20,attemptLimit:15,marks:2,negative:0.5},
+  {key:"B",title:"Part B — Subject",total:50,attemptLimit:35,marks:2,negative:0.5},
+  {key:"C",title:"Part C — Subject Analytical",total:75,attemptLimit:25,marks:4,negative:1},
+];
+const GB_DRAFT_KEY="csir_grand_draft_v1";
+let gb=null; /* {editingId,part,parts:{A:[],B:[],C:[]},editingQ:{part,index}|null,initial:string} */
+const gbDef=key=>GB_PARTS.find(p=>p.key===key);
+const gbNewQid=part=>"gb-"+part.toLowerCase()+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+function gbSettings(){
+  return GB_PARTS.map(d=>({key:d.key,title:d.title,total:d.total,
+    attemptLimit:Math.floor(+$("#gb-attempt-"+d.key).value)||0,
+    marks:+$("#gb-marks-"+d.key).value,negative:+$("#gb-negative-"+d.key).value}));
+}
+function gbStateJSON(){
+  return JSON.stringify({editingId:gb.editingId,title:$("#gb-title").value,description:$("#gb-description").value,
+    durationMinutes:+$("#gb-duration").value,settings:gbSettings(),parts:gb.parts});
+}
+function gbSaveDraft(){try{localStorage.setItem(GB_DRAFT_KEY,gbStateJSON())}catch{}}
+function gbLoadDraft(){try{return JSON.parse(localStorage.getItem(GB_DRAFT_KEY))}catch{return null}}
+function gbApplyState(st){
+  $("#gb-title").value=st.title||"";$("#gb-description").value=st.description||"";
+  $("#gb-duration").value=st.durationMinutes||180;
+  (st.settings||[]).forEach(s=>{const d=gbDef(s.key);if(!d)return;
+    $("#gb-attempt-"+d.key).value=s.attemptLimit??d.attemptLimit;
+    $("#gb-marks-"+d.key).value=s.marks??d.marks;
+    $("#gb-negative-"+d.key).value=s.negative??d.negative;});
+  gb.parts={A:[...(st.parts?.A||[])],B:[...(st.parts?.B||[])],C:[...(st.parts?.C||[])]};
+}
+function gbStateFromTest(t){
+  const secs={};(t.sections||[]).forEach(s=>secs[String(s.key).toUpperCase()]=s);
+  const parts={A:[],B:[],C:[]};
+  (t.questions||[]).forEach(q=>{const k=String(q.part||"").toUpperCase();if(parts[k])parts[k].push({...q,part:k})});
+  return {editingId:t.id,title:t.title,description:t.description||"",durationMinutes:t.durationMinutes||180,
+    settings:GB_PARTS.map(d=>({key:d.key,title:(secs[d.key]&&secs[d.key].title)||d.title,total:d.total,
+      attemptLimit:secs[d.key]?.attemptLimit??d.attemptLimit,marks:secs[d.key]?.marks??d.marks,
+      negative:secs[d.key]?.negative??d.negative})),parts};
+}
+function openGrandBuilder(test){
+  if(!isAdmin()){toast("Admin access only.");return}
+  const editingId=test?test.id:null;
+  let st=test?gbStateFromTest(test):null;
+  const draft=gbLoadDraft();
+  const draftUsable=draft&&(draft.editingId||null)===editingId&&
+    ((draft.parts&&(draft.parts.A?.length||draft.parts.B?.length||draft.parts.C?.length))||editingId);
+  if(draftUsable&&JSON.stringify(draft)!==JSON.stringify(st)){
+    if(confirm("Is Grand Mock ka unsaved draft is device par mila hai. Draft kholein? (Cancel = "+(test?"saved version":"naya blank Grand Mock")+")"))st=draft;
+  }
+  if(!st){
+    const n=tests.filter(t=>t.grand).reduce((m,t)=>{
+      const a=String(t.id).match(/^grand-(\d+)$/),b=String(t.title).match(/Grand Mock\s+(\d+)/i);
+      return Math.max(m,a?+a[1]:0,b?+b[1]:0)},0)+1;
+    st={editingId:null,title:"Grand Mock "+n+" — Full CSIR NET Pattern (145 Questions)",
+      description:"Real CSIR NET pattern: Part A 20 General Aptitude (attempt any 15, +2 / -0.5), Part B 50 Subject (attempt any 35, +2 / -0.5), Part C 75 Subject Analytical (attempt any 25, +4 / -1). 200 marks, 3 hours.",
+      durationMinutes:180,settings:GB_PARTS.map(d=>({...d})),parts:{A:[],B:[],C:[]}};
+  }
+  gb={editingId,part:"A",parts:{A:[],B:[],C:[]},editingQ:null,initial:""};
+  gbApplyState(st);
+  gb.initial=gbStateJSON();
+  $("#gb-heading").textContent=test?"🏆 Edit Grand Mock — "+test.title:"🏆 New Grand Mock Builder";
+  $("#gb-bulk").value="";$("#gb-bulk-msg").textContent="";$("#gb-msg").textContent="";
+  gbResetQForm();
+  setExamChrome(false);
+  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-grand-builder"));
+  $$(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.nav==="more"));
+  window.scrollTo({top:0});
+  renderGB();
+}
+function gbBackToAdmin(){
+  if(gb&&gbStateJSON()!==gb.initial)toast("Draft is device par save hai — dobara builder kholne par wahi milega.");
+  openMorePage("admin");showAdminTab("tests");
+}
+$("#gb-back").onclick=gbBackToAdmin;
+$("#admin-new-grand").onclick=()=>openGrandBuilder(null);
+document.addEventListener("click",e=>{
+  const tab=e.target.closest("[data-gb-part]");
+  if(tab&&gb){gb.part=tab.dataset.gbPart;gbResetQForm();renderGB()}
+});
+function gbValidate(){
+  const errors=[];
+  if(!$("#gb-title").value.trim())errors.push("Title likho.");
+  const dur=+$("#gb-duration").value;
+  if(!(dur>=1&&dur<=180))errors.push("Duration 1–180 minute ke beech rakho (real exam = 180).");
+  gbSettings().forEach(s=>{
+    const d=gbDef(s.key),n=gb.parts[s.key].length;
+    if(n!==d.total)errors.push(`Part ${s.key}: ${n}/${d.total} questions — ${n<d.total?(d.total-n)+" aur chahiye":(n-d.total)+" zyada hain, hatao"}.`);
+    if(!(s.attemptLimit>=1&&s.attemptLimit<=d.total))errors.push(`Part ${s.key} attempt limit 1–${d.total} rakho.`);
+    if(!(s.marks>0))errors.push(`Part ${s.key} marks 0 se zyada rakho.`);
+    if(!(s.negative>=0&&s.negative<=s.marks))errors.push(`Part ${s.key} negative marking 0 se marks ke beech rakho.`);
+    gb.parts[s.key].forEach((q,i)=>{
+      if(!String(q.question||"").trim()||!Array.isArray(q.options)||q.options.length!==4||
+         q.options.some(o=>!String(o).trim())||!(q.answer>=0&&q.answer<=3))
+        errors.push(`Part ${s.key} question ${i+1} adhoora hai (question + 4 options + sahi answer chahiye).`);
+    });
+  });
+  return errors;
+}
+function renderGB(){
+  if(!gb)return;
+  const settings=gbSettings();
+  $("#gb-progress").innerHTML=GB_PARTS.map(d=>{
+    const n=gb.parts[d.key].length,cls=n===d.total?"ok":n>d.total?"over":"";
+    return `<div class="gb-prog ${cls}"><strong>Part ${d.key} · ${n}/${d.total}</strong>
+      <small>${n===d.total?"✓ Poora":n<d.total?(d.total-n)+" question baki":(n-d.total)+" zyada — hatao"}</small>
+      <div class="admin-bar"><i style="width:${Math.min(100,n/d.total*100)}%"></i></div></div>`;
+  }).join("");
+  GB_PARTS.forEach(d=>{
+    const n=gb.parts[d.key].length;
+    $("#gb-count-"+d.key).textContent=n+"/"+d.total;
+    const tab=$(`[data-gb-part="${d.key}"]`);
+    tab.classList.toggle("active",gb.part===d.key);
+    tab.classList.toggle("ok",n===d.total);
+    tab.classList.toggle("over",n>d.total);
+  });
+  const max=settings.reduce((n,s)=>n+(s.attemptLimit||0)*(s.marks||0),0);
+  $("#gb-maxmarks").textContent=`Kul marks (attempt limit × marks): ${Math.round(max*100)/100} · Kul questions: ${GB_PARTS.reduce((n,d)=>n+gb.parts[d.key].length,0)}/145`;
+  const d=gbDef(gb.part),list=gb.parts[gb.part];
+  $("#gb-part-title").textContent=`${d.title} (${list.length}/${d.total} questions)`;
+  $("#gb-list-count").textContent=`— ${list.length} jode gaye`;
+  $("#gb-question-list").innerHTML=list.length?list.map((q,i)=>`
+    <div class="gb-qrow"><span class="gb-qnum">${gb.part}${i+1}</span>
+      <div class="gb-qbody"><strong>${esc(q.question)}</strong>
+      <small>${q.options.map((o,j)=>"ABCD"[j]+". "+esc(o)).join(" · ")}</small>
+      <small>Sahi: <strong>${"ABCD"[q.answer]}</strong>${q.unit!=null?" · Unit "+esc(q.unit):""}${q.topic?" · "+esc(q.topic):""}${q.explanation?" · "+esc(q.explanation):""}</small></div>
+      <div class="admin-row-actions">
+        <button class="btn ghost small" type="button" data-gb-move="${i}" data-dir="-1" ${i===0?"disabled":""} aria-label="Upar">↑</button>
+        <button class="btn ghost small" type="button" data-gb-move="${i}" data-dir="1" ${i===list.length-1?"disabled":""} aria-label="Neeche">↓</button>
+        <button class="btn ghost small" type="button" data-gb-editq="${i}">Edit</button>
+        <button class="btn danger small" type="button" data-gb-delq="${i}">Delete</button>
+      </div></div>`).join("")
+    :`<p class="muted">Part ${gb.part} me abhi koi question nahi. Upar bulk paste/import karo ya ek-ek karke jodo — kul ${d.total} chahiye.</p>`;
+  const errors=gbValidate();
+  const box=$("#gb-validate");
+  box.className="gb-validate"+(errors.length?"":" ok");
+  box.innerHTML=errors.length
+    ?`<strong>Save karne se pehle ye theek karo:</strong><ul>${errors.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join("")}</ul>${errors.length>12?`<p class="muted small">…aur ${errors.length-12} kamiya</p>`:""}`
+    :`<strong>✓ Sab sahi hai — 145 questions poore.</strong> Save dabate hi Grand Mock students ko Mock list me dikhega.`;
+  gbSaveDraft();
+}
+["gb-title","gb-description","gb-duration",
+ ...GB_PARTS.flatMap(d=>["gb-attempt-"+d.key,"gb-marks-"+d.key,"gb-negative-"+d.key])
+].forEach(id=>$("#"+id).addEventListener("input",renderGB));
+
+/* --- Bulk paste / import parser: text blocks ya JSON --- */
+function gbAnswerValue(v){
+  if(typeof v==="string"){
+    const s=v.trim().toUpperCase();
+    if(/^[A-D]$/.test(s))return "ABCD".indexOf(s);
+    if(/^[1-4]$/.test(s))return +s-1;
+    return null;
+  }
+  if(Number.isInteger(v)){if(v>=0&&v<=3)return v;if(v===4)return 3}
+  return null;
+}
+function gbNormalizeImported(q,part,i){
+  if(!q||typeof q!=="object")throw new Error("Question "+(i+1)+" sahi format me nahi hai.");
+  let options=q.options;
+  if(!Array.isArray(options))options=[q.optionA,q.optionB,q.optionC,q.optionD].filter(x=>x!==undefined);
+  const answer=gbAnswerValue(q.answer!==undefined?q.answer:(q.correctAnswer!==undefined?q.correctAnswer:q.correct));
+  const question=String(q.question||q.q||"").trim();
+  if(!question||!Array.isArray(options)||options.length!==4||options.some(o=>!String(o).trim())||answer===null)
+    throw new Error("Question "+(i+1)+" me question, 4 options aur sahi answer (0–3 / 1–4 / A–D) chahiye.");
+  const unit=q.unit===undefined||q.unit===null||q.unit===""?(part==="A"?0:null):Number(q.unit);
+  return {id:String(q.id||gbNewQid(part)),part,unit:Number.isFinite(unit)?unit:null,
+    topic:String(q.topic||q.subject||(part==="A"?"General Aptitude":"Custom")),
+    question,options:options.map(o=>String(o).trim()),answer,
+    explanation:String(q.explanation||q.solution||""),
+    ...(q.pattern?{pattern:String(q.pattern)}:{})};
+}
+function gbParseBulk(text,part){
+  const raw=String(text||"").trim();
+  if(!raw)throw new Error("Pehle questions paste karo ya file import karo.");
+  if(raw.startsWith("[")||raw.startsWith("{")){
+    let data;try{data=JSON.parse(raw)}catch{throw new Error("JSON sahi nahi hai — brackets/commas check karo, ya text format use karo.")}
+    let arr=Array.isArray(data)?data:(data.questions||(Array.isArray(data.tests)&&data.tests[0]&&data.tests[0].questions)||null);
+    if(Array.isArray(arr)&&arr[0]&&Array.isArray(arr[0].questions))arr=arr[0].questions; /* grand-mocks.json jaisi tests list */
+    if(!Array.isArray(arr))throw new Error('JSON me questions ki list chahiye: [{"question":…,"options":[…],"answer":0}]');
+    /* Poora Grand Mock JSON paste ho to sirf is Part wale lo */
+    if(arr.some(q=>q&&q.part))arr=arr.filter(q=>String(q.part||"").toUpperCase()===part);
+    if(!arr.length)throw new Error("Is JSON me Part "+part+" ke questions nahi mile.");
+    if(arr.length>200)throw new Error("Ek baar me zyada se zyada 200 questions import karo.");
+    return arr.map((q,i)=>gbNormalizeImported(q,part,i));
+  }
+  const blocks=raw.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+  if(blocks.length>200)throw new Error("Ek baar me zyada se zyada 200 questions import karo.");
+  return blocks.map((block,i)=>{
+    const lines=block.split("\n").map(s=>s.trim()).filter(Boolean);
+    let answer=null,explanation="",rest=[];
+    lines.forEach(line=>{
+      const am=line.match(/^(?:answer|correct(?:\s*answer)?|ans)\s*[:\-]?\s*([1-4A-Da-d])\.?$/i);
+      const em=line.match(/^(?:explanation|solution|exp)\s*[:\-]\s*(.*)$/i);
+      if(am)answer=gbAnswerValue(am[1]);
+      else if(em)explanation=em[1];
+      else if(explanation)explanation+=" "+line;
+      else rest.push(line);
+    });
+    /* Bina Answer:/Explanation: marker wala purana 7-line format */
+    if(answer===null){
+      if(rest.length<6)throw new Error("Block "+(i+1)+": question, 4 options, sahi number (1–4), explanation — 7 line chahiye.");
+      answer=gbAnswerValue(rest[5]);
+      if(answer===null)throw new Error("Block "+(i+1)+": 6th line par sahi option number 1–4 likho.");
+      explanation=rest.slice(6).join(" ");rest=rest.slice(0,5);
+    }
+    const optIdx=rest.findIndex(l=>/^[A-Da-d][).:\-]\s+/.test(l));
+    let question,options;
+    if(optIdx>=0){
+      question=rest.slice(0,optIdx).join(" ");options=rest.slice(optIdx,optIdx+4);
+      if(options.length!==4)throw new Error("Block "+(i+1)+": 4 options (A–D) chahiye.");
+    }else{
+      if(rest.length<5)throw new Error("Block "+(i+1)+": question ke baad 4 options chahiye.");
+      question=rest[0];options=rest.slice(1,5);
+    }
+    question=question.replace(/^\d+[).:\-]\s*/,"").trim();
+    options=options.map(o=>o.replace(/^[A-Da-d][).:\-]\s*/,"").trim());
+    return gbNormalizeImported({question,options,answer,explanation},part,i);
+  });
+}
+function gbImportBulk(replace){
+  const msg=$("#gb-bulk-msg");
+  try{
+    const qs=gbParseBulk($("#gb-bulk").value,gb.part);
+    gb.parts[gb.part]=replace?qs:[...gb.parts[gb.part],...qs];
+    gbResetQForm();renderGB();
+    const d=gbDef(gb.part),n=gb.parts[gb.part].length;
+    msg.className="form-msg ok";
+    msg.textContent=`✓ ${qs.length} questions Part ${gb.part} me ${replace?"replace ho gaye":"jud gaye"} — ab ${n}/${d.total}.`+
+      (n>d.total?" Zyada ho gaye hain, kuch delete karo.":n<d.total?" Aur "+(d.total-n)+" chahiye.":" Part poora ho gaya!");
+    $("#gb-bulk").value="";
+  }catch(err){msg.className="form-msg err";msg.textContent=err.message}
+}
+$("#gb-bulk-append").onclick=()=>gbImportBulk(false);
+$("#gb-bulk-replace").onclick=()=>{if(gb.parts[gb.part].length&&!confirm("Part "+gb.part+" ke maujooda "+gb.parts[gb.part].length+" questions paste walo se replace ho jayenge. Pakka?"))return;gbImportBulk(true)};
+$("#gb-file").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0];e.target.value="";
+  if(!file)return;
+  try{$("#gb-bulk").value=await file.text();gbImportBulk(false)}
+  catch(err){const m=$("#gb-bulk-msg");m.className="form-msg err";m.textContent="File padh nahi paya: "+err.message}
+});
+
+/* --- Structured one-question form --- */
+function gbResetQForm(){
+  if(!gb)return;gb.editingQ=null;
+  ["gb-q-question","gb-q-opt-0","gb-q-opt-1","gb-q-opt-2","gb-q-opt-3","gb-q-topic","gb-q-explanation"]
+    .forEach(id=>$("#"+id).value="");
+  $("#gb-q-answer").value="0";
+  $("#gb-q-unit").value=gb.part==="A"?"0":"";
+  $("#gb-qform-title").textContent="✍️ Ek question jodo — Part "+gb.part;
+  $("#gb-q-save").textContent="➕ Question jodo";
+  $("#gb-q-cancel").hidden=true;
+}
+$("#gb-q-cancel").onclick=()=>{gbResetQForm();renderGB()};
+$("#gb-qform").addEventListener("submit",e=>{
+  e.preventDefault();if(!gb)return;
+  const editing=gb.editingQ&&gb.editingQ.part===gb.part?gb.parts[gb.part][gb.editingQ.index]:null;
+  const unitRaw=$("#gb-q-unit").value;
+  const q={id:editing?editing.id:gbNewQid(gb.part),part:gb.part,
+    unit:unitRaw===""?(gb.part==="A"?0:null):+unitRaw,
+    topic:$("#gb-q-topic").value.trim()||(gb.part==="A"?"General Aptitude":"Custom"),
+    question:$("#gb-q-question").value.trim(),
+    options:[0,1,2,3].map(i=>$("#gb-q-opt-"+i).value.trim()),
+    answer:+$("#gb-q-answer").value,
+    explanation:$("#gb-q-explanation").value.trim(),
+    ...(editing&&editing.pattern?{pattern:editing.pattern}:{})};
+  if(editing)gb.parts[gb.part][gb.editingQ.index]=q;
+  else gb.parts[gb.part].push(q);
+  toast(editing?"Question update ho gaya.":`Question jud gaya — Part ${gb.part} ${gb.parts[gb.part].length}/${gbDef(gb.part).total}.`);
+  gbResetQForm();renderGB();
+});
+document.addEventListener("click",e=>{
+  if(!gb||!$("#view-grand-builder").classList.contains("active"))return;
+  const ed=e.target.closest("[data-gb-editq]");
+  if(ed){
+    const i=+ed.dataset.gbEditq,q=gb.parts[gb.part][i];if(!q)return;
+    gb.editingQ={part:gb.part,index:i};
+    $("#gb-q-question").value=q.question;
+    q.options.forEach((o,j)=>$("#gb-q-opt-"+j).value=o);
+    $("#gb-q-answer").value=String(q.answer);
+    $("#gb-q-unit").value=q.unit??"";
+    $("#gb-q-topic").value=q.topic||"";
+    $("#gb-q-explanation").value=q.explanation||"";
+    $("#gb-qform-title").textContent=`✍️ Edit — Part ${gb.part} Question ${i+1}`;
+    $("#gb-q-save").textContent="💾 Question update karo";
+    $("#gb-q-cancel").hidden=false;
+    $("#gb-qform").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  const del=e.target.closest("[data-gb-delq]");
+  if(del){
+    const i=+del.dataset.gbDelq;
+    if(!confirm(`Part ${gb.part} ka question ${i+1} delete karein?`))return;
+    gb.parts[gb.part].splice(i,1);gbResetQForm();renderGB();toast("Question delete ho gaya.");
+    return;
+  }
+  const mv=e.target.closest("[data-gb-move]");
+  if(mv){
+    const i=+mv.dataset.gbMove,j=i+(+mv.dataset.dir),list=gb.parts[gb.part];
+    if(j<0||j>=list.length)return;
+    [list[i],list[j]]=[list[j],list[i]];gbResetQForm();renderGB();
+  }
+});
+
+/* --- Save / export / reset --- */
+function gbPayload(id){
+  const settings=gbSettings();
+  return {id,title:$("#gb-title").value.trim(),description:$("#gb-description").value.trim(),
+    type:"full",unit:null,grand:true,durationMinutes:+$("#gb-duration").value||180,
+    marksPerQuestion:settings[0].marks,negativeMarking:settings[0].negative,
+    maxMarks:Math.round(settings.reduce((n,s)=>n+s.attemptLimit*s.marks,0)*100)/100,
+    sections:settings,
+    questions:GB_PARTS.flatMap(d=>gb.parts[d.key].map(q=>({...q,part:d.key,
+      marks:settings.find(s=>s.key===d.key).marks,
+      negative:settings.find(s=>s.key===d.key).negative})))};
+}
+$("#gb-save").onclick=async()=>{
+  if(!gb)return;
+  const msg=$("#gb-msg"),errors=gbValidate();
+  if(errors.length){
+    msg.className="form-msg err";msg.textContent="Pehle upar wali kamiya theek karo: "+errors[0];
+    $("#gb-validate").scrollIntoView({behavior:"smooth",block:"center"});return;
+  }
+  const btn=$("#gb-save");btn.disabled=true;
+  msg.className="form-msg";msg.textContent="Grand Mock save ho raha hai…";
+  try{
+    const isEdit=!!gb.editingId;
+    const id=gb.editingId||("grand-"+Date.now().toString(36));
+    const d=isEdit
+      ?await api("/api/admin-tests",{method:"PUT",body:JSON.stringify(gbPayload(id))},60000)
+      :await api("/api/admin-tests",{method:"POST",body:JSON.stringify(gbPayload(id))},60000);
+    serverTests=[d.test,...serverTests.filter(x=>x.id!==d.test.id)];
+    mergeTests();renderTests();
+    try{localStorage.removeItem(GB_DRAFT_KEY)}catch{}
+    gb.initial=gbStateJSON();
+    toast(isEdit?"Grand Mock update ho gaya — students ko naya version dikhega.":"🏆 Naya Grand Mock ban gaya — Mock list me live hai!");
+    openMorePage("admin");showAdminTab("tests");
+  }catch(err){msg.className="form-msg err";msg.textContent="Save nahi hua: "+err.message+" (Draft is device par safe hai.)"}
+  finally{btn.disabled=false}
+};
+$("#gb-export").onclick=()=>{
+  if(!gb)return;
+  const blob=new Blob([JSON.stringify(gbPayload(gb.editingId||"grand-new"),null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=(gb.editingId||"grand-mock")+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Grand Mock JSON download ho gaya — backup rakh lo.");
+};
+$("#gb-clear-draft").onclick=()=>{
+  if(!gb||!confirm("Builder reset ho jayega"+(gb.editingId?" saved version par":" blank Grand Mock par")+". Pakka?"))return;
+  try{localStorage.removeItem(GB_DRAFT_KEY)}catch{}
+  const t=gb.editingId?tests.find(x=>x.id===gb.editingId):null;
+  /* gb.initial barabar kar do taaki reset par draft-restore prompt na aaye */
+  gb=null;openGrandBuilder(t||null);
+};
 
 /* ---------- Boot ---------- */
 loadData().then(async()=>{
