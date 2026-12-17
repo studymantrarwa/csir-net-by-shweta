@@ -24,7 +24,20 @@ function blobToken() {
   return token;
 }
 
-async function readCollection(name) {
+/* In-memory cache (per warm serverless instance). Every uncached read costs
+   TWO Blob HTTP round-trips (list + get), and one admin page load used to
+   re-read users/attempts/tests in auth + each of the 3 admin endpoints.
+   TTL is short (8s) so cross-instance staleness stays bounded; a write
+   replaces the entry immediately (read-your-write on this instance).
+   Callers MUTATE the returned array (push, role=, Object.assign...), so
+   reads/writes clone in and out — the cached copy is never handed out. */
+const CACHE_TTL_MS = 8000;
+const cache = new Map();    // name -> { rows, at }
+const inflight = new Map(); // name -> Promise<rows> (dedupe concurrent reads)
+const generation = new Map(); // name -> int, bumped on write
+const clone = (rows) => structuredClone(rows);
+
+async function fetchCollection(name) {
   const pathname = PREFIX + name + ".json";
   const token = blobToken();
   const { blobs } = await list({ prefix: pathname, limit: 1000, token });
@@ -39,9 +52,28 @@ async function readCollection(name) {
   return Array.isArray(data) ? data : [];
 }
 
+async function readCollection(name) {
+  const hit = cache.get(name);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return clone(hit.rows);
+  let pending = inflight.get(name);
+  if (!pending) {
+    const gen = generation.get(name) || 0;
+    pending = fetchCollection(name)
+      .then((rows) => {
+        // Only cache if no write landed while this read was in flight,
+        // otherwise the stale snapshot would overwrite the fresher write.
+        if ((generation.get(name) || 0) === gen) cache.set(name, { rows, at: Date.now() });
+        return rows;
+      })
+      .finally(() => { if (inflight.get(name) === pending) inflight.delete(name); });
+    inflight.set(name, pending);
+  }
+  return clone(await pending);
+}
+
 async function writeCollection(name, rows) {
   const token = blobToken();
-  return put(PREFIX + name + ".json", JSON.stringify(rows), {
+  const result = await put(PREFIX + name + ".json", JSON.stringify(rows), {
     access: "private",
     allowOverwrite: true,
     addRandomSuffix: false,
@@ -49,6 +81,12 @@ async function writeCollection(name, rows) {
     cacheControlMaxAge: 60, // SDK minimum; reads bypass cache via useCache:false
     token,
   });
+  // Invalidate + replace with exactly what was written (cloned: the caller
+  // may keep mutating its array after this returns).
+  generation.set(name, (generation.get(name) || 0) + 1);
+  inflight.delete(name);
+  cache.set(name, { rows: clone(rows), at: Date.now() });
+  return result;
 }
 
 /* ---------- passwords & sessions ---------- */
@@ -80,10 +118,11 @@ async function authUser(req) {
   const header = req.headers.authorization || req.headers.Authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return null;
-  const sessions = await readCollection("sessions");
+  // Parallel: users is read even for a bad session, but both are cached and
+  // the endpoint almost always needs users next anyway — halves auth latency.
+  const [sessions, users] = await Promise.all([readCollection("sessions"), readCollection("users")]);
   const session = sessions.find((s) => s.tokenHash === sha256(token) && s.expiresAt > Date.now());
   if (!session) return null;
-  const users = await readCollection("users");
   return users.find((u) => u.id === session.userId) || null;
 }
 /* ---------- roles / admin ---------- */
@@ -146,7 +185,29 @@ function normalizeTest(b, existing) {
       return { error: "Question " + (i + 1) + " must have a question, 4 options and a correct answer (0-3)." };
   }
   const unit = b.unit === null || b.unit === undefined || b.unit === "" ? null : Number(b.unit);
-  return { test: {
+  /* Preserve structure fields (CSIR NET Part A/B/C style tests). Taken from
+     the payload, falling back to the existing test on update; omitted
+     entirely when neither has them, so older tests keep their exact shape. */
+  const pick = (key) => (b[key] !== undefined ? b[key] : existing ? existing[key] : undefined);
+  const partRaw = pick("part");
+  const part = partRaw === undefined || partRaw === null || partRaw === "" ? undefined
+    : (typeof partRaw === "number" ? partRaw : String(partRaw).trim().slice(0, 20));
+  const grandRaw = pick("grand");
+  const maxMarksRaw = Number(pick("maxMarks"));
+  const attemptLimitRaw = pick("attemptLimit");
+  const attemptLimit = attemptLimitRaw === undefined ? undefined
+    : (attemptLimitRaw === null || Number(attemptLimitRaw) <= 0 ? null
+      : Math.min(100, Math.floor(Number(attemptLimitRaw)) || null));
+  let sections;
+  const sectionsRaw = pick("sections");
+  if (Array.isArray(sectionsRaw)) {
+    // Keep plain JSON section descriptors only, bounded in count and size.
+    sections = sectionsRaw.slice(0, 20)
+      .filter((s) => s && typeof s === "object" && !Array.isArray(s))
+      .map((s) => JSON.parse(JSON.stringify(s)));
+    if (JSON.stringify(sections).length > 20000) sections = undefined;
+  }
+  const test = {
     ...(existing || {}),
     id: (existing && existing.id) || String(b.id || "") || newId("custom"),
     type: b.type === "mini" ? "mini" : "full",
@@ -156,6 +217,11 @@ function normalizeTest(b, existing) {
     durationMinutes: Math.min(180, Math.max(1, Number(b.durationMinutes) || 15)),
     marksPerQuestion: Number(b.marksPerQuestion) || 2,
     negativeMarking: b.negativeMarking === undefined ? 0.5 : Number(b.negativeMarking),
+    ...(part !== undefined ? { part } : {}),
+    ...(grandRaw !== undefined ? { grand: !!grandRaw } : {}),
+    ...(Number.isFinite(maxMarksRaw) && maxMarksRaw > 0 ? { maxMarks: maxMarksRaw } : {}),
+    ...(sections !== undefined ? { sections } : {}),
+    ...(attemptLimit !== undefined ? { attemptLimit } : {}),
     questions: b.questions.map((q, i) => ({
       id: String(q.id || "q" + (i + 1)),
       unit: q.unit === undefined ? (Number.isFinite(unit) ? unit : null) : q.unit,
@@ -167,9 +233,16 @@ function normalizeTest(b, existing) {
       marks: Number(q.marks) || 2,
       negative: q.negative === undefined ? 0.5 : Number(q.negative),
       ...(q.pattern ? { pattern: String(q.pattern) } : {}),
+      ...(q.part !== undefined && q.part !== null && q.part !== ""
+        ? { part: typeof q.part === "number" ? q.part : String(q.part).trim().slice(0, 20) } : {}),
     })),
     updatedAt: new Date().toISOString(),
-  } };
+  };
+  // Explicitly cleared fields must not survive via the ...(existing) spread.
+  if (b.part === null || b.part === "") delete test.part;
+  if (b.sections === null) delete test.sections;
+  if (b.maxMarks === null || b.maxMarks === "") delete test.maxMarks;
+  return { test };
 }
 const cleanEmail = (e) => String(e || "").trim().toLowerCase();
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);

@@ -32,7 +32,10 @@ module.exports = handler(["GET"], async (req, res) => {
   const to = url.searchParams.get("to") || "";
   const sort = url.searchParams.get("sort") || "new";
 
-  let rows = attempts.filter((a) => a.status === "submitted").map(withUser);
+  // Slim BEFORE filter/sort: never copy every attempt's review/answers
+  // through the list pipeline (detail view above keeps the full record).
+  let rows = attempts.filter((a) => a.status === "submitted")
+    .map((a) => { const { answers, review, ...rest } = a; return withUser(rest); });
   if (testId) rows = rows.filter((a) => a.testId === testId);
   if (userId) rows = rows.filter((a) => a.userId === userId);
   if (from) rows = rows.filter((a) => String(a.submittedAt) >= from);
@@ -46,6 +49,5 @@ module.exports = handler(["GET"], async (req, res) => {
     low: (a, b) => a.percent - b.percent,
   };
   rows.sort(sorters[sort] || sorters.new);
-  const results = rows.map((a) => { const { answers, review, ...rest } = a; return rest; });
-  return send(res, 200, { results, total: results.length });
+  return send(res, 200, { results: rows, total: rows.length });
 });
