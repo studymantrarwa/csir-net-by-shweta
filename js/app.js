@@ -620,6 +620,7 @@ function renderAdminTests(){
     const g=rows.filter(t=>categoryOf(t)===cat);
     return g.length?`<h5 class="admin-group-head">${CATEGORY_LABEL[cat]} <span>${g.length}</span></h5>`+g.map(row).join(""):"";
   }).join(""):'<p class="muted">Is search/filter me koi test nahi mila.</p>';
+  if(typeof xlRefreshTargets==="function")xlRefreshTargets();
 }
 /* Admin detail = FULL PAGE, panel ke neeche nahi */
 function openAdminDetail(title,html){
@@ -731,6 +732,514 @@ $("#admin-test-form").addEventListener("submit",async e=>{
     toast("Test updated.");$("#admin-test-form").hidden=true;adminEditing=null;renderAdmin();
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
 });
+
+
+/* ---------- Excel / CSV se Questions Upload (Admin Panel) ----------
+   .xlsx browser me hi padha jata hai (koi bahari library/CDN nahi):
+   XLSX = zip ke andar XML, isliye chhota zip-reader + XML parser yahin hai.
+   Galat row skip hoti hai, karan row number ke saath dikhta hai;
+   sahi rows naya test bana kar ya maujooda test me jod kar save hoti hain
+   (save wahi /api/admin-tests se, server bhi validate karta hai). */
+const XL_HEADERS=["Question","Option A","Option B","Option C","Option D","Correct Answer","Explanation","Unit","Part","Topic","Marks","Negative"];
+const XL_SAMPLE_ROWS=[
+  ["Which organelle is known as the powerhouse of the cell?","Ribosome","Mitochondrion","Golgi apparatus","Lysosome","B","Mitochondrion ATP banata hai, isliye use powerhouse kehte hain.",2,"B","Cell Biology",2,0.5],
+  ["If a train covers 120 km in 2 hours, its average speed is:","40 km/h","50 km/h","60 km/h","80 km/h","C","Speed = distance / time = 120 / 2 = 60 km/h.",0,"A","Numerical Ability",2,0.5],
+  ["A mutation that changes a codon to a stop codon is called a:","Missense mutation","Nonsense mutation","Silent mutation","Frameshift mutation","B","Stop codon banne se protein beech me ruk jata hai — nonsense mutation.",3,"C","Molecular Biology",4,1],
+];
+const XL_GRAND_SECTIONS=[
+  {key:"A",title:"Part A — General Aptitude",total:20,attemptLimit:15,marks:2,negative:0.5},
+  {key:"B",title:"Part B — Subject",total:50,attemptLimit:35,marks:2,negative:0.5},
+  {key:"C",title:"Part C — Subject Analytical",total:75,attemptLimit:25,marks:4,negative:1},
+];
+let xlParsed=null; /* {fileName,questions:[],errors:[{row,msg}],totalRows,noExplanation} */
+const xlNormHeader=s=>String(s??"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const xlCellText=v=>String(v??"").replace(/\r\n?/g,"\n").trim();
+function xlDownload(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function xlCsvText(rows){
+  const esc=v=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  return "﻿"+rows.map(r=>r.map(esc).join(",")).join("\r\n")+"\r\n";
+}
+/* Sample .xlsx banana: zip (store method, bina compression) + sheet XML */
+const XL_CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function xlCrc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=XL_CRC_TABLE[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function xlZipStore(files){ /* files: [{name,text}] -> Blob */
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name),data=enc.encode(f.text),crc=xlCrc32(data);
+    const local=new Uint8Array([0x50,0x4B,3,4,...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),
+      ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name]);
+    chunks.push(local,data);
+    central.push(new Uint8Array([0x50,0x4B,1,2,...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),
+      ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),
+      ...u32(0),...u32(offset),...name]));
+    offset+=local.length+data.length;
+  }
+  const centralSize=central.reduce((n,c)=>n+c.length,0);
+  const end=new Uint8Array([0x50,0x4B,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),
+    ...u32(centralSize),...u32(offset),...u16(0)]);
+  return new Blob([...chunks,...central,end],
+    {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+const xlXmlEsc=s=>String(s??"").replace(/[<>&"']/g,m=>({"<":"&lt;",">":"&gt;", "&":"&amp;",'"':"&quot;","'":"&apos;"}[m]));
+function xlSheetXml(rows,widths){
+  const colName=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+  const cols=widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
+  const body=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{
+    const ref=colName(ci)+(ri+1);
+    return typeof v==="number"
+      ?`<c r="${ref}"><v>${v}</v></c>`
+      :`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xlXmlEsc(v)}</t></is></c>`;
+  }).join("")+"</row>").join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${body}</sheetData></worksheet>`;
+}
+function xlSampleXlsx(){
+  const guide=[
+    ["CSIR NET BY SHWETA — Excel se Questions Upload: Format Guide"],
+    [""],
+    ["Column","Zaroori hai?","Kya bharna hai"],
+    ["Question","Haan","Poora question likho"],
+    ["Option A / B / C / D","Haan","Chaaron options, sab alag-alag"],
+    ["Correct Answer","Haan","A, B, C ya D — ya 1, 2, 3, 4"],
+    ["Explanation","Nahi (bharna behtar)","Sahi answer kyun hai — result review me dikhega"],
+    ["Unit","Nahi","0 = General Aptitude (Part A), 1–13 = syllabus unit"],
+    ["Part","Sirf Long/Grand/PYQ ke liye","A, B ya C"],
+    ["Topic","Nahi","e.g. Cell Biology, Genetics"],
+    ["Marks","Nahi","Khali chhodo to Part C = 4, baaki = 2"],
+    ["Negative","Nahi","Khali chhodo to Part C = 1, baaki = 0.5"],
+    [""],
+    ["Note: Questions wali sheet me apne questions bharo. Pehli row (column naam) mat badlo."],
+    ["Long/Grand Test ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye."],
+    ["Galat row import me skip ho jayegi aur Admin Panel me uska karan dikhega."],
+  ];
+  return xlZipStore([
+    {name:"[Content_Types].xml",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`},
+    {name:"_rels/.rels",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:"xl/workbook.xml",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Questions" sheetId="1" r:id="rId1"/><sheet name="Format Guide" sheetId="2" r:id="rId2"/></sheets></workbook>`},
+    {name:"xl/_rels/workbook.xml.rels",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`},
+    {name:"xl/worksheets/sheet1.xml",text:xlSheetXml([XL_HEADERS,...XL_SAMPLE_ROWS],[62,26,26,26,26,15,52,9,9,20,9,10])},
+    {name:"xl/worksheets/sheet2.xml",text:xlSheetXml(guide,[34,26,78])},
+  ]);
+}
+/* CSV parser — quotes, comma ke andar newline, ; ya tab separator bhi */
+function xlParseCsv(text){
+  const src=String(text||"").replace(/^﻿/,"");
+  const firstLine=src.split(/\r?\n/)[0]||"";
+  const sep=(firstLine.split(";").length>firstLine.split(",").length)?";"
+    :(firstLine.includes("\t")&&!firstLine.includes(","))?"\t":",";
+  const rows=[];let row=[],cell="",quoted=false;
+  for(let i=0;i<src.length;i++){
+    const ch=src[i];
+    if(quoted){
+      if(ch==='"'){if(src[i+1]==='"'){cell+='"';i++}else quoted=false}
+      else cell+=ch;
+    }else if(ch==='"'&&cell==="")quoted=true;
+    else if(ch===sep){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&src[i+1]==="\n")i++;
+      row.push(cell);cell="";rows.push(row);row=[];
+    }else cell+=ch;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+/* XLSX parser — zip central directory + sheet XML (shared/inline strings) */
+async function xlUnzipEntries(buffer){
+  const bytes=new Uint8Array(buffer),view=new DataView(buffer);
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65536);i--){
+    if(view.getUint32(i,true)===0x06054b50){eocd=i;break}
+  }
+  if(eocd<0)throw new Error("Ye .xlsx file sahi nahi lagti — Excel me dobara Save karke try karo, ya CSV upload karo.");
+  const count=view.getUint16(eocd+10,true);let off=view.getUint32(eocd+16,true);
+  const dec=new TextDecoder(),entries=new Map();
+  for(let n=0;n<count;n++){
+    if(view.getUint32(off,true)!==0x02014b50)break;
+    const method=view.getUint16(off+10,true),compSize=view.getUint32(off+20,true);
+    const nameLen=view.getUint16(off+28,true),extraLen=view.getUint16(off+30,true),commentLen=view.getUint16(off+32,true);
+    const localOff=view.getUint32(off+42,true);
+    const name=dec.decode(bytes.subarray(off+46,off+46+nameLen));
+    entries.set(name,{method,compSize,localOff});
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  async function read(name){
+    const e=entries.get(name);if(!e)return null;
+    const nameLen=view.getUint16(e.localOff+26,true),extraLen=view.getUint16(e.localOff+28,true);
+    const start=e.localOff+30+nameLen+extraLen;
+    const comp=bytes.subarray(start,start+e.compSize);
+    if(e.method===0)return dec.decode(comp);
+    if(e.method!==8)throw new Error("Is Excel file ka compression support nahi hai — CSV bana kar upload karo.");
+    if(typeof DecompressionStream==="undefined")
+      throw new Error("Is browser me .xlsx nahi khul paya — file ko CSV bana kar upload karo.");
+    const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(stream).text();
+  }
+  return {entries,read};
+}
+const xlXmlDoc=text=>new DOMParser().parseFromString(text,"application/xml");
+const xlByLocal=(root,name)=>[...root.getElementsByTagName("*")].filter(el=>el.localName===name);
+const xlChildText=(el,name)=>{const c=[...el.children].find(x=>x.localName===name);return c?c.textContent:""};
+async function xlParseXlsx(buffer){
+  const zip=await xlUnzipEntries(buffer);
+  const wbText=await zip.read("xl/workbook.xml");
+  if(!wbText)throw new Error("Excel file me workbook nahi mila — .xlsx format me Save karke dobara try karo.");
+  const wb=xlXmlDoc(wbText);
+  const relsText=await zip.read("xl/_rels/workbook.xml.rels");
+  const relMap={};
+  if(relsText)xlByLocal(xlXmlDoc(relsText),"Relationship").forEach(r=>{
+    let target=r.getAttribute("Target")||"";
+    if(target.startsWith("/"))target=target.slice(1);
+    else if(!target.startsWith("xl/"))target="xl/"+target.replace(/^\.\//,"");
+    relMap[r.getAttribute("Id")]=target;
+  });
+  const sheets=xlByLocal(wb,"sheet").map(s=>({
+    name:s.getAttribute("name")||"",
+    path:relMap[s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")]||"",
+  })).filter(s=>s.path&&zip.entries.has(s.path));
+  if(!sheets.length)throw new Error("Excel file me koi sheet nahi mili.");
+  const sheet=sheets.find(s=>/question/i.test(s.name))||sheets[0];
+  let shared=[];
+  const sharedText=await zip.read("xl/sharedStrings.xml");
+  if(sharedText)shared=xlByLocal(xlXmlDoc(sharedText),"si").map(si=>
+    xlByLocal(si,"t").filter(t=>!t.closest||!t.closest("rPh")).map(t=>t.textContent).join(""));
+  const sheetText=await zip.read(sheet.path);
+  if(!sheetText)throw new Error("Excel ki sheet padh nahi paya — CSV bana kar try karo.");
+  const doc=xlXmlDoc(sheetText),rows=[];
+  const colIndex=ref=>{let n=0;for(const ch of String(ref||"")){if(ch>="A"&&ch<="Z")n=n*26+(ch.charCodeAt(0)-64);else break}return n-1};
+  xlByLocal(doc,"row").forEach(rowEl=>{
+    const cells=[];
+    [...rowEl.children].filter(c=>c.localName==="c").forEach(c=>{
+      const idx=colIndex(c.getAttribute("r"));
+      const type=c.getAttribute("t")||"";
+      let value="";
+      if(type==="inlineStr"){
+        const is=[...c.children].find(x=>x.localName==="is");
+        value=is?xlByLocal(is,"t").map(t=>t.textContent).join(""):"";
+      }else{
+        const v=xlChildText(c,"v");
+        value=type==="s"?(shared[parseInt(v,10)]??""):v;
+      }
+      if(idx>=0)cells[idx]=value;else cells.push(value);
+    });
+    rows.push(cells.map(v=>v??""));
+  });
+  return rows;
+}
+async function xlParseFile(file){
+  if(!file)throw new Error("Pehle file chuno.");
+  if(file.size>8*1024*1024)throw new Error("File bahut badi hai (8 MB se zyada) — questions kam karke ya CSV bana kar upload karo.");
+  const name=(file.name||"").toLowerCase();
+  if(name.endsWith(".csv")||file.type==="text/csv")return xlParseCsv(await file.text());
+  if(name.endsWith(".xlsx"))return xlParseXlsx(await file.arrayBuffer());
+  if(name.endsWith(".xls"))throw new Error("Purana .xls format support nahi hai — Excel me 'Save As → .xlsx' ya CSV karke upload karo.");
+  throw new Error("Sirf .xlsx ya .csv file upload karo.");
+}
+/* Rows -> questions, har galat row ka karan row number ke saath */
+const XL_ALIASES={
+  question:["question","q","prashn","questiontext","sawal"],
+  optionA:["optiona","option1","a","option"],
+  optionB:["optionb","option2","b"],
+  optionC:["optionc","option3","c"],
+  optionD:["optiond","option4","d"],
+  answer:["correctanswer","answer","correct","correctoption","sahianswer","answerkey","key","ans"],
+  explanation:["explanation","solution","vyakhya","reason","exp"],
+  unit:["unit","unitno","unitnumber","chapter"],
+  part:["part","section","partname"],
+  topic:["topic","subject","topicname"],
+  marks:["marks","mark","positivemarks"],
+  negative:["negative","negativemarking","negativemarks","neg"],
+};
+function xlAnswerIndex(raw,options){
+  const s=xlCellText(raw);
+  if(!s)return null;
+  const letter=s.toUpperCase().replace(/^OPTION\s*/,"").replace(/[).:\-]$/,"").trim();
+  if(/^[A-D]$/.test(letter))return "ABCD".indexOf(letter);
+  if(/^[1-4](\.0)?$/.test(s))return parseInt(s,10)-1;
+  const byText=options.findIndex(o=>o.toLowerCase()===s.toLowerCase());
+  return byText>=0?byText:null;
+}
+function xlRowsToQuestions(rows){
+  const clean=(rows||[]).map(r=>(r||[]).map(xlCellText));
+  let headerAt=-1,colMap=null;
+  for(let i=0;i<Math.min(clean.length,6);i++){
+    const heads=clean[i].map(xlNormHeader),map={};
+    for(const [field,aliases] of Object.entries(XL_ALIASES)){
+      const at=heads.findIndex(h=>aliases.includes(h));
+      if(at>=0)map[field]=at;
+    }
+    if(map.question!==undefined&&map.optionA!==undefined&&map.answer!==undefined){headerAt=i;colMap=map;break}
+  }
+  if(headerAt<0)throw new Error("Column naam nahi mile. Pehli row me ye naam rakho: Question, Option A, Option B, Option C, Option D, Correct Answer (sample download karke dekho).");
+  const missing=["question","optionA","optionB","optionC","optionD","answer"].filter(f=>colMap[f]===undefined);
+  if(missing.length)throw new Error("Ye zaroori column gayab hain: "+missing.join(", ")+". Sample format download karke usi me bharo.");
+  const get=(row,field)=>colMap[field]===undefined?"":xlCellText(row[colMap[field]]);
+  const questions=[],errors=[],seen=new Set();
+  let totalRows=0,noExplanation=0;
+  for(let i=headerAt+1;i<clean.length;i++){
+    const row=clean[i],rowNo=i+1;
+    if(!row.some(c=>c!==""))continue;
+    totalRows++;
+    if(totalRows>1000){errors.push({row:rowNo,msg:"1000 se zyada rows hain — baaki rows import nahi hongi, file do hisso me upload karo."});break}
+    const question=get(row,"question");
+    const options=[get(row,"optionA"),get(row,"optionB"),get(row,"optionC"),get(row,"optionD")];
+    const problems=[];
+    if(!question)problems.push("Question khali hai");
+    options.forEach((o,j)=>{if(!o)problems.push("Option "+"ABCD"[j]+" khali hai")});
+    if(options.every(Boolean)&&new Set(options.map(o=>o.toLowerCase())).size!==4)
+      problems.push("Do options ek jaise hain — chaaron alag rakho");
+    const answer=xlAnswerIndex(get(row,"answer"),options);
+    if(answer===null)problems.push("Correct Answer '"+get(row,"answer")+"' samajh nahi aaya — A/B/C/D ya 1–4 likho");
+    let unit=null;const unitRaw=get(row,"unit");
+    if(unitRaw!==""){
+      const m=unitRaw.match(/\d+/);unit=m?parseInt(m[0],10):NaN;
+      if(!Number.isInteger(unit)||unit<0||unit>13)problems.push("Unit '"+unitRaw+"' galat hai — 0 se 13 ke beech rakho");
+    }
+    let part=null;const partRaw=get(row,"part");
+    if(partRaw!==""){
+      const s=partRaw.toUpperCase().trim();
+      const m=s.match(/^(?:PART|SECTION)?\s*[-:]?\s*([ABC])\.?$/)||s.match(/(?:PART|SECTION)\s*[-:]?\s*([ABC])\b/);
+      part=m?m[1]:null;
+      if(!part)problems.push("Part '"+partRaw+"' galat hai — A, B ya C likho");
+    }
+    let marks=null,negative=null;
+    const marksRaw=get(row,"marks"),negRaw=get(row,"negative");
+    if(marksRaw!==""){marks=Number(marksRaw);if(!Number.isFinite(marks)||marks<=0||marks>20)problems.push("Marks '"+marksRaw+"' galat hai")}
+    if(negRaw!==""){negative=Number(negRaw);if(!Number.isFinite(negative)||negative<0||negative>20)problems.push("Negative '"+negRaw+"' galat hai")}
+    if(marks!==null&&negative!==null&&negative>marks)problems.push("Negative marks se zyada nahi ho sakta");
+    const dupKey=question.toLowerCase().replace(/\s+/g," ");
+    if(question&&seen.has(dupKey))problems.push("Ye question file me pehle bhi hai (duplicate) — skip hoga");
+    if(problems.length){errors.push({row:rowNo,msg:problems.join("; ")});continue}
+    seen.add(dupKey);
+    const explanation=get(row,"explanation");
+    if(!explanation)noExplanation++;
+    questions.push({
+      id:"xl-"+Date.now().toString(36)+"-"+rowNo+"-"+Math.random().toString(36).slice(2,6),
+      unit:unit!==null?unit:(part==="A"?0:null),
+      topic:get(row,"topic")||(part==="A"?"General Aptitude":"Custom"),
+      question,options,answer,explanation,
+      marks:marks!==null?marks:(part==="C"?4:2),
+      negative:negative!==null?negative:(part==="C"?1:0.5),
+      ...(part?{part}:{}),
+      _row:rowNo,
+    });
+  }
+  if(!totalRows)throw new Error("File me column naam ke neeche koi question row nahi mili.");
+  return {questions,errors,totalRows,noExplanation};
+}
+/* ---------- Excel upload UI ---------- */
+const xlEl=id=>document.getElementById(id);
+function xlTargetTest(){
+  const v=xlEl("xl-target")?xlEl("xl-target").value:"__new__";
+  return v==="__new__"?null:tests.find(t=>t.id===v)||null;
+}
+function xlRefreshTargets(){
+  const sel=xlEl("xl-target");if(!sel)return;
+  const cur=sel.value||"__new__";
+  sel.innerHTML='<option value="__new__">➕ Naya test banao</option>'+
+    ["long","pyq","grand","practice","mini"].map(cat=>{
+      const g=tests.filter(t=>categoryOf(t)===cat);
+      return g.length?`<optgroup label="${esc(CATEGORY_LABEL[cat])}">`+
+        g.map(t=>`<option value="${esc(t.id)}">${esc(t.title)} (${t.questions.length} Q)</option>`).join("")+"</optgroup>":"";
+    }).join("");
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:"__new__";
+  xlSyncTargetUI();
+}
+function xlPartCounts(qs){
+  const c={A:0,B:0,C:0,none:0};
+  qs.forEach(q=>{if(q.part&&c[q.part]!==undefined)c[q.part]++;else c.none++});
+  return c;
+}
+function xlTargetProblem(){
+  if(!xlParsed||!xlParsed.questions.length)return "Pehle file chuno — preview ke baad import hoga.";
+  const target=xlTargetTest(),qs=xlParsed.questions,counts=xlPartCounts(qs);
+  const grandCountsOk=counts.A===20&&counts.B===50&&counts.C===75&&counts.none===0;
+  if(!target){
+    if(!xlEl("xl-title").value.trim())return "Naye test ka title likho.";
+    const cat=xlEl("xl-category").value;
+    if((cat==="grand"||cat==="long")&&!grandCountsOk)
+      return (cat==="long"?"Long Test":"Grand Mock")+" ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi file me: Part A "+counts.A+", Part B "+counts.B+", Part C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
+    if(cat==="mini"){
+      const u=+xlEl("xl-unit").value;
+      if(!(u>=1&&u<=13))return "Mini Mock ke liye Unit 1–13 likho.";
+    }
+    return "";
+  }
+  const mode=xlEl("xl-mode").value;
+  if(target.grand){
+    if(mode==="append")return "Long/Grand Test me Append nahi hoga (145 fixed hain) — Replace chuno aur poori 145 wali file do, ya builder se edit karo.";
+    if(!grandCountsOk)return "Replace ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi: A "+counts.A+", B "+counts.B+", C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
+  }
+  return "";
+}
+function xlSyncTargetUI(){
+  const target=xlTargetTest();
+  if(xlEl("xl-new-fields"))xlEl("xl-new-fields").hidden=!!target;
+  if(xlEl("xl-mode-wrap"))xlEl("xl-mode-wrap").hidden=!target;
+  const note=xlEl("xl-target-note");
+  if(note)note.textContent=target
+    ?"Chuna gaya test: "+target.title+" — abhi "+target.questions.length+" questions hain. "+
+      (target.grand?"Ye Long/Grand hai: sirf Replace chalega, poori 145 (A20+B50+C75) wali file se."
+        :"Append me purane questions rahenge, naye aage judenge; pehle se maujood duplicate question skip hoga.")
+    :"Naya test banega aur students ko turant dikhega. Title saaf rakho, e.g. 'Full Mock 17'.";
+  xlSyncImportBtn();
+}
+function xlSyncImportBtn(){
+  const btn=xlEl("xl-import");if(!btn)return;
+  btn.disabled=!!xlTargetProblem();
+}
+function xlRenderPreview(){
+  const box=xlEl("xl-preview"),msg=xlEl("xl-msg");
+  if(!xlParsed){box.innerHTML="";xlEl("xl-clear").hidden=true;xlSyncImportBtn();return}
+  xlEl("xl-clear").hidden=false;
+  const {questions,errors,totalRows,noExplanation,fileName}=xlParsed;
+  const counts=xlPartCounts(questions);
+  const problem=xlTargetProblem();
+  box.innerHTML=`
+    <div class="xl-summary">
+      <span>📄 ${esc(fileName)}</span>
+      <span class="ok">✓ ${questions.length} sahi questions</span>
+      ${errors.length?`<span class="bad">✗ ${errors.length} galat row skip hongi</span>`:""}
+      <span>Kul ${totalRows} rows</span>
+      ${(counts.A||counts.B||counts.C)?`<span>Part A ${counts.A} · B ${counts.B} · C ${counts.C}${counts.none?" · bina Part "+counts.none:""}</span>`:""}
+      ${noExplanation?`<span>${noExplanation} me explanation khali hai</span>`:""}
+    </div>
+    ${errors.length?`<div class="xl-errors"><strong>Ye rows import nahi hongi — Excel me theek karke dobara upload kar sakte ho:</strong>
+      <ul>${errors.slice(0,30).map(e=>`<li><strong>Row ${e.row}:</strong> ${esc(e.msg)}</li>`).join("")}</ul>
+      ${errors.length>30?`<p class="muted small">…aur ${errors.length-30} galat rows</p>`:""}</div>`:""}
+    ${questions.length?`<div class="xl-table-wrap"><table class="xl-table">
+      <thead><tr><th>Row</th><th>Question</th><th>Sahi</th><th>Unit</th><th>Part</th><th>Topic</th></tr></thead>
+      <tbody>${questions.slice(0,6).map(q=>`<tr><td>${q._row}</td><td>${esc(q.question.slice(0,110))}${q.question.length>110?"…":""}</td>
+        <td><strong>${"ABCD"[q.answer]}</strong></td><td>${q.unit??"—"}</td><td>${esc(q.part||"—")}</td><td>${esc(q.topic)}</td></tr>`).join("")}</tbody>
+    </table></div>
+    ${questions.length>6?`<p class="muted small">Preview me pehle 6 dikh rahe hain — import par saare ${questions.length} jayenge.</p>`:""}`:""}`;
+  msg.className="form-msg "+(questions.length&&!problem?"ok":"err");
+  msg.textContent=!questions.length
+    ?"Ek bhi sahi question nahi mila — upar wali galtiyaan theek karke file dobara chuno."
+    :problem||("Preview sahi hai — Import dabate hi "+questions.length+" questions save ho jayenge.");
+  xlSyncImportBtn();
+}
+async function xlHandleFile(file){
+  const msg=xlEl("xl-msg");
+  msg.className="form-msg";msg.textContent="File padh raha hun…";
+  try{
+    const rows=await xlParseFile(file);
+    xlParsed={fileName:file.name,...xlRowsToQuestions(rows)};
+    xlRenderPreview();
+  }catch(err){
+    xlParsed=null;xlRenderPreview();
+    msg.className="form-msg err";msg.textContent=err.message;
+  }
+}
+function xlCleanQuestions(qs,fillUnit){
+  return qs.map(q=>{
+    const {_row,...rest}=q;
+    return {...rest,unit:rest.unit!==null&&rest.unit!==undefined?rest.unit:(fillUnit??null)};
+  });
+}
+async function xlImport(){
+  const msg=xlEl("xl-msg"),btn=xlEl("xl-import");
+  const problem=xlTargetProblem();
+  if(problem){msg.className="form-msg err";msg.textContent=problem;return}
+  const target=xlTargetTest();
+  const mode=target?xlEl("xl-mode").value:"new";
+  if(target&&mode==="replace"&&!confirm("\""+target.title+"\" ke purane "+target.questions.length+
+    " questions hata kar Excel wale "+xlParsed.questions.length+" rakhe jayenge. Pakka?"))return;
+  btn.disabled=true;msg.className="form-msg";msg.textContent="Import ho raha hai…";
+  try{
+    let payload,imported=xlParsed.questions.length,skippedDup=0;
+    if(!target){
+      const cat=xlEl("xl-category").value,isGrand=cat==="grand"||cat==="long";
+      const unit=cat==="mini"?+xlEl("xl-unit").value:null;
+      const questions=xlCleanQuestions(xlParsed.questions,unit);
+      let sections,maxMarks;
+      if(isGrand){sections=XL_GRAND_SECTIONS.map(s=>({...s}));maxMarks=200}
+      else if(cat==="pyq"&&questions.some(q=>q.part)){
+        const counts=xlPartCounts(questions);
+        sections=["B","C","A"].filter(k=>counts[k]>0).map(k=>({
+          key:k,title:"Part "+k+" Style — "+(k==="B"?"Core Concepts":k==="C"?"Analytical / Application":"General Aptitude"),
+          total:counts[k],attemptLimit:counts[k],marks:k==="C"?4:2,negative:k==="C"?1:0.5}));
+        maxMarks=sections.reduce((n,s)=>n+s.attemptLimit*s.marks,0);
+      }
+      payload={id:"",title:xlEl("xl-title").value.trim(),
+        description:cat==="pyq"?"Previous-year-pattern practice set — Excel se upload kiya gaya (official PYQ paper nahi)."
+          :isGrand?"Real CSIR NET pattern: Part A 20 (attempt 15), Part B 50 (attempt 35), Part C 75 (attempt 25). 200 marks, 3 hours."
+          :"Excel se upload kiya gaya mock test — har jawab ke saath explanation.",
+        type:cat==="mini"?"mini":"full",category:cat,long:cat==="long",pyq:cat==="pyq",
+        grand:isGrand,unit,durationMinutes:+xlEl("xl-duration").value||(isGrand?180:60),
+        ...(sections?{sections,maxMarks}:{}),questions};
+    }else{
+      const existingKeys=new Set(target.questions.map(q=>String(q.question).toLowerCase().replace(/\s+/g," ")));
+      let fresh=xlCleanQuestions(xlParsed.questions,target.type==="mini"?target.unit:null);
+      if(mode==="append"){
+        const before=fresh.length;
+        fresh=fresh.filter(q=>!existingKeys.has(q.question.toLowerCase().replace(/\s+/g," ")));
+        skippedDup=before-fresh.length;
+        if(!fresh.length)throw new Error("Saare questions is test me pehle se hain — kuch naya import nahi hua.");
+      }
+      imported=fresh.length;
+      const questions=mode==="append"?[...target.questions,...fresh]:fresh;
+      let sections=Array.isArray(target.sections)&&target.sections.length
+        ?target.sections.map(sec=>{
+            const total=questions.filter(q=>q.part===sec.key).length;
+            return {...sec,total:total||sec.total,
+              attemptLimit:Math.min(sec.attemptLimit||total,total||sec.attemptLimit||0)};
+          }):undefined;
+      const maxMarks=sections?Math.round(sections.reduce((n,s)=>n+(s.attemptLimit||0)*(s.marks||0),0)*100)/100:null;
+      payload={id:target.id,title:target.title,description:target.description||"",
+        type:target.type,category:categoryOf(target),long:!!target.long,pyq:!!target.pyq,
+        grand:!!target.grand,unit:target.unit??null,
+        durationMinutes:target.durationMinutes||60,
+        marksPerQuestion:target.marksPerQuestion??2,negativeMarking:target.negativeMarking??0.5,
+        ...(sections?{sections,maxMarks}:{maxMarks:null}),questions};
+    }
+    const d=payload.id
+      ?await api("/api/admin-tests",{method:"PUT",body:JSON.stringify(payload)},60000)
+      :await api("/api/admin-tests",{method:"POST",body:JSON.stringify(payload)},60000);
+    serverTests=[d.test,...serverTests.filter(x=>x.id!==d.test.id)];
+    mergeTests();renderTests();renderAdminTests();
+    const skipped=xlParsed.errors.length+skippedDup;
+    xlParsed=null;xlRenderPreview();
+    if(xlEl("xl-target"))xlEl("xl-target").value=d.test.id;
+    xlSyncTargetUI();
+    msg.className="form-msg ok";
+    msg.textContent="✓ Import ho gaya — \""+d.test.title+"\" me ab kul "+d.test.questions.length+
+      " questions hain ("+imported+" naye jode"+(skipped?", "+skipped+" row skip hui":"")+"). Students ko turant dikhega.";
+    toast("Excel import ho gaya — "+imported+" questions jud gaye.");
+    renderAdmin();
+  }catch(err){
+    msg.className="form-msg err";msg.textContent="Import nahi hua: "+err.message;
+  }finally{xlSyncImportBtn()}
+}
+if(xlEl("xl-file")){
+  xlEl("xl-file").addEventListener("change",e=>{
+    const file=e.target.files&&e.target.files[0];e.target.value="";
+    if(file)xlHandleFile(file);
+  });
+  xlEl("xl-target").addEventListener("change",()=>{xlSyncTargetUI();xlRenderPreview()});
+  xlEl("xl-mode").addEventListener("change",()=>{xlSyncTargetUI();xlRenderPreview()});
+  ["xl-title","xl-unit"].forEach(id=>xlEl(id).addEventListener("input",()=>{xlSyncImportBtn();
+    if(xlParsed)xlRenderPreview()}));
+  xlEl("xl-category").addEventListener("change",()=>{
+    const cat=xlEl("xl-category").value;
+    xlEl("xl-duration").value=cat==="grand"||cat==="long"?180:cat==="pyq"?90:cat==="mini"?15:60;
+    if(xlParsed)xlRenderPreview();else xlSyncImportBtn();
+  });
+  xlEl("xl-import").onclick=xlImport;
+  xlEl("xl-clear").onclick=()=>{xlParsed=null;xlRenderPreview();xlEl("xl-msg").textContent=""};
+  xlEl("xl-sample-csv").onclick=()=>{
+    xlDownload(new Blob([xlCsvText([XL_HEADERS,...XL_SAMPLE_ROWS])],{type:"text/csv;charset=utf-8"}),
+      "CSIR-NET-Questions-Sample.csv");
+    toast("Sample CSV download ho gaya — Excel me khol kar questions bharo.");
+  };
+  xlEl("xl-sample-xlsx").onclick=()=>{
+    xlDownload(xlSampleXlsx(),"CSIR-NET-Questions-Sample.xlsx");
+    toast("Sample Excel download ho gaya — Questions sheet me apne questions bharo.");
+  };
+  xlRefreshTargets();
+}
 
 /* ---------- Grand Mock Builder (Admin Panel) ----------
    Admin yahin se Grand Mock banata/edit karta hai — Part A 20 / B 50 / C 75,
@@ -972,8 +1481,32 @@ $("#gb-bulk-replace").onclick=()=>{if(gb.parts[gb.part].length&&!confirm("Part "
 $("#gb-file").addEventListener("change",async e=>{
   const file=e.target.files&&e.target.files[0];e.target.value="";
   if(!file)return;
-  try{$("#gb-bulk").value=await file.text();gbImportBulk(false)}
-  catch(err){const m=$("#gb-bulk-msg");m.className="form-msg err";m.textContent="File padh nahi paya: "+err.message}
+  const m=$("#gb-bulk-msg");
+  try{
+    if(/\.(xlsx|csv)$/i.test(file.name)){
+      /* Excel/CSV: wahi format jo Admin > Tests > Excel Upload ka hai.
+         Part column bhara ho to sirf is Part wale, warna saare is Part me. */
+      const parsed=xlRowsToQuestions(await xlParseFile(file));
+      const mine=parsed.questions.filter(q=>!q.part||q.part===gb.part);
+      const otherPart=parsed.questions.length-mine.length;
+      if(!mine.length)throw new Error("Is file me Part "+gb.part+" ke questions nahi mile"+
+        (otherPart?" ("+otherPart+" dusre Part ke hain)":"")+".");
+      gb.parts[gb.part]=[...gb.parts[gb.part],...mine.map(q=>{
+        const {_row,...rest}=q;
+        return {...rest,id:gbNewQid(gb.part),part:gb.part,
+          unit:rest.unit!==null&&rest.unit!==undefined?rest.unit:(gb.part==="A"?0:null)};
+      })];
+      gbResetQForm();renderGB();
+      const d=gbDef(gb.part),n=gb.parts[gb.part].length;
+      m.className="form-msg ok";
+      m.textContent=`✓ Excel se ${mine.length} questions Part ${gb.part} me jud gaye — ab ${n}/${d.total}.`+
+        (parsed.errors.length?" "+parsed.errors.length+" galat row skip hui (pehli: Row "+parsed.errors[0].row+" — "+parsed.errors[0].msg+").":"")+
+        (otherPart?" "+otherPart+" dusre Part ke the, woh nahi jode.":"")+
+        (n>d.total?" Zyada ho gaye hain, kuch delete karo.":n<d.total?" Aur "+(d.total-n)+" chahiye.":" Part poora ho gaya!");
+      return;
+    }
+    $("#gb-bulk").value=await file.text();gbImportBulk(false);
+  }catch(err){m.className="form-msg err";m.textContent="File padh nahi paya: "+err.message}
 });
 
 /* --- Structured one-question form --- */
