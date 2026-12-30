@@ -13,11 +13,11 @@ async function api(path,opts={},timeoutMs=15000){
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.error||("Request failed ("+r.status+")"));
     return data;
-  }catch(e){if(e.name==="AbortError")throw new Error("Server slow hai — dobara try karo.");throw e}
+  }catch(e){if(e.name==="AbortError")throw new Error("The server is slow — please try again.");throw e}
   finally{clearTimeout(to)}
 }
 window.addEventListener("offline",()=>{$("#offline-banner").hidden=false});
-window.addEventListener("online",()=>{$("#offline-banner").hidden=true;toast("Internet wapas aa gaya.")});
+window.addEventListener("online",()=>{$("#offline-banner").hidden=true;toast("Internet connection restored.")});
 if(!navigator.onLine)$("#offline-banner").hidden=false;
 
 /* ---------- Navigation: 4 main tabs + FULL-PAGE More sub-pages ---------- */
@@ -89,10 +89,10 @@ async function loadData(){
     api("/api/tests",{},20000),
   ]);
   if(seedR.status==="fulfilled")seed=seedR.value;
-  else{$("#full-tests").innerHTML='<p class="muted">Tests load nahi hue. <button class="btn ghost small" onclick="location.reload()">↻ Dobara try karo</button></p>'}
+  else{$("#full-tests").innerHTML='<p class="muted">Tests could not be loaded. <button class="btn ghost small" onclick="location.reload()">↻ Try Again</button></p>'}
   grandTests=grandR.status==="fulfilled"?(Array.isArray(grandR.value)?grandR.value:(grandR.value.tests||[])):[];
   if(serverR.status==="fulfilled")serverTests=serverR.value.tests||[];
-  else{$("#auth-status").textContent="Server se connect nahi ho paya. Results is device par save honge."}
+  else{$("#auth-status").textContent="Could not connect to the server. Results will be saved on this device."}
   mergeTests();renderUnits();renderTests();updateAuthUI();
   const full=tests.filter(t=>t.type!=="mini"),mini=tests.filter(t=>t.type==="mini");
   $("#stat-tests").textContent=tests.length;
@@ -120,7 +120,7 @@ function renderUnits(){
     <h3>${esc(u.title)}</h3>
     <ul>${(u.topics||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
     <button class="btn ghost" data-start="mini-${u.unit}">Start Mini Mock ${u.unit}</button></article>`).join("");
-  $("#units-grid").innerHTML=html||'<p class="muted">Syllabus load nahi hua.</p>';
+  $("#units-grid").innerHTML=html||'<p class="muted">Syllabus could not be loaded.</p>';
   const mg=$("#more-units-grid");if(mg)mg.innerHTML=html;
 }
 function bestScore(id){
@@ -148,7 +148,7 @@ function renderTests(){
   if(f==="attempted")full=full.filter(t=>bestScore(t.id));
   if(f==="pending")full=full.filter(t=>!bestScore(t.id));
   if(q)full=full.filter(t=>(t.title+" "+(t.description||"")+" "+categoryOf(t)).toLowerCase().includes(q));
-  if(!full.length)$("#full-tests").innerHTML='<p class="muted">Is search/filter me koi mock nahi mila.</p>';
+  if(!full.length)$("#full-tests").innerHTML='<p class="muted">No mock tests match this search/filter.</p>';
   else if(f&&["long","pyq","grand","practice"].includes(f))
     $("#full-tests").innerHTML=`<div class="tests-group"><div class="tests-group-head"><h3>${CATEGORY_LABEL[f]}</h3><span>${full.length} test</span></div><div class="tests-grid">${full.map(testCard).join("")}</div></div>`;
   else{
@@ -156,12 +156,12 @@ function renderTests(){
       const rows=full.filter(t=>categoryOf(t)===cat);
       if(!rows.length)return "";
       return `<div class="tests-group"><div class="tests-group-head"><h3>${CATEGORY_LABEL[cat]}</h3><span>${rows.length} test</span></div><div class="tests-grid">${rows.map(testCard).join("")}</div></div>`;
-    }).join("")||'<p class="muted">Is search/filter me koi mock nahi mila.</p>';
+    }).join("")||'<p class="muted">No mock tests match this search/filter.</p>';
   }
   const mq=($("#mini-search")?.value||"").toLowerCase();
   let mini=tests.filter(t=>t.type==="mini");
   if(mq)mini=mini.filter(t=>(t.title+" unit "+t.unit+" "+(t.description||"")).toLowerCase().includes(mq));
-  $("#mini-tests").innerHTML=mini.length?mini.map(testCard).join(""):'<p class="muted">Is search me koi mini mock nahi mila.</p>';
+  $("#mini-tests").innerHTML=mini.length?mini.map(testCard).join(""):'<p class="muted">No mini mocks match this search.</p>';
 }
 document.addEventListener("input",e=>{if(["mock-search","mock-filter","mini-search"].includes(e.target.id))renderTests()});
 
@@ -180,20 +180,20 @@ function openInstructions(id){
   const canResume=saved&&saved.testId===test.id&&saved.seconds>0;
   $("#instr-body").innerHTML=`
     <h3>${esc(test.title)}</h3>
-    ${secs?`<table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>Attempt karne hain</th><th>Marks</th><th>Negative</th></tr></thead>
+    ${secs?`<table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>To Attempt</th><th>Marks</th><th>Negative</th></tr></thead>
     <tbody>${secs.map(s=>`<tr><td><strong>Part ${esc(s.key)}</strong> — ${esc(s.title||"")}</td><td>${s.total}</td><td><strong>${s.attemptLimit}</strong></td><td>+${s.marks} each</td><td>−${s.negative}</td></tr>`).join("")}</tbody></table>
-    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong>${categoryOf(test)==="pyq"?" — session ke pattern par poora paper (official PYQ paper nahi).":" — bilkul real CSIR NET pattern."}</p>
+    <p><strong>Total: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong>${categoryOf(test)==="pyq"?" — a complete paper based on the session pattern (not the official PYQ paper).":" — exactly the real CSIR NET pattern."}</p>
     <ul>
-      <li>Har Part me attempt limit hai — usse zyada answer nahi hoga.</li>
-      ${secs.some(s=>s.key==="A")?'<li>Part A = General Aptitude, Part B = Subject, Part C = Higher-order analytical (4 marks wale).</li>':'<li>Part B style = core concepts (2 marks), Part C style = analytical/application (4 marks).</li>'}
-      <li>Negative marking 25% hai — andha guess mat karo.</li>
-      <li>Timer khatam hote hi auto-submit. Progress auto-save hota hai.</li>
-      <li><strong>Submit button hamesha neeche dikhega.</strong></li>
+      <li>Each Part has an attempt limit — you cannot answer more than the limit.</li>
+      ${secs.some(s=>s.key==="A")?'<li>Part A = General Aptitude, Part B = Subject, Part C = Higher-order analytical (4 marks each).</li>':'<li>Part B style = core concepts (2 marks), Part C style = analytical/application (4 marks).</li>'}
+      <li>Negative marking is 25% — avoid blind guessing.</li>
+      <li>The test auto-submits when the timer ends. Progress is auto-saved.</li>
+      <li><strong>The Submit button always stays visible at the bottom.</strong></li>
     </ul>`
     :`<p><strong>${test.questions.length} questions · ${max} marks · ${test.durationMinutes||test.questions.length*2} minutes · +${test.marksPerQuestion??2} correct · −${test.negativeMarking??0.5} wrong · 0 unattempted.</strong></p>
-    <ul><li><strong>Submit button hamesha neeche dikhega.</strong></li>
-    <li>Timer khatam hote hi auto-submit. Progress auto-save hota hai.</li></ul>`}
-    ${localStorage.getItem(LS.token)?"":'<p class="muted">💡 Login karne par result account me save hoga.</p>'}
+    <ul><li><strong>The Submit button always stays visible at the bottom.</strong></li>
+    <li>The test auto-submits when the timer ends. Progress is auto-saved.</li></ul>`}
+    ${localStorage.getItem(LS.token)?"":'<p class="muted">💡 Log in to save your result to your account.</p>'}
     <div class="admin-actions">
       ${canResume?`<button class="btn primary" id="instr-resume" type="button">▶ Resume Saved Attempt (${saved.answers.filter(a=>a!==null).length} answered)</button>`:""}
       <button class="btn ${canResume?"ghost":"primary"}" id="instr-start" type="button">${canResume?"Fresh Start":"✓ Start Test"}</button>
@@ -244,7 +244,7 @@ function startTimer(){
   clearInterval(timerId);paintTimer();
   timerId=setInterval(()=>{if(!exam){clearInterval(timerId);return}exam.seconds--;paintTimer();
     if(exam.seconds%10===0)saveProgress();
-    if(exam.seconds===300)toast("⏰ Sirf 5 minute bache hain!");
+    if(exam.seconds===300)toast("⏰ Only 5 minutes left!");
     if(exam.seconds<=0){clearInterval(timerId);toast("Time is up — submitting your test.");submitExam(true)}},1000);
 }
 function paintTimer(){
@@ -258,7 +258,7 @@ function selectAnswer(i){
   if(key&&exam.answers[exam.idx]===null){
     const sec=sectionFor(exam.test,key);
     if(sec&&attemptedInPart(key)>=sec.attemptLimit){
-      toast(`Part ${key} me ${sec.attemptLimit} attempt ho chuke hain — pehle koi answer clear karo, phir ye attempt hoga.`);
+      toast(`All ${sec.attemptLimit} attempts in Part ${key} are already used — clear an answer first, then you can attempt this one.`);
       return;
     }
   }
@@ -313,7 +313,7 @@ $("#exam-prev").onclick=()=>{if(exam.idx>0){exam.idx--;renderQuestion()}};
 $("#exam-next").onclick=()=>{if(!exam)return;if(exam.idx<exam.test.questions.length-1){exam.idx++;renderQuestion()}else openSubmitModal()};
 $("#exam-clear").onclick=()=>{exam.answers[exam.idx]=null;saveProgress();renderQuestion()};
 $("#exam-mark").onclick=()=>{exam.marked.has(exam.idx)?exam.marked.delete(exam.idx):exam.marked.add(exam.idx);saveProgress();renderQuestion()};
-function quitExam(){if(confirm("Quit karne par saved progress bhi hat jayega. Pakka quit karein?")){clearInterval(timerId);localStorage.removeItem(LS.progress);exam=null;setExamChrome(false);show("mock")}}
+function quitExam(){if(confirm("Quitting will also remove your saved progress. Are you sure you want to quit?")){clearInterval(timerId);localStorage.removeItem(LS.progress);exam=null;setExamChrome(false);show("mock")}}
 $("#exam-quit").onclick=quitExam;
 $("#exam-quit-bar").onclick=quitExam;
 document.addEventListener("keydown",e=>{
@@ -329,12 +329,12 @@ function openSubmitModal(){
   if(!exam)return; /* 0 attempted / part-limit se kam — tab bhi submit hamesha chalega */
   const t=exam.test,secs=sectionsOf(t);
   const done=exam.answers.filter(a=>a!==null).length;
-  const warn=done===0?`<p class="form-msg err">⚠️ Abhi 0 question attempt hue hain. Phir bhi submit kar sakte ho — score 0 aayega.</p>`:"";
+  const warn=done===0?`<p class="form-msg err">⚠️ You have attempted 0 questions. You can still submit — your score will be 0.</p>`:"";
   $("#submit-summary").innerHTML=warn+(secs
     ?`<table class="pattern-table"><thead><tr><th>Part</th><th>Attempted</th><th>Limit</th><th>Marked</th></tr></thead><tbody>
       ${secs.map(s=>`<tr><td>Part ${esc(s.key)}</td><td><strong>${attemptedInPart(s.key)}</strong></td><td>${s.attemptLimit}</td><td>${t.questions.filter((q,i)=>partOf(q)===s.key&&exam.marked.has(i)).length}</td></tr>`).join("")}
-      </tbody></table><p class="muted">Kul attempted ${done}. Limit se kam attempt par bhi submit ho jayega. Submit ke baad answer nahi badlega.</p>`
-    :`<p>${done} answered · ${t.questions.length-done} unattempted · ${exam.marked.size} marked for review.</p><p class="muted">Submit ke baad answer nahi badlega.</p>`);
+      </tbody></table><p class="muted">Total attempted ${done}. You can submit even with fewer attempts than the limit. Answers cannot be changed after submitting.</p>`
+    :`<p>${done} answered · ${t.questions.length-done} unattempted · ${exam.marked.size} marked for review.</p><p class="muted">Answers cannot be changed after submitting.</p>`);
   $("#submit-confirm").disabled=false;
   $("#submit-modal").hidden=false;
   $("#submit-confirm").focus();
@@ -365,7 +365,7 @@ async function submitExam(auto){
   localStorage.removeItem(LS.progress);
   if(localStorage.getItem(LS.token)){
     try{await api("/api/submit",{method:"POST",body:JSON.stringify({attemptId:exam.attemptId,testId:t.id,title:t.title,answers:exam.answers,score,max,correct,wrong,skipped,total:t.questions.length,review:review.map(r=>({id:r.id,part:r.part||null,unit:r.unit||null,topic:r.topic||"",question:r.question,options:r.options,answer:r.answer,chosen:r.chosen,explanation:r.explanation,verdict:r.verdict,delta:r.delta}))})},30000)}
-    catch(e){toast("Result is device par save hai. Server save fail: "+e.message)}
+    catch(e){toast("Result saved on this device. Server save failed: "+e.message)}
   }
   renderResult(result);exam=null;
   $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-result"));
@@ -380,11 +380,11 @@ function breakdownHTML(review){
     units[q.unit].total++;if(q.verdict==="correct")units[q.unit].correct++;if(q.chosen!==null)units[q.unit].attempted++});
   let html="";
   if(Object.keys(parts).length)html+=`<h4 class="admin-h">Part-wise performance</h4><div class="breakdown">`+
-    Object.entries(parts).map(([k,v])=>`<div class="break-row"><span>Part ${esc(k)}</span><strong>${Math.round(v.score*100)/100} marks</strong><small>${v.attempted} attempted · ${v.correct} sahi · ${v.wrong} galat</small></div>`).join("")+"</div>";
+    Object.entries(parts).map(([k,v])=>`<div class="break-row"><span>Part ${esc(k)}</span><strong>${Math.round(v.score*100)/100} marks</strong><small>${v.attempted} attempted · ${v.correct} correct · ${v.wrong} wrong</small></div>`).join("")+"</div>";
   const weak=Object.entries(units).filter(([,v])=>v.attempted>0).sort((a,b)=>(a[1].correct/a[1].attempted)-(b[1].correct/b[1].attempted));
-  if(weak.length)html+=`<h4 class="admin-h">Unit-wise (kamzor pehle — yahi revise karo)</h4><div class="breakdown">`+
+  if(weak.length)html+=`<h4 class="admin-h">Unit-wise (weakest first — revise these)</h4><div class="breakdown">`+
     weak.map(([u,v])=>{const pc=v.attempted?Math.round(v.correct/v.attempted*100):0;
-      return `<div class="break-row"><span>Unit ${esc(u)}</span><div class="admin-bar"><i style="width:${pc}%"></i></div><small>${v.correct}/${v.attempted} sahi · ${pc}%</small></div>`}).join("")+"</div>";
+      return `<div class="break-row"><span>Unit ${esc(u)}</span><div class="admin-bar"><i style="width:${pc}%"></i></div><small>${v.correct}/${v.attempted} correct · ${pc}%</small></div>`}).join("")+"</div>";
   return html;
 }
 function renderResult(r){
@@ -402,9 +402,9 @@ function renderResult(r){
   $("#result-breakdown").innerHTML=breakdownHTML(r.review||[]);
   $("#result-again").onclick=()=>openInstructions(r.testId);
   $("#result-share").onclick=async()=>{
-    const text=`Maine CSIR NET BY SHWETA par "${r.title}" me ${r.score}/${r.max} marks score kiye! Tum bhi try karo: https://csir-net-by-shweta.vercel.app`;
+    const text=`I scored ${r.score}/${r.max} marks in "${r.title}" on CSIR NET BY SHWETA! Try it yourself: https://csir-net-by-shweta.vercel.app`;
     try{if(navigator.share)await navigator.share({title:"CSIR NET BY SHWETA",text});
-      else{await navigator.clipboard.writeText(text);toast("Result text copy ho gaya — kahin bhi paste karke share karo.")}}
+      else{await navigator.clipboard.writeText(text);toast("Result text copied — paste it anywhere to share.")}}
     catch{}
   };
   $("#result-review").innerHTML=(r.review||[]).map((q,i)=>`
@@ -414,7 +414,7 @@ function renderResult(r){
       <h3>${esc(q.question)}</h3>
       <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":j===q.chosen?"chosen-wrong":""}">${esc(o)}${j===q.answer?" ✓":""}${j===q.chosen&&j!==q.answer?" (your answer)":""}</li>`).join("")}</ol>
       <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
-      <button class="btn ghost small" type="button" data-bookmark="${i}">${isBookmarked(q)?"🔖 Bookmarked — hatane ke liye dabao":"🔖 Bookmark karo (revision ke liye)"}</button>
+      <button class="btn ghost small" type="button" data-bookmark="${i}">${isBookmarked(q)?"🔖 Bookmarked — tap to remove":"🔖 Bookmark (for revision)"}</button>
     </article>`).join("");
   window._reviewQs=r.review||[];
 }
@@ -425,8 +425,8 @@ function bookmarks(){return store.get(LS.bookmarks,[])}
 function isBookmarked(q){return bookmarks().some(b=>b.question===q.question)}
 function toggleBookmark(q){
   let rows=bookmarks();
-  if(rows.some(b=>b.question===q.question)){rows=rows.filter(b=>b.question!==q.question);toast("Bookmark hat gaya.")}
-  else{rows.unshift({question:q.question,options:q.options,answer:q.answer,explanation:q.explanation||"",topic:q.topic||"",unit:q.unit??null,part:q.part||null,savedAt:new Date().toISOString()});toast("🔖 Bookmark ho gaya — More > My Bookmarks me milega.")}
+  if(rows.some(b=>b.question===q.question)){rows=rows.filter(b=>b.question!==q.question);toast("Bookmark removed.")}
+  else{rows.unshift({question:q.question,options:q.options,answer:q.answer,explanation:q.explanation||"",topic:q.topic||"",unit:q.unit??null,part:q.part||null,savedAt:new Date().toISOString()});toast("🔖 Bookmarked — find it in More > My Bookmarks.")}
   store.set(LS.bookmarks,rows.slice(0,300));
 }
 function renderBookmarks(){
@@ -437,15 +437,15 @@ function renderBookmarks(){
       <h3>${esc(q.question)}</h3>
       <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":""}">${esc(o)}${j===q.answer?" ✓":""}</li>`).join("")}</ol>
       <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
-      <button class="btn ghost small" type="button" data-unbookmark="${i}">Bookmark hatao</button>
+      <button class="btn ghost small" type="button" data-unbookmark="${i}">Remove Bookmark</button>
     </article>`).join("")
-    :'<div class="card"><p class="muted">Abhi koi bookmark nahi hai. Kisi test ke result review me 🔖 dabakar question save karo, exam se pehle yahin revise hoga.</p></div>';
+    :'<div class="card"><p class="muted">No bookmarks yet. Tap 🔖 in a test result review to save a question and revise it here before the exam.</p></div>';
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-bookmark]");
-  if(b){const q=(window._reviewQs||[])[+b.dataset.bookmark];if(q){toggleBookmark(q);b.textContent=isBookmarked(q)?"🔖 Bookmarked — hatane ke liye dabao":"🔖 Bookmark karo (revision ke liye)"}return}
+  if(b){const q=(window._reviewQs||[])[+b.dataset.bookmark];if(q){toggleBookmark(q);b.textContent=isBookmarked(q)?"🔖 Bookmarked — tap to remove":"🔖 Bookmark (for revision)"}return}
   const u=e.target.closest("[data-unbookmark]");
-  if(u){const rows=bookmarks();rows.splice(+u.dataset.unbookmark,1);store.set(LS.bookmarks,rows);renderBookmarks();toast("Bookmark hat gaya.")}
+  if(u){const rows=bookmarks();rows.splice(+u.dataset.unbookmark,1);store.set(LS.bookmarks,rows);renderBookmarks();toast("Bookmark removed.")}
 });
 
 /* ---------- Daily Practice (roz 10 questions) ---------- */
@@ -468,7 +468,7 @@ function renderDaily(){
   dailyState={today,qs,answers:Array(qs.length).fill(null),checked:saved.date===today};
   if(dailyState.checked&&Array.isArray(saved.answers))dailyState.answers=saved.answers;
   const streak=saved.streak||0;
-  $("#daily-meta").innerHTML=`<strong>${new Date(today+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</strong> · 10 questions (2 General Aptitude + 8 Subject)${streak?` · 🔥 ${streak} din ki streak`:""}${dailyState.checked?` · Aaj ka score: <strong>${saved.score}/10</strong>`:""}`;
+  $("#daily-meta").innerHTML=`<strong>${new Date(today+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</strong> · 10 questions (2 General Aptitude + 8 Subject)${streak?` · 🔥 ${streak}-day streak`:""}${dailyState.checked?` · Today's score: <strong>${saved.score}/10</strong>`:""}`;
   box.innerHTML=qs.map((q,i)=>`
     <article class="card review-card" data-daily-q="${i}">
       <p class="verdict skip">Q${i+1}${q.unit===0?" · General Aptitude":q.unit?" · Unit "+esc(q.unit):""}${q.topic?" · "+esc(q.topic):""}</p>
@@ -477,7 +477,7 @@ function renderDaily(){
       <p class="daily-expl" hidden><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
     </article>`).join("");
   if(dailyState.checked)paintDaily(true);
-  $("#daily-msg").textContent=dailyState.checked?"Aaj ki practice ho gayi hai — kal naye 10 questions milenge.":"Har question ka ek jawab chuno, phir Check dabao.";
+  $("#daily-msg").textContent=dailyState.checked?"Today's practice is complete — 10 new questions tomorrow.":"Choose one answer for each question, then click Check.";
   $("#daily-msg").className="form-msg"+(dailyState.checked?" ok":"");
 }
 function paintDaily(showAnswers){
@@ -506,9 +506,9 @@ document.addEventListener("click",e=>{
 const dailyCheckBtn=$("#daily-check");
 if(dailyCheckBtn)dailyCheckBtn.onclick=()=>{
   if(!dailyState)return;
-  if(dailyState.checked){toast("Aaj ki practice pehle hi check ho chuki hai.");return}
+  if(dailyState.checked){toast("Today's practice has already been checked.");return}
   const unanswered=dailyState.answers.filter(a=>a===null).length;
-  if(unanswered){$("#daily-msg").className="form-msg err";$("#daily-msg").textContent=unanswered+" question baki hain — sabke jawab chuno, phir Check dabao.";return}
+  if(unanswered){$("#daily-msg").className="form-msg err";$("#daily-msg").textContent=unanswered+" questions are unanswered — answer all of them, then click Check.";return}
   const score=dailyState.qs.reduce((n,q,i)=>n+(dailyState.answers[i]===q.answer?1:0),0);
   const prev=store.get(LS.daily,{});
   const yesterday=new Date(Date.now()-864e5).toISOString().slice(0,10);
@@ -516,7 +516,7 @@ if(dailyCheckBtn)dailyCheckBtn.onclick=()=>{
   store.set(LS.daily,{date:dailyState.today,answers:dailyState.answers,score,streak});
   dailyState.checked=true;paintDaily(true);
   $("#daily-msg").className="form-msg ok";
-  $("#daily-msg").textContent=`✓ Aaj ka score: ${score}/10 · 🔥 ${streak} din ki streak. Galat wale questions ki explanation padh lo.`;
+  $("#daily-msg").textContent=`✓ Today's score: ${score}/10 · 🔥 ${streak}-day streak. Read the explanations for the wrong questions.`;
   renderHomeExtras();
 };
 
@@ -541,7 +541,7 @@ function renderAnalysis(rows){
       <div><strong>${best}%</strong><span>Best score</span></div>
       <div><strong>${acc}%</strong><span>Accuracy</span></div>
     </div>
-    ${weak.length?`<p class="muted">Kamzor units (pehle inke mini mock do): ${weak.map(([u,v])=>`<strong>Unit ${esc(u)}</strong> (${v.c}/${v.t} sahi)`).join(" · ")}</p>`:""}`;
+    ${weak.length?`<p class="muted">Weak units (attempt their mini mocks first): ${weak.map(([u,v])=>`<strong>Unit ${esc(u)}</strong> (${v.c}/${v.t} correct)`).join(" · ")}</p>`:""}`;
 }
 
 /* ---------- Home: resume + streak ---------- */
@@ -549,13 +549,13 @@ function renderHomeExtras(){
   const saved=store.get(LS.progress,null),box=$("#home-resume");
   if(box){
     const t=saved&&saved.seconds>0?tests.find(x=>x.id===saved.testId):null;
-    box.innerHTML=t?`<div class="section-head"><h2>Adhoora test</h2></div>
+    box.innerHTML=t?`<div class="section-head"><h2>Unfinished Test</h2></div>
       <article class="card choice-card"><h3>${esc(t.title)}</h3>
-      <p>${(saved.answers||[]).filter(a=>a!==null).length} answered · ${Math.floor(saved.seconds/60)} minute bache hain.</p>
-      <button class="btn primary" data-start="${esc(t.id)}">Resume Karo</button></article>`:"";
+      <p>${(saved.answers||[]).filter(a=>a!==null).length} answered · ${Math.floor(saved.seconds/60)} minutes remaining.</p>
+      <button class="btn primary" data-start="${esc(t.id)}">Resume</button></article>`:"";
   }
   const d=store.get(LS.daily,{}),el=$("#daily-streak-home");
-  if(el)el.textContent=d.streak?`🔥 ${d.streak} din ki streak chal rahi hai.`:"";
+  if(el)el.textContent=d.streak?`🔥 ${d.streak}-day streak in progress.`:"";
 }
 
 /* ---------- My Results ---------- */
@@ -575,7 +575,7 @@ async function renderResults(){
     <span class="muted">${new Date(r.submittedAt).toLocaleString()} · ${r.correct} correct · ${r.wrong} wrong · ${r.skipped} skipped</span></div>
     <span class="score-pill">${r.score} / ${r.max}</span>
     ${r.review&&r.review.length?`<button class="btn ghost small" type="button" data-my-review="${i}">Review</button>`:""}</div>`).join("")
-    :'<p class="muted">Abhi koi attempt nahi hai. Pehla mock do, result yahan dikhega.</p>';
+    :'<p class="muted">No attempts yet. Take your first mock test and your result will appear here.</p>';
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-my-review]");if(!b)return;
@@ -605,7 +605,7 @@ function updateAuthUI(){
   $("#admin-group").hidden=!(signed&&user.role==="admin");
   const pname=signed?(user.name||"Student"):"Guest Student";
   $("#profile-name").textContent=pname;
-  $("#profile-email").textContent=signed?(user.email||""):"Results save karne ke liye login karo";
+  $("#profile-email").textContent=signed?(user.email||""):"Log in to save your results";
   $("#profile-avatar").textContent=pname.trim().charAt(0).toUpperCase()||"G";
   $("#profile-role").hidden=!(signed&&user.role==="admin");
   $("#profile-action").textContent=signed?"Logout":"Login / Register";
@@ -620,17 +620,17 @@ function updateAuthUI(){
     delete item.dataset.logout;item.dataset.more="account";
     $("#more-account-icon").textContent="🔐";
     $("#more-account-title").textContent="Login / Register";
-    $("#more-account-sub").textContent="Results account me save karo";
+    $("#more-account-sub").textContent="Save results to your account";
   }
   if(signed){$("#account-name").textContent=(user.name||"Student")+(user.role==="admin"?" · Admin":"");$("#account-email").textContent=user.email||"";
-    $("#auth-status").textContent="Login hai — results account me save honge."}
+    $("#auth-status").textContent="You are logged in — results will be saved to your account."}
   else if(!$("#auth-status").textContent.includes("connect"))
     $("#auth-status").textContent="";
 }
 function doLogout(){
   localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);
   updateAuthUI();closeMorePage(false);setHash("#more",false);
-  toast("Logout ho gaya.");
+  toast("You have been logged out.");
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-logout]")){doLogout()}
@@ -654,7 +654,7 @@ $("#auth-form").addEventListener("submit",async e=>{
   const f=new FormData(e.target),msg=$("#auth-msg"),btn=$("#auth-submit");
   const payload={name:String(f.get("name")||"").trim(),email:String(f.get("email")||"").trim(),password:String(f.get("password")||"")};
   if(authMode==="register"&&!payload.name){msg.className="form-msg err";msg.textContent="Please enter your full name.";return}
-  if(payload.password.length<6){msg.className="form-msg err";msg.textContent="Password kam se kam 6 characters ka rakho.";return}
+  if(payload.password.length<6){msg.className="form-msg err";msg.textContent="Password must be at least 6 characters.";return}
   msg.className="form-msg";msg.textContent=authMode==="register"?"Creating your account…":"Logging in…";btn.disabled=true;
   try{
     const d=await api(authMode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(payload)},25000);
@@ -663,7 +663,7 @@ $("#auth-form").addEventListener("submit",async e=>{
     await refreshRole();updateAuthUI();
     closeMorePage(false);setHash("#more",false);
     const u=store.get(LS.user,d.user);
-    toast(u.role==="admin"?"Signed in as Admin. Admin Panel More me hai.":"Signed in successfully.");
+    toast(u.role==="admin"?"Signed in as Admin. The Admin Panel is in More.":"Signed in successfully.");
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
   finally{btn.disabled=false}
 });
@@ -696,25 +696,25 @@ function showAdminTab(name){
 document.addEventListener("click",e=>{
   const tab=e.target.closest("[data-admin-tab]");if(tab)showAdminTab(tab.dataset.adminTab);
 });
-const errBox=(msg)=>`<p class="form-msg err">${esc(msg)}</p><button class="btn ghost small" type="button" onclick="renderAdmin()">↻ Dobara try karo</button>`;
+const errBox=(msg)=>`<p class="form-msg err">${esc(msg)}</p><button class="btn ghost small" type="button" onclick="renderAdmin()">↻ Try Again</button>`;
 async function renderAdmin(){
   await refreshRole();
   if(!isAdmin()){
-    $("#admin-summary").textContent="Admin access only. Admin account se login karo — agar abhi admin banaye gaye ho to ek baar logout karke dobara login karo.";
+    $("#admin-summary").textContent="Admin access only. Log in with an admin account — if you were just made an admin, log out and log in again.";
     return;
   }
-  $("#admin-summary").textContent="Admin data load ho raha hai…";
+  $("#admin-summary").textContent="Loading admin data…";
   renderAdminTests();
   const [ovR,uR,rR]=await Promise.allSettled([
     api("/api/admin-overview",{},30000),api("/api/admin-users",{},30000),api("/api/admin-results",{},30000)]);
   /* Users — sabse zaroori, alag se */
   if(uR.status==="fulfilled"){adminData.users=uR.value.users||[];renderAdminUsers()}
-  else $("#admin-users-list").innerHTML=errBox("Users load nahi hue: "+uR.reason.message);
+  else $("#admin-users-list").innerHTML=errBox("Users could not be loaded: "+uR.reason.message);
   if(rR.status==="fulfilled"){adminData.results=rR.value.results||[];renderAdminResults()}
-  else $("#admin-results-list").innerHTML=errBox("Results load nahi hue: "+rR.reason.message);
+  else $("#admin-results-list").innerHTML=errBox("Results could not be loaded: "+rR.reason.message);
   if(ovR.status==="fulfilled"){
     const ov=ovR.value;adminData.overview=ov;const s=ov.stats;
-    $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalUsers} registered users · ${s.submittedAttempts} submitted attempts. Sab kuch yahin se dekho aur manage karo.`;
+    $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalUsers} registered users · ${s.submittedAttempts} submitted attempts. View and manage everything from here.`;
     const cards=[["Total Users",s.totalUsers],["Submitted Attempts",s.submittedAttempts],
       ["Average Score",s.avgPercent+"%"],["Mock Tests",tests.length],
       ["Students",s.students],["New Users (7 days)",s.newUsers7d],
@@ -734,7 +734,7 @@ async function renderAdmin(){
       <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View</button></div>`).join("")
       :'<p class="muted">No users yet.</p>';
   }else{
-    $("#admin-summary").textContent="Dashboard stats load nahi hue ("+ovR.reason.message+") — Users/Results tabs alag se check karo.";
+    $("#admin-summary").textContent="Dashboard stats could not be loaded ("+ovR.reason.message+") — check the Users/Results tabs separately.";
     $("#admin-stats").innerHTML=errBox(ovR.reason.message);
   }
   const sel=$("#admin-result-test"),cur=sel.value;
@@ -751,11 +751,11 @@ function renderAdminUsers(){
   const q=($("#admin-user-search").value||"").toLowerCase(),role=$("#admin-user-role").value;
   const rows=adminData.users.filter(x=>(!q||((x.name||"")+" "+(x.email||"")).toLowerCase().includes(q))&&(!role||x.role===role));
   $("#admin-users-list").innerHTML=(adminData.users.length
-    ?`<p class="muted small">${rows.length} / ${adminData.users.length} users dikh rahe hain</p>`:"")
+    ?`<p class="muted small">${rows.length} / ${adminData.users.length} users shown</p>`:"")
     +(rows.length?rows.map(x=>`
     <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
     <span class="muted">📧 ${esc(x.email)} · ${x.attempts} submitted · ${x.started??0} started · avg ${x.avgPercent==null?"—":x.avgPercent+"%"} · best ${x.bestPercent==null?"—":x.bestPercent+"%"} · accuracy ${x.accuracy==null?"—":x.accuracy+"%"}<br>
-    Joined ${fmtDate(x.createdAt)}${x.lastAttemptAt?" · last: "+esc(x.lastTestTitle||"")+" · "+fmtDate(x.lastAttemptAt):" · abhi koi test nahi diya"}</span></div>
+    Joined ${fmtDate(x.createdAt)}${x.lastAttemptAt?" · last: "+esc(x.lastTestTitle||"")+" · "+fmtDate(x.lastAttemptAt):" · no test attempted yet"}</span></div>
     <div class="admin-row-actions">
       <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View Detail</button>
       ${x.envAdmin?'<span class="muted small">Permanent admin</span>':
@@ -763,7 +763,7 @@ function renderAdminUsers(){
           ?`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="student">Remove Admin</button>`
           :`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="admin">Make Admin</button>`}
     </div></div>`).join("")
-    :'<p class="muted">Koi user nahi mila. Students register karenge to yahan naam + email ke saath dikhenge.</p>');
+    :'<p class="muted">No users found. When students register, they will appear here with their name and email.</p>');
 }
 function renderAdminResults(){
   const q=($("#admin-result-search").value||"").toLowerCase(),tid=$("#admin-result-test").value,sort=$("#admin-result-sort").value;
@@ -772,14 +772,14 @@ function renderAdminResults(){
     old:(a,b)=>String(a.submittedAt).localeCompare(String(b.submittedAt)),
     high:(a,b)=>(b.percent??pctOf(b))-(a.percent??pctOf(a)),low:(a,b)=>(a.percent??pctOf(a))-(b.percent??pctOf(b))};
   rows.sort(sorters[sort]||sorters.new);
-  $("#admin-results-count").textContent=rows.length+" result(s) dikh rahe hain · kul "+adminData.results.length;
-  $("#admin-results-list").innerHTML=rows.length?rows.slice(0,200).map(resultRow).join(""):'<p class="muted">Is filter me koi result nahi. Student login karke test submit karega to result yahan aayega.</p>';
+  $("#admin-results-count").textContent=rows.length+" result(s) shown · total "+adminData.results.length;
+  $("#admin-results-list").innerHTML=rows.length?rows.slice(0,200).map(resultRow).join(""):'<p class="muted">No results for this filter. Results will appear here when a logged-in student submits a test.</p>';
 }
 function renderAdminTests(){
   const q=($("#admin-test-search")?.value||"").toLowerCase(),f=$("#admin-test-filter")?.value||"";
   let rows=tests.filter(t=>(!f||categoryOf(t)===f)&&(!q||(t.title+" "+t.id+" "+categoryOf(t)).toLowerCase().includes(q)));
   const count=$("#admin-tests-count");
-  if(count)count.textContent=rows.length+" / "+tests.length+" tests dikh rahe hain — Long "+tests.filter(t=>categoryOf(t)==="long").length+" · PYQ "+tests.filter(t=>categoryOf(t)==="pyq").length+" · Grand "+tests.filter(t=>categoryOf(t)==="grand").length+" · Full "+tests.filter(t=>categoryOf(t)==="practice").length+" · Mini "+tests.filter(t=>categoryOf(t)==="mini").length;
+  if(count)count.textContent=rows.length+" / "+tests.length+" tests shown — Long "+tests.filter(t=>categoryOf(t)==="long").length+" · PYQ "+tests.filter(t=>categoryOf(t)==="pyq").length+" · Grand "+tests.filter(t=>categoryOf(t)==="grand").length+" · Full "+tests.filter(t=>categoryOf(t)==="practice").length+" · Mini "+tests.filter(t=>categoryOf(t)==="mini").length;
   const row=t=>`
     <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
     <span class="muted">${CATEGORY_LABEL[categoryOf(t)]}${t.type==="mini"?" · Unit "+esc(t.unit??"—"):""} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min</span></div>
@@ -790,7 +790,7 @@ function renderAdminTests(){
   $("#admin-tests-list").innerHTML=rows.length?["long","pyq","grand","practice","mini"].map(cat=>{
     const g=rows.filter(t=>categoryOf(t)===cat);
     return g.length?`<h5 class="admin-group-head">${CATEGORY_LABEL[cat]} <span>${g.length}</span></h5>`+g.map(row).join(""):"";
-  }).join(""):'<p class="muted">Is search/filter me koi test nahi mila.</p>';
+  }).join(""):'<p class="muted">No tests match this search/filter.</p>';
   if(typeof xlRefreshTargets==="function")xlRefreshTargets();
 }
 /* Admin detail = FULL PAGE, panel ke neeche nahi */
@@ -808,11 +808,11 @@ async function showAdminUser(id){
     openAdminDetail(u.name,`<div class="card">
       <h3>${esc(u.name)} ${u.role==="admin"?'<span class="role-pill">Admin</span>':""}</h3>
       <p class="muted">📧 ${esc(u.email)} · joined ${fmtDate(u.createdAt)} · ${u.attempts} submitted · avg ${u.avgPercent==null?"—":u.avgPercent+"%"} · best ${u.bestPercent==null?"—":u.bestPercent+"%"} · accuracy ${u.accuracy==null?"—":u.accuracy+"%"}</p>
-      <h4 class="admin-h">Is user ke saare mock attempts</h4>
+      <h4 class="admin-h">All Mock Attempts by This User</h4>
       ${d.attempts.length?d.attempts.map(a=>a.status==="submitted"
         ?resultRow({...a,userName:u.name,userEmail:u.email})
-        :`<div class="result-row"><div><strong>${esc(a.title)}</strong><br><span class="muted">Started ${fmtDate(a.startedAt)} · submit nahi kiya</span></div></div>`).join("")
-        :'<p class="muted">Is user ne abhi koi test nahi diya.</p>'}
+        :`<div class="result-row"><div><strong>${esc(a.title)}</strong><br><span class="muted">Started ${fmtDate(a.startedAt)} · not submitted</span></div></div>`).join("")
+        :'<p class="muted">This user has not attempted any test yet.</p>'}
     </div>`);
   }catch(e){openAdminDetail("User Detail",errBox(e.message))}
 }
@@ -829,9 +829,9 @@ async function showAdminResult(id){
         <article class="card review-card ${q.verdict}">
           <p class="verdict ${q.verdict==="correct"?"ok":q.verdict==="wrong"?"bad":"skip"}">Q${i+1}${q.part?" · Part "+esc(q.part):""} · ${q.verdict} · ${q.delta>0?"+":""}${q.delta} marks</p>
           <h3>${esc(q.question)}</h3>
-          <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":j===q.chosen?"chosen-wrong":""}">${esc(o)}${j===q.answer?" ✓":""}${j===q.chosen&&j!==q.answer?" (student ka answer)":""}</li>`).join("")}</ol>
+          <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":j===q.chosen?"chosen-wrong":""}">${esc(o)}${j===q.answer?" ✓":""}${j===q.chosen&&j!==q.answer?" (student's answer)":""}</li>`).join("")}</ol>
           <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
-        </article>`).join("")||'<p class="muted">Answer review saved nahi hai is attempt me.</p>'}`);
+        </article>`).join("")||'<p class="muted">No answer review is saved for this attempt.</p>'}`);
   }catch(e){openAdminDetail("Answer Review",errBox(e.message))}
 }
 function openAdminForm(t){
@@ -913,9 +913,9 @@ $("#admin-test-form").addEventListener("submit",async e=>{
    (save wahi /api/admin-tests se, server bhi validate karta hai). */
 const XL_HEADERS=["Question","Option A","Option B","Option C","Option D","Correct Answer","Explanation","Unit","Part","Topic","Marks","Negative"];
 const XL_SAMPLE_ROWS=[
-  ["Which organelle is known as the powerhouse of the cell?","Ribosome","Mitochondrion","Golgi apparatus","Lysosome","B","Mitochondrion ATP banata hai, isliye use powerhouse kehte hain.",2,"B","Cell Biology",2,0.5],
+  ["Which organelle is known as the powerhouse of the cell?","Ribosome","Mitochondrion","Golgi apparatus","Lysosome","B","Mitochondria produce ATP, which is why they are called the powerhouse of the cell.",2,"B","Cell Biology",2,0.5],
   ["If a train covers 120 km in 2 hours, its average speed is:","40 km/h","50 km/h","60 km/h","80 km/h","C","Speed = distance / time = 120 / 2 = 60 km/h.",0,"A","Numerical Ability",2,0.5],
-  ["A mutation that changes a codon to a stop codon is called a:","Missense mutation","Nonsense mutation","Silent mutation","Frameshift mutation","B","Stop codon banne se protein beech me ruk jata hai — nonsense mutation.",3,"C","Molecular Biology",4,1],
+  ["A mutation that changes a codon to a stop codon is called a:","Missense mutation","Nonsense mutation","Silent mutation","Frameshift mutation","B","A stop codon ends the protein early — a nonsense mutation.",3,"C","Molecular Biology",4,1],
 ];
 const XL_GRAND_SECTIONS=[
   {key:"A",title:"Part A — General Aptitude",total:20,attemptLimit:15,marks:2,negative:0.5},
@@ -969,22 +969,22 @@ function xlSheetXml(rows,widths){
 }
 function xlSampleXlsx(){
   const guide=[
-    ["CSIR NET BY SHWETA — Excel se Questions Upload: Format Guide"],
+    ["CSIR NET BY SHWETA — Upload Questions from Excel: Format Guide"],
     [""],
-    ["Column","Zaroori hai?","Kya bharna hai"],
-    ["Question","Haan","Poora question likho"],
-    ["Option A / B / C / D","Haan","Chaaron options, sab alag-alag"],
-    ["Correct Answer","Haan","A, B, C ya D — ya 1, 2, 3, 4"],
-    ["Explanation","Nahi (bharna behtar)","Sahi answer kyun hai — result review me dikhega"],
-    ["Unit","Nahi","0 = General Aptitude (Part A), 1–13 = syllabus unit"],
-    ["Part","Sirf Long/Grand/PYQ ke liye","A, B ya C"],
-    ["Topic","Nahi","e.g. Cell Biology, Genetics"],
-    ["Marks","Nahi","Khali chhodo to Part C = 4, baaki = 2"],
-    ["Negative","Nahi","Khali chhodo to Part C = 1, baaki = 0.5"],
+    ["Column","Required?","What to enter"],
+    ["Question","Yes","Write the full question"],
+    ["Option A / B / C / D","Yes","All four options, each one different"],
+    ["Correct Answer","Yes","A, B, C or D — or 1, 2, 3, 4"],
+    ["Explanation","No (recommended)","Why the answer is correct — shown in the result review"],
+    ["Unit","No","0 = General Aptitude (Part A), 1–13 = syllabus unit"],
+    ["Part","Long/Grand/PYQ only","A, B or C"],
+    ["Topic","No","e.g. Cell Biology, Genetics"],
+    ["Marks","No","Leave blank for Part C = 4, others = 2"],
+    ["Negative","No","Leave blank for Part C = 1, others = 0.5"],
     [""],
-    ["Note: Questions wali sheet me apne questions bharo. Pehli row (column naam) mat badlo."],
-    ["Long/Grand Test ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye."],
-    ["Galat row import me skip ho jayegi aur Admin Panel me uska karan dikhega."],
+    ["Note: Enter your questions in the Questions sheet. Do not change the first row (column names)."],
+    ["Long/Grand Tests need Part A 20 + Part B 50 + Part C 75 = 145 questions."],
+    ["Invalid rows will be skipped during import and the reason will be shown in the Admin Panel."],
   ];
   return xlZipStore([
     {name:"[Content_Types].xml",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`},
@@ -1024,7 +1024,7 @@ async function xlUnzipEntries(buffer){
   for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65536);i--){
     if(view.getUint32(i,true)===0x06054b50){eocd=i;break}
   }
-  if(eocd<0)throw new Error("Ye .xlsx file sahi nahi lagti — Excel me dobara Save karke try karo, ya CSV upload karo.");
+  if(eocd<0)throw new Error("This .xlsx file does not look valid — save it again in Excel and retry, or upload a CSV.");
   const count=view.getUint16(eocd+10,true);let off=view.getUint32(eocd+16,true);
   const dec=new TextDecoder(),entries=new Map();
   for(let n=0;n<count;n++){
@@ -1042,9 +1042,9 @@ async function xlUnzipEntries(buffer){
     const start=e.localOff+30+nameLen+extraLen;
     const comp=bytes.subarray(start,start+e.compSize);
     if(e.method===0)return dec.decode(comp);
-    if(e.method!==8)throw new Error("Is Excel file ka compression support nahi hai — CSV bana kar upload karo.");
+    if(e.method!==8)throw new Error("This Excel file uses unsupported compression — save it as CSV and upload.");
     if(typeof DecompressionStream==="undefined")
-      throw new Error("Is browser me .xlsx nahi khul paya — file ko CSV bana kar upload karo.");
+      throw new Error("This browser could not open the .xlsx file — save it as CSV and upload.");
     const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return await new Response(stream).text();
   }
@@ -1056,7 +1056,7 @@ const xlChildText=(el,name)=>{const c=[...el.children].find(x=>x.localName===nam
 async function xlParseXlsx(buffer){
   const zip=await xlUnzipEntries(buffer);
   const wbText=await zip.read("xl/workbook.xml");
-  if(!wbText)throw new Error("Excel file me workbook nahi mila — .xlsx format me Save karke dobara try karo.");
+  if(!wbText)throw new Error("No workbook found in the Excel file — save it in .xlsx format and try again.");
   const wb=xlXmlDoc(wbText);
   const relsText=await zip.read("xl/_rels/workbook.xml.rels");
   const relMap={};
@@ -1070,14 +1070,14 @@ async function xlParseXlsx(buffer){
     name:s.getAttribute("name")||"",
     path:relMap[s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")]||"",
   })).filter(s=>s.path&&zip.entries.has(s.path));
-  if(!sheets.length)throw new Error("Excel file me koi sheet nahi mili.");
+  if(!sheets.length)throw new Error("No sheet found in the Excel file.");
   const sheet=sheets.find(s=>/question/i.test(s.name))||sheets[0];
   let shared=[];
   const sharedText=await zip.read("xl/sharedStrings.xml");
   if(sharedText)shared=xlByLocal(xlXmlDoc(sharedText),"si").map(si=>
     xlByLocal(si,"t").filter(t=>!t.closest||!t.closest("rPh")).map(t=>t.textContent).join(""));
   const sheetText=await zip.read(sheet.path);
-  if(!sheetText)throw new Error("Excel ki sheet padh nahi paya — CSV bana kar try karo.");
+  if(!sheetText)throw new Error("Could not read the Excel sheet — save it as CSV and try again.");
   const doc=xlXmlDoc(sheetText),rows=[];
   const colIndex=ref=>{let n=0;for(const ch of String(ref||"")){if(ch>="A"&&ch<="Z")n=n*26+(ch.charCodeAt(0)-64);else break}return n-1};
   xlByLocal(doc,"row").forEach(rowEl=>{
@@ -1100,13 +1100,13 @@ async function xlParseXlsx(buffer){
   return rows;
 }
 async function xlParseFile(file){
-  if(!file)throw new Error("Pehle file chuno.");
-  if(file.size>8*1024*1024)throw new Error("File bahut badi hai (8 MB se zyada) — questions kam karke ya CSV bana kar upload karo.");
+  if(!file)throw new Error("Choose a file first.");
+  if(file.size>8*1024*1024)throw new Error("File is too large (over 8 MB) — reduce the questions or save it as CSV and upload.");
   const name=(file.name||"").toLowerCase();
   if(name.endsWith(".csv")||file.type==="text/csv")return xlParseCsv(await file.text());
   if(name.endsWith(".xlsx"))return xlParseXlsx(await file.arrayBuffer());
-  if(name.endsWith(".xls"))throw new Error("Purana .xls format support nahi hai — Excel me 'Save As → .xlsx' ya CSV karke upload karo.");
-  throw new Error("Sirf .xlsx ya .csv file upload karo.");
+  if(name.endsWith(".xls"))throw new Error("The old .xls format is not supported — use 'Save As → .xlsx' in Excel, or upload a CSV.");
+  throw new Error("Upload only .xlsx or .csv files.");
 }
 /* Rows -> questions, har galat row ka karan row number ke saath */
 const XL_ALIASES={
@@ -1143,9 +1143,9 @@ function xlRowsToQuestions(rows){
     }
     if(map.question!==undefined&&map.optionA!==undefined&&map.answer!==undefined){headerAt=i;colMap=map;break}
   }
-  if(headerAt<0)throw new Error("Column naam nahi mile. Pehli row me ye naam rakho: Question, Option A, Option B, Option C, Option D, Correct Answer (sample download karke dekho).");
+  if(headerAt<0)throw new Error("Column names not found. Use these names in the first row: Question, Option A, Option B, Option C, Option D, Correct Answer (download the sample to check).");
   const missing=["question","optionA","optionB","optionC","optionD","answer"].filter(f=>colMap[f]===undefined);
-  if(missing.length)throw new Error("Ye zaroori column gayab hain: "+missing.join(", ")+". Sample format download karke usi me bharo.");
+  if(missing.length)throw new Error("These required columns are missing: "+missing.join(", ")+". Download the sample format and fill in that file.");
   const get=(row,field)=>colMap[field]===undefined?"":xlCellText(row[colMap[field]]);
   const questions=[],errors=[],seen=new Set();
   let totalRows=0,noExplanation=0;
@@ -1153,35 +1153,35 @@ function xlRowsToQuestions(rows){
     const row=clean[i],rowNo=i+1;
     if(!row.some(c=>c!==""))continue;
     totalRows++;
-    if(totalRows>1000){errors.push({row:rowNo,msg:"1000 se zyada rows hain — baaki rows import nahi hongi, file do hisso me upload karo."});break}
+    if(totalRows>1000){errors.push({row:rowNo,msg:"More than 1000 rows — the remaining rows will not be imported; upload the file in two parts."});break}
     const question=get(row,"question");
     const options=[get(row,"optionA"),get(row,"optionB"),get(row,"optionC"),get(row,"optionD")];
     const problems=[];
-    if(!question)problems.push("Question khali hai");
-    options.forEach((o,j)=>{if(!o)problems.push("Option "+"ABCD"[j]+" khali hai")});
+    if(!question)problems.push("Question is empty");
+    options.forEach((o,j)=>{if(!o)problems.push("Option "+"ABCD"[j]+" is empty")});
     if(options.every(Boolean)&&new Set(options.map(o=>o.toLowerCase())).size!==4)
-      problems.push("Do options ek jaise hain — chaaron alag rakho");
+      problems.push("Two options are identical — all four must be different");
     const answer=xlAnswerIndex(get(row,"answer"),options);
-    if(answer===null)problems.push("Correct Answer '"+get(row,"answer")+"' samajh nahi aaya — A/B/C/D ya 1–4 likho");
+    if(answer===null)problems.push("Correct Answer '"+get(row,"answer")+"' was not understood — enter A/B/C/D or 1–4");
     let unit=null;const unitRaw=get(row,"unit");
     if(unitRaw!==""){
       const m=unitRaw.match(/\d+/);unit=m?parseInt(m[0],10):NaN;
-      if(!Number.isInteger(unit)||unit<0||unit>13)problems.push("Unit '"+unitRaw+"' galat hai — 0 se 13 ke beech rakho");
+      if(!Number.isInteger(unit)||unit<0||unit>13)problems.push("Unit '"+unitRaw+"' is invalid — enter a value between 0 and 13");
     }
     let part=null;const partRaw=get(row,"part");
     if(partRaw!==""){
       const s=partRaw.toUpperCase().trim();
       const m=s.match(/^(?:PART|SECTION)?\s*[-:]?\s*([ABC])\.?$/)||s.match(/(?:PART|SECTION)\s*[-:]?\s*([ABC])\b/);
       part=m?m[1]:null;
-      if(!part)problems.push("Part '"+partRaw+"' galat hai — A, B ya C likho");
+      if(!part)problems.push("Part '"+partRaw+"' is invalid — enter A, B or C");
     }
     let marks=null,negative=null;
     const marksRaw=get(row,"marks"),negRaw=get(row,"negative");
-    if(marksRaw!==""){marks=Number(marksRaw);if(!Number.isFinite(marks)||marks<=0||marks>20)problems.push("Marks '"+marksRaw+"' galat hai")}
-    if(negRaw!==""){negative=Number(negRaw);if(!Number.isFinite(negative)||negative<0||negative>20)problems.push("Negative '"+negRaw+"' galat hai")}
-    if(marks!==null&&negative!==null&&negative>marks)problems.push("Negative marks se zyada nahi ho sakta");
+    if(marksRaw!==""){marks=Number(marksRaw);if(!Number.isFinite(marks)||marks<=0||marks>20)problems.push("Marks '"+marksRaw+"' is invalid")}
+    if(negRaw!==""){negative=Number(negRaw);if(!Number.isFinite(negative)||negative<0||negative>20)problems.push("Negative '"+negRaw+"' is invalid")}
+    if(marks!==null&&negative!==null&&negative>marks)problems.push("Negative marks cannot exceed the marks");
     const dupKey=question.toLowerCase().replace(/\s+/g," ");
-    if(question&&seen.has(dupKey))problems.push("Ye question file me pehle bhi hai (duplicate) — skip hoga");
+    if(question&&seen.has(dupKey))problems.push("This question already appears in the file (duplicate) — it will be skipped");
     if(problems.length){errors.push({row:rowNo,msg:problems.join("; ")});continue}
     seen.add(dupKey);
     const explanation=get(row,"explanation");
@@ -1197,7 +1197,7 @@ function xlRowsToQuestions(rows){
       _row:rowNo,
     });
   }
-  if(!totalRows)throw new Error("File me column naam ke neeche koi question row nahi mili.");
+  if(!totalRows)throw new Error("No question rows found below the column names in the file.");
   return {questions,errors,totalRows,noExplanation};
 }
 /* ---------- Excel upload UI ---------- */
@@ -1209,7 +1209,7 @@ function xlTargetTest(){
 function xlRefreshTargets(){
   const sel=xlEl("xl-target");if(!sel)return;
   const cur=sel.value||"__new__";
-  sel.innerHTML='<option value="__new__">➕ Naya test banao</option>'+
+  sel.innerHTML='<option value="__new__">➕ Create a new test</option>'+
     ["long","pyq","grand","practice","mini"].map(cat=>{
       const g=tests.filter(t=>categoryOf(t)===cat);
       return g.length?`<optgroup label="${esc(CATEGORY_LABEL[cat])}">`+
@@ -1224,24 +1224,24 @@ function xlPartCounts(qs){
   return c;
 }
 function xlTargetProblem(){
-  if(!xlParsed||!xlParsed.questions.length)return "Pehle file chuno — preview ke baad import hoga.";
+  if(!xlParsed||!xlParsed.questions.length)return "Choose a file first — import happens after the preview.";
   const target=xlTargetTest(),qs=xlParsed.questions,counts=xlPartCounts(qs);
   const grandCountsOk=counts.A===20&&counts.B===50&&counts.C===75&&counts.none===0;
   if(!target){
-    if(!xlEl("xl-title").value.trim())return "Naye test ka title likho.";
+    if(!xlEl("xl-title").value.trim())return "Enter a title for the new test.";
     const cat=xlEl("xl-category").value;
     if((cat==="grand"||cat==="long"||cat==="pyq")&&!grandCountsOk)
-      return (cat==="long"?"Long Test":cat==="pyq"?"PYQ Full Paper":"Grand Mock")+" ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi file me: Part A "+counts.A+", Part B "+counts.B+", Part C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
+      return (cat==="long"?"Long Test":cat==="pyq"?"PYQ Full Paper":"Grand Mock")+" needs Part A 20 + Part B 50 + Part C 75 = 145 questions. Currently in the file: Part A "+counts.A+", Part B "+counts.B+", Part C "+counts.C+(counts.none?", without Part "+counts.none:"")+".";
     if(cat==="mini"){
       const u=+xlEl("xl-unit").value;
-      if(!(u>=1&&u<=13))return "Mini Mock ke liye Unit 1–13 likho.";
+      if(!(u>=1&&u<=13))return "Enter a Unit between 1–13 for a Mini Mock.";
     }
     return "";
   }
   const mode=xlEl("xl-mode").value;
   if(target.grand){
-    if(mode==="append")return "Poore 145-question paper me Append nahi hoga (145 fixed hain) — Replace chuno aur poori 145 wali file do, ya builder se edit karo.";
-    if(!grandCountsOk)return "Replace ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi: A "+counts.A+", B "+counts.B+", C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
+    if(mode==="append")return "Append is not available for a complete 145-question paper (145 is fixed) — choose Replace with a full 145-question file, or edit it in the builder.";
+    if(!grandCountsOk)return "Replace needs Part A 20 + Part B 50 + Part C 75 = 145 questions. Currently: A "+counts.A+", B "+counts.B+", C "+counts.C+(counts.none?", without Part "+counts.none:"")+".";
   }
   return "";
 }
@@ -1251,10 +1251,10 @@ function xlSyncTargetUI(){
   if(xlEl("xl-mode-wrap"))xlEl("xl-mode-wrap").hidden=!target;
   const note=xlEl("xl-target-note");
   if(note)note.textContent=target
-    ?"Chuna gaya test: "+target.title+" — abhi "+target.questions.length+" questions hain. "+
-      (target.grand?"Ye poora 145-question paper hai: sirf Replace chalega, poori 145 (A20+B50+C75) wali file se."
-        :"Append me purane questions rahenge, naye aage judenge; pehle se maujood duplicate question skip hoga.")
-    :"Naya test banega aur students ko turant dikhega. Title saaf rakho, e.g. 'Full Mock 17'.";
+    ?"Selected test: "+target.title+" — currently "+target.questions.length+" questions. "+
+      (target.grand?"This is a complete 145-question paper: only Replace works, with a full 145-question (A20+B50+C75) file."
+        :"With Append, existing questions stay and new ones are added after them; duplicates already present are skipped.")
+    :"A new test will be created and shown to students immediately. Keep the title clear, e.g. 'Full Mock 17'.";
   xlSyncImportBtn();
 }
 function xlSyncImportBtn(){
@@ -1271,30 +1271,30 @@ function xlRenderPreview(){
   box.innerHTML=`
     <div class="xl-summary">
       <span>📄 ${esc(fileName)}</span>
-      <span class="ok">✓ ${questions.length} sahi questions</span>
-      ${errors.length?`<span class="bad">✗ ${errors.length} galat row skip hongi</span>`:""}
-      <span>Kul ${totalRows} rows</span>
-      ${(counts.A||counts.B||counts.C)?`<span>Part A ${counts.A} · B ${counts.B} · C ${counts.C}${counts.none?" · bina Part "+counts.none:""}</span>`:""}
-      ${noExplanation?`<span>${noExplanation} me explanation khali hai</span>`:""}
+      <span class="ok">✓ ${questions.length} valid questions</span>
+      ${errors.length?`<span class="bad">✗ ${errors.length} invalid rows will be skipped</span>`:""}
+      <span>Total ${totalRows} rows</span>
+      ${(counts.A||counts.B||counts.C)?`<span>Part A ${counts.A} · B ${counts.B} · C ${counts.C}${counts.none?" · without Part "+counts.none:""}</span>`:""}
+      ${noExplanation?`<span>${noExplanation} have an empty explanation</span>`:""}
     </div>
-    ${errors.length?`<div class="xl-errors"><strong>Ye rows import nahi hongi — Excel me theek karke dobara upload kar sakte ho:</strong>
+    ${errors.length?`<div class="xl-errors"><strong>These rows will not be imported — fix them in Excel and upload again:</strong>
       <ul>${errors.slice(0,30).map(e=>`<li><strong>Row ${e.row}:</strong> ${esc(e.msg)}</li>`).join("")}</ul>
-      ${errors.length>30?`<p class="muted small">…aur ${errors.length-30} galat rows</p>`:""}</div>`:""}
+      ${errors.length>30?`<p class="muted small">…and ${errors.length-30} more invalid rows</p>`:""}</div>`:""}
     ${questions.length?`<div class="xl-table-wrap"><table class="xl-table">
-      <thead><tr><th>Row</th><th>Question</th><th>Sahi</th><th>Unit</th><th>Part</th><th>Topic</th></tr></thead>
+      <thead><tr><th>Row</th><th>Question</th><th>Correct</th><th>Unit</th><th>Part</th><th>Topic</th></tr></thead>
       <tbody>${questions.slice(0,6).map(q=>`<tr><td>${q._row}</td><td>${esc(q.question.slice(0,110))}${q.question.length>110?"…":""}</td>
         <td><strong>${"ABCD"[q.answer]}</strong></td><td>${q.unit??"—"}</td><td>${esc(q.part||"—")}</td><td>${esc(q.topic)}</td></tr>`).join("")}</tbody>
     </table></div>
-    ${questions.length>6?`<p class="muted small">Preview me pehle 6 dikh rahe hain — import par saare ${questions.length} jayenge.</p>`:""}`:""}`;
+    ${questions.length>6?`<p class="muted small">Showing the first 6 in the preview — all ${questions.length} will be imported.</p>`:""}`:""}`;
   msg.className="form-msg "+(questions.length&&!problem?"ok":"err");
   msg.textContent=!questions.length
-    ?"Ek bhi sahi question nahi mila — upar wali galtiyaan theek karke file dobara chuno."
-    :problem||("Preview sahi hai — Import dabate hi "+questions.length+" questions save ho jayenge.");
+    ?"No valid questions found — fix the errors above and choose the file again."
+    :problem||("Preview looks good — click Import to save "+questions.length+" questions will be saved.");
   xlSyncImportBtn();
 }
 async function xlHandleFile(file){
   const msg=xlEl("xl-msg");
-  msg.className="form-msg";msg.textContent="File padh raha hun…";
+  msg.className="form-msg";msg.textContent="Reading the file…";
   try{
     const rows=await xlParseFile(file);
     xlParsed={fileName:file.name,...xlRowsToQuestions(rows)};
@@ -1316,9 +1316,8 @@ async function xlImport(){
   if(problem){msg.className="form-msg err";msg.textContent=problem;return}
   const target=xlTargetTest();
   const mode=target?xlEl("xl-mode").value:"new";
-  if(target&&mode==="replace"&&!confirm("\""+target.title+"\" ke purane "+target.questions.length+
-    " questions hata kar Excel wale "+xlParsed.questions.length+" rakhe jayenge. Pakka?"))return;
-  btn.disabled=true;msg.className="form-msg";msg.textContent="Import ho raha hai…";
+  if(target&&mode==="replace"&&!confirm("The existing "+target.questions.length+" questions in \""+target.title+"\" will be removed and the "+xlParsed.questions.length+" Excel questions kept. Are you sure?"))return;
+  btn.disabled=true;msg.className="form-msg";msg.textContent="Importing…";
   try{
     let payload,imported=xlParsed.questions.length,skippedDup=0;
     if(!target){
@@ -1328,9 +1327,9 @@ async function xlImport(){
       let sections,maxMarks;
       if(isGrand){sections=XL_GRAND_SECTIONS.map(s=>({...s}));maxMarks=200}
       payload={id:"",title:xlEl("xl-title").value.trim(),
-        description:cat==="pyq"?"Session ke pattern par poora PYQ paper — Excel se upload kiya gaya (official PYQ paper nahi). Part A 20 (attempt 15), Part B 50 (attempt 35), Part C 75 (attempt 25). 200 marks, 3 hours."
+        description:cat==="pyq"?"Complete PYQ paper based on the session pattern — uploaded from Excel (not the official PYQ paper). Part A 20 (attempt 15), Part B 50 (attempt 35), Part C 75 (attempt 25). 200 marks, 3 hours."
           :isGrand?"Real CSIR NET pattern: Part A 20 (attempt 15), Part B 50 (attempt 35), Part C 75 (attempt 25). 200 marks, 3 hours."
-          :"Excel se upload kiya gaya mock test — har jawab ke saath explanation.",
+          :"Mock test uploaded from Excel — with an explanation for every answer.",
         type:cat==="mini"?"mini":"full",category:cat,long:cat==="long",pyq:cat==="pyq",
         grand:isGrand,unit,durationMinutes:+xlEl("xl-duration").value||(isGrand?180:60),
         ...(sections?{sections,maxMarks}:{}),questions};
@@ -1341,7 +1340,7 @@ async function xlImport(){
         const before=fresh.length;
         fresh=fresh.filter(q=>!existingKeys.has(q.question.toLowerCase().replace(/\s+/g," ")));
         skippedDup=before-fresh.length;
-        if(!fresh.length)throw new Error("Saare questions is test me pehle se hain — kuch naya import nahi hua.");
+        if(!fresh.length)throw new Error("All questions already exist in this test — nothing new was imported.");
       }
       imported=fresh.length;
       const questions=mode==="append"?[...target.questions,...fresh]:fresh;
@@ -1369,12 +1368,12 @@ async function xlImport(){
     if(xlEl("xl-target"))xlEl("xl-target").value=d.test.id;
     xlSyncTargetUI();
     msg.className="form-msg ok";
-    msg.textContent="✓ Import ho gaya — \""+d.test.title+"\" me ab kul "+d.test.questions.length+
-      " questions hain ("+imported+" naye jode"+(skipped?", "+skipped+" row skip hui":"")+"). Students ko turant dikhega.";
-    toast("Excel import ho gaya — "+imported+" questions jud gaye.");
+    msg.textContent="✓ Import complete — \""+d.test.title+"\" now has "+d.test.questions.length+
+      " questions ("+imported+" new questions added"+(skipped?", "+skipped+" rows skipped":"")+"). It is now visible to students.";
+    toast("Excel import complete — "+imported+" questions added.");
     renderAdmin();
   }catch(err){
-    msg.className="form-msg err";msg.textContent="Import nahi hua: "+err.message;
+    msg.className="form-msg err";msg.textContent="Import failed: "+err.message;
   }finally{xlSyncImportBtn()}
 }
 if(xlEl("xl-file")){
@@ -1396,11 +1395,11 @@ if(xlEl("xl-file")){
   xlEl("xl-sample-csv").onclick=()=>{
     xlDownload(new Blob([xlCsvText([XL_HEADERS,...XL_SAMPLE_ROWS])],{type:"text/csv;charset=utf-8"}),
       "CSIR-NET-Questions-Sample.csv");
-    toast("Sample CSV download ho gaya — Excel me khol kar questions bharo.");
+    toast("Sample CSV downloaded — open it in Excel and add your questions.");
   };
   xlEl("xl-sample-xlsx").onclick=()=>{
     xlDownload(xlSampleXlsx(),"CSIR-NET-Questions-Sample.xlsx");
-    toast("Sample Excel download ho gaya — Questions sheet me apne questions bharo.");
+    toast("Sample Excel downloaded — add your questions in the Questions sheet.");
   };
   xlRefreshTargets();
 }
@@ -1456,7 +1455,7 @@ function openGrandBuilder(test){
   const draftUsable=draft&&(draft.editingId||null)===editingId&&
     ((draft.parts&&(draft.parts.A?.length||draft.parts.B?.length||draft.parts.C?.length))||editingId);
   if(draftUsable&&JSON.stringify(draft)!==JSON.stringify(st)){
-    if(confirm("Is Grand Mock ka unsaved draft is device par mila hai. Draft kholein? (Cancel = "+(test?"saved version":"naya blank Grand Mock")+")"))st=draft;
+    if(confirm("An unsaved draft of this Grand Mock was found on this device. Open the draft? (Cancel = "+(test?"saved version":"new blank Grand Mock")+")"))st=draft;
   }
   if(!st){
     const n=tests.filter(t=>t.grand).reduce((m,t)=>{
@@ -1479,7 +1478,7 @@ function openGrandBuilder(test){
   renderGB();
 }
 function gbBackToAdmin(){
-  if(gb&&gbStateJSON()!==gb.initial)toast("Draft is device par save hai — dobara builder kholne par wahi milega.");
+  if(gb&&gbStateJSON()!==gb.initial)toast("Draft saved on this device — it will reopen next time you open the builder.");
   openMorePage("admin");showAdminTab("tests");
 }
 $("#gb-back").onclick=gbBackToAdmin;
@@ -1490,19 +1489,19 @@ document.addEventListener("click",e=>{
 });
 function gbValidate(){
   const errors=[];
-  if(!$("#gb-title").value.trim())errors.push("Title likho.");
+  if(!$("#gb-title").value.trim())errors.push("Enter a title.");
   const dur=+$("#gb-duration").value;
-  if(!(dur>=1&&dur<=180))errors.push("Duration 1–180 minute ke beech rakho (real exam = 180).");
+  if(!(dur>=1&&dur<=180))errors.push("Duration must be between 1–180 minutes (real exam = 180).");
   gbSettings().forEach(s=>{
     const d=gbDef(s.key),n=gb.parts[s.key].length;
-    if(n!==d.total)errors.push(`Part ${s.key}: ${n}/${d.total} questions — ${n<d.total?(d.total-n)+" aur chahiye":(n-d.total)+" zyada hain, hatao"}.`);
-    if(!(s.attemptLimit>=1&&s.attemptLimit<=d.total))errors.push(`Part ${s.key} attempt limit 1–${d.total} rakho.`);
-    if(!(s.marks>0))errors.push(`Part ${s.key} marks 0 se zyada rakho.`);
-    if(!(s.negative>=0&&s.negative<=s.marks))errors.push(`Part ${s.key} negative marking 0 se marks ke beech rakho.`);
+    if(n!==d.total)errors.push(`Part ${s.key}: ${n}/${d.total} questions — ${n<d.total?(d.total-n)+" more needed":(n-d.total)+" too many, remove some"}.`);
+    if(!(s.attemptLimit>=1&&s.attemptLimit<=d.total))errors.push(`Part ${s.key} attempt limit must be between 1 and ${d.total}.`);
+    if(!(s.marks>0))errors.push(`Part ${s.key} marks must be greater than 0.`);
+    if(!(s.negative>=0&&s.negative<=s.marks))errors.push(`Part ${s.key} negative marking must be between 0 and the marks.`);
     gb.parts[s.key].forEach((q,i)=>{
       if(!String(q.question||"").trim()||!Array.isArray(q.options)||q.options.length!==4||
          q.options.some(o=>!String(o).trim())||!(q.answer>=0&&q.answer<=3))
-        errors.push(`Part ${s.key} question ${i+1} adhoora hai (question + 4 options + sahi answer chahiye).`);
+        errors.push(`Part ${s.key} question ${i+1} is incomplete (question + 4 options + correct answer required).`);
     });
   });
   return errors;
@@ -1513,7 +1512,7 @@ function renderGB(){
   $("#gb-progress").innerHTML=GB_PARTS.map(d=>{
     const n=gb.parts[d.key].length,cls=n===d.total?"ok":n>d.total?"over":"";
     return `<div class="gb-prog ${cls}"><strong>Part ${d.key} · ${n}/${d.total}</strong>
-      <small>${n===d.total?"✓ Poora":n<d.total?(d.total-n)+" question baki":(n-d.total)+" zyada — hatao"}</small>
+      <small>${n===d.total?"✓ Complete":n<d.total?(d.total-n)+" questions remaining":(n-d.total)+" too many — remove some"}</small>
       <div class="admin-bar"><i style="width:${Math.min(100,n/d.total*100)}%"></i></div></div>`;
   }).join("");
   GB_PARTS.forEach(d=>{
@@ -1525,28 +1524,28 @@ function renderGB(){
     tab.classList.toggle("over",n>d.total);
   });
   const max=settings.reduce((n,s)=>n+(s.attemptLimit||0)*(s.marks||0),0);
-  $("#gb-maxmarks").textContent=`Kul marks (attempt limit × marks): ${Math.round(max*100)/100} · Kul questions: ${GB_PARTS.reduce((n,d)=>n+gb.parts[d.key].length,0)}/145`;
+  $("#gb-maxmarks").textContent=`Total marks (attempt limit × marks): ${Math.round(max*100)/100} · Total questions: ${GB_PARTS.reduce((n,d)=>n+gb.parts[d.key].length,0)}/145`;
   const d=gbDef(gb.part),list=gb.parts[gb.part];
   $("#gb-part-title").textContent=`${d.title} (${list.length}/${d.total} questions)`;
-  $("#gb-list-count").textContent=`— ${list.length} jode gaye`;
+  $("#gb-list-count").textContent=`— ${list.length} added`;
   $("#gb-question-list").innerHTML=list.length?list.map((q,i)=>`
     <div class="gb-qrow"><span class="gb-qnum">${gb.part}${i+1}</span>
       <div class="gb-qbody"><strong>${esc(q.question)}</strong>
       <small>${q.options.map((o,j)=>"ABCD"[j]+". "+esc(o)).join(" · ")}</small>
-      <small>Sahi: <strong>${"ABCD"[q.answer]}</strong>${q.unit!=null?" · Unit "+esc(q.unit):""}${q.topic?" · "+esc(q.topic):""}${q.explanation?" · "+esc(q.explanation):""}</small></div>
+      <small>Correct: <strong>${"ABCD"[q.answer]}</strong>${q.unit!=null?" · Unit "+esc(q.unit):""}${q.topic?" · "+esc(q.topic):""}${q.explanation?" · "+esc(q.explanation):""}</small></div>
       <div class="admin-row-actions">
-        <button class="btn ghost small" type="button" data-gb-move="${i}" data-dir="-1" ${i===0?"disabled":""} aria-label="Upar">↑</button>
-        <button class="btn ghost small" type="button" data-gb-move="${i}" data-dir="1" ${i===list.length-1?"disabled":""} aria-label="Neeche">↓</button>
+        <button class="btn ghost small" type="button" data-gb-move="${i}" data-dir="-1" ${i===0?"disabled":""} aria-label="Move up">↑</button>
+        <button class="btn ghost small" type="button" data-gb-move="${i}" data-dir="1" ${i===list.length-1?"disabled":""} aria-label="Move down">↓</button>
         <button class="btn ghost small" type="button" data-gb-editq="${i}">Edit</button>
         <button class="btn danger small" type="button" data-gb-delq="${i}">Delete</button>
       </div></div>`).join("")
-    :`<p class="muted">Part ${gb.part} me abhi koi question nahi. Upar bulk paste/import karo ya ek-ek karke jodo — kul ${d.total} chahiye.</p>`;
+    :`<p class="muted">Part ${gb.part} has no questions yet. Bulk paste/import above or add them one by one — ${d.total} needed in total.</p>`;
   const errors=gbValidate();
   const box=$("#gb-validate");
   box.className="gb-validate"+(errors.length?"":" ok");
   box.innerHTML=errors.length
-    ?`<strong>Save karne se pehle ye theek karo:</strong><ul>${errors.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join("")}</ul>${errors.length>12?`<p class="muted small">…aur ${errors.length-12} kamiya</p>`:""}`
-    :`<strong>✓ Sab sahi hai — 145 questions poore.</strong> Save dabate hi Grand Mock students ko Mock list me dikhega.`;
+    ?`<strong>Fix these before saving:</strong><ul>${errors.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join("")}</ul>${errors.length>12?`<p class="muted small">…and ${errors.length-12} more issues</p>`:""}`
+    :`<strong>✓ All good — 145 questions complete.</strong> Click Save and the Grand Mock will appear in the Mock list for students.`;
   gbSaveDraft();
 }
 ["gb-title","gb-description","gb-duration",
@@ -1565,13 +1564,13 @@ function gbAnswerValue(v){
   return null;
 }
 function gbNormalizeImported(q,part,i){
-  if(!q||typeof q!=="object")throw new Error("Question "+(i+1)+" sahi format me nahi hai.");
+  if(!q||typeof q!=="object")throw new Error("Question "+(i+1)+" is not in a valid format.");
   let options=q.options;
   if(!Array.isArray(options))options=[q.optionA,q.optionB,q.optionC,q.optionD].filter(x=>x!==undefined);
   const answer=gbAnswerValue(q.answer!==undefined?q.answer:(q.correctAnswer!==undefined?q.correctAnswer:q.correct));
   const question=String(q.question||q.q||"").trim();
   if(!question||!Array.isArray(options)||options.length!==4||options.some(o=>!String(o).trim())||answer===null)
-    throw new Error("Question "+(i+1)+" me question, 4 options aur sahi answer (0–3 / 1–4 / A–D) chahiye.");
+    throw new Error("Question "+(i+1)+" needs a question, 4 options and the correct answer (0–3 / 1–4 / A–D).");
   const unit=q.unit===undefined||q.unit===null||q.unit===""?(part==="A"?0:null):Number(q.unit);
   return {id:String(q.id||gbNewQid(part)),part,unit:Number.isFinite(unit)?unit:null,
     topic:String(q.topic||q.subject||(part==="A"?"General Aptitude":"Custom")),
@@ -1581,20 +1580,20 @@ function gbNormalizeImported(q,part,i){
 }
 function gbParseBulk(text,part){
   const raw=String(text||"").trim();
-  if(!raw)throw new Error("Pehle questions paste karo ya file import karo.");
+  if(!raw)throw new Error("Paste questions or import a file first.");
   if(raw.startsWith("[")||raw.startsWith("{")){
-    let data;try{data=JSON.parse(raw)}catch{throw new Error("JSON sahi nahi hai — brackets/commas check karo, ya text format use karo.")}
+    let data;try{data=JSON.parse(raw)}catch{throw new Error("Invalid JSON — check brackets/commas, or use the text format.")}
     let arr=Array.isArray(data)?data:(data.questions||(Array.isArray(data.tests)&&data.tests[0]&&data.tests[0].questions)||null);
     if(Array.isArray(arr)&&arr[0]&&Array.isArray(arr[0].questions))arr=arr[0].questions; /* grand-mocks.json jaisi tests list */
-    if(!Array.isArray(arr))throw new Error('JSON me questions ki list chahiye: [{"question":…,"options":[…],"answer":0}]');
+    if(!Array.isArray(arr))throw new Error('JSON must contain a list of questions: [{"question":…,"options":[…],"answer":0}]');
     /* Poora Grand Mock JSON paste ho to sirf is Part wale lo */
     if(arr.some(q=>q&&q.part))arr=arr.filter(q=>String(q.part||"").toUpperCase()===part);
-    if(!arr.length)throw new Error("Is JSON me Part "+part+" ke questions nahi mile.");
-    if(arr.length>200)throw new Error("Ek baar me zyada se zyada 200 questions import karo.");
+    if(!arr.length)throw new Error("No Part "+part+" questions were found in this JSON.");
+    if(arr.length>200)throw new Error("Import at most 200 questions at a time.");
     return arr.map((q,i)=>gbNormalizeImported(q,part,i));
   }
   const blocks=raw.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
-  if(blocks.length>200)throw new Error("Ek baar me zyada se zyada 200 questions import karo.");
+  if(blocks.length>200)throw new Error("Import at most 200 questions at a time.");
   return blocks.map((block,i)=>{
     const lines=block.split("\n").map(s=>s.trim()).filter(Boolean);
     let answer=null,explanation="",rest=[];
@@ -1608,18 +1607,18 @@ function gbParseBulk(text,part){
     });
     /* Bina Answer:/Explanation: marker wala purana 7-line format */
     if(answer===null){
-      if(rest.length<6)throw new Error("Block "+(i+1)+": question, 4 options, sahi number (1–4), explanation — 7 line chahiye.");
+      if(rest.length<6)throw new Error("Block "+(i+1)+": question, 4 options, correct number (1–4), explanation — 7 lines required.");
       answer=gbAnswerValue(rest[5]);
-      if(answer===null)throw new Error("Block "+(i+1)+": 6th line par sahi option number 1–4 likho.");
+      if(answer===null)throw new Error("Block "+(i+1)+": enter the correct option number 1–4 on the 6th line.");
       explanation=rest.slice(6).join(" ");rest=rest.slice(0,5);
     }
     const optIdx=rest.findIndex(l=>/^[A-Da-d][).:\-]\s+/.test(l));
     let question,options;
     if(optIdx>=0){
       question=rest.slice(0,optIdx).join(" ");options=rest.slice(optIdx,optIdx+4);
-      if(options.length!==4)throw new Error("Block "+(i+1)+": 4 options (A–D) chahiye.");
+      if(options.length!==4)throw new Error("Block "+(i+1)+": 4 options (A–D) more needed.");
     }else{
-      if(rest.length<5)throw new Error("Block "+(i+1)+": question ke baad 4 options chahiye.");
+      if(rest.length<5)throw new Error("Block "+(i+1)+": 4 options are required after the question.");
       question=rest[0];options=rest.slice(1,5);
     }
     question=question.replace(/^\d+[).:\-]\s*/,"").trim();
@@ -1635,13 +1634,13 @@ function gbImportBulk(replace){
     gbResetQForm();renderGB();
     const d=gbDef(gb.part),n=gb.parts[gb.part].length;
     msg.className="form-msg ok";
-    msg.textContent=`✓ ${qs.length} questions Part ${gb.part} me ${replace?"replace ho gaye":"jud gaye"} — ab ${n}/${d.total}.`+
-      (n>d.total?" Zyada ho gaye hain, kuch delete karo.":n<d.total?" Aur "+(d.total-n)+" chahiye.":" Part poora ho gaya!");
+    msg.textContent=`✓ ${qs.length} questions ${replace?"replaced in":"added to"} Part ${gb.part} — now ${n}/${d.total}.`+
+      (n>d.total?" Too many questions — delete some.":n<d.total?" "+(d.total-n)+" more needed.":" Part complete!");
     $("#gb-bulk").value="";
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
 }
 $("#gb-bulk-append").onclick=()=>gbImportBulk(false);
-$("#gb-bulk-replace").onclick=()=>{if(gb.parts[gb.part].length&&!confirm("Part "+gb.part+" ke maujooda "+gb.parts[gb.part].length+" questions paste walo se replace ho jayenge. Pakka?"))return;gbImportBulk(true)};
+$("#gb-bulk-replace").onclick=()=>{if(gb.parts[gb.part].length&&!confirm("The existing "+gb.parts[gb.part].length+" questions in Part "+gb.part+" will be replaced with the pasted ones. Are you sure?"))return;gbImportBulk(true)};
 $("#gb-file").addEventListener("change",async e=>{
   const file=e.target.files&&e.target.files[0];e.target.value="";
   if(!file)return;
@@ -1653,8 +1652,8 @@ $("#gb-file").addEventListener("change",async e=>{
       const parsed=xlRowsToQuestions(await xlParseFile(file));
       const mine=parsed.questions.filter(q=>!q.part||q.part===gb.part);
       const otherPart=parsed.questions.length-mine.length;
-      if(!mine.length)throw new Error("Is file me Part "+gb.part+" ke questions nahi mile"+
-        (otherPart?" ("+otherPart+" dusre Part ke hain)":"")+".");
+      if(!mine.length)throw new Error("No Part "+gb.part+" questions were found in this file"+
+        (otherPart?" ("+otherPart+" belong to other Parts)":"")+".");
       gb.parts[gb.part]=[...gb.parts[gb.part],...mine.map(q=>{
         const {_row,...rest}=q;
         return {...rest,id:gbNewQid(gb.part),part:gb.part,
@@ -1663,14 +1662,14 @@ $("#gb-file").addEventListener("change",async e=>{
       gbResetQForm();renderGB();
       const d=gbDef(gb.part),n=gb.parts[gb.part].length;
       m.className="form-msg ok";
-      m.textContent=`✓ Excel se ${mine.length} questions Part ${gb.part} me jud gaye — ab ${n}/${d.total}.`+
-        (parsed.errors.length?" "+parsed.errors.length+" galat row skip hui (pehli: Row "+parsed.errors[0].row+" — "+parsed.errors[0].msg+").":"")+
-        (otherPart?" "+otherPart+" dusre Part ke the, woh nahi jode.":"")+
-        (n>d.total?" Zyada ho gaye hain, kuch delete karo.":n<d.total?" Aur "+(d.total-n)+" chahiye.":" Part poora ho gaya!");
+      m.textContent=`✓ Added ${mine.length} questions to Part ${gb.part} — now ${n}/${d.total}.`+
+        (parsed.errors.length?" "+parsed.errors.length+" invalid rows skipped (first: Row "+parsed.errors[0].row+" — "+parsed.errors[0].msg+").":"")+
+        (otherPart?" "+otherPart+" belonged to other Parts and were not added.":"")+
+        (n>d.total?" Too many questions — delete some.":n<d.total?" "+(d.total-n)+" more needed.":" Part complete!");
       return;
     }
     $("#gb-bulk").value=await file.text();gbImportBulk(false);
-  }catch(err){m.className="form-msg err";m.textContent="File padh nahi paya: "+err.message}
+  }catch(err){m.className="form-msg err";m.textContent="Could not read the file: "+err.message}
 });
 
 /* --- Structured one-question form --- */
@@ -1680,8 +1679,8 @@ function gbResetQForm(){
     .forEach(id=>$("#"+id).value="");
   $("#gb-q-answer").value="0";
   $("#gb-q-unit").value=gb.part==="A"?"0":"";
-  $("#gb-qform-title").textContent="✍️ Ek question jodo — Part "+gb.part;
-  $("#gb-q-save").textContent="➕ Question jodo";
+  $("#gb-qform-title").textContent="✍️ Add One Question — Part "+gb.part;
+  $("#gb-q-save").textContent="➕ Add Question";
   $("#gb-q-cancel").hidden=true;
 }
 $("#gb-q-cancel").onclick=()=>{gbResetQForm();renderGB()};
@@ -1699,7 +1698,7 @@ $("#gb-qform").addEventListener("submit",e=>{
     ...(editing&&editing.pattern?{pattern:editing.pattern}:{})};
   if(editing)gb.parts[gb.part][gb.editingQ.index]=q;
   else gb.parts[gb.part].push(q);
-  toast(editing?"Question update ho gaya.":`Question jud gaya — Part ${gb.part} ${gb.parts[gb.part].length}/${gbDef(gb.part).total}.`);
+  toast(editing?"Question updated.":`Question added — Part ${gb.part} ${gb.parts[gb.part].length}/${gbDef(gb.part).total}.`);
   gbResetQForm();renderGB();
 });
 document.addEventListener("click",e=>{
@@ -1715,7 +1714,7 @@ document.addEventListener("click",e=>{
     $("#gb-q-topic").value=q.topic||"";
     $("#gb-q-explanation").value=q.explanation||"";
     $("#gb-qform-title").textContent=`✍️ Edit — Part ${gb.part} Question ${i+1}`;
-    $("#gb-q-save").textContent="💾 Question update karo";
+    $("#gb-q-save").textContent="💾 Update Question";
     $("#gb-q-cancel").hidden=false;
     $("#gb-qform").scrollIntoView({behavior:"smooth",block:"center"});
     return;
@@ -1723,8 +1722,8 @@ document.addEventListener("click",e=>{
   const del=e.target.closest("[data-gb-delq]");
   if(del){
     const i=+del.dataset.gbDelq;
-    if(!confirm(`Part ${gb.part} ka question ${i+1} delete karein?`))return;
-    gb.parts[gb.part].splice(i,1);gbResetQForm();renderGB();toast("Question delete ho gaya.");
+    if(!confirm(`Delete question ${i+1} from Part ${gb.part}?`))return;
+    gb.parts[gb.part].splice(i,1);gbResetQForm();renderGB();toast("Question deleted.");
     return;
   }
   const mv=e.target.closest("[data-gb-move]");
@@ -1753,11 +1752,11 @@ $("#gb-save").onclick=async()=>{
   if(!gb)return;
   const msg=$("#gb-msg"),errors=gbValidate();
   if(errors.length){
-    msg.className="form-msg err";msg.textContent="Pehle upar wali kamiya theek karo: "+errors[0];
+    msg.className="form-msg err";msg.textContent="Fix the issues above first: "+errors[0];
     $("#gb-validate").scrollIntoView({behavior:"smooth",block:"center"});return;
   }
   const btn=$("#gb-save");btn.disabled=true;
-  msg.className="form-msg";msg.textContent="Grand Mock save ho raha hai…";
+  msg.className="form-msg";msg.textContent="Saving Grand Mock…";
   try{
     const isEdit=!!gb.editingId;
     const id=gb.editingId||("grand-"+Date.now().toString(36));
@@ -1768,9 +1767,9 @@ $("#gb-save").onclick=async()=>{
     mergeTests();renderTests();
     try{localStorage.removeItem(GB_DRAFT_KEY)}catch{}
     gb.initial=gbStateJSON();
-    toast(isEdit?"Grand Mock update ho gaya — students ko naya version dikhega.":"🏆 Naya Grand Mock ban gaya — Mock list me live hai!");
+    toast(isEdit?"Grand Mock updated — students will see the new version.":"🏆 New Grand Mock created — it is live in the Mock list!");
     openMorePage("admin");showAdminTab("tests");
-  }catch(err){msg.className="form-msg err";msg.textContent="Save nahi hua: "+err.message+" (Draft is device par safe hai.)"}
+  }catch(err){msg.className="form-msg err";msg.textContent="Save failed: "+err.message+" (Your draft is safe on this device.)"}
   finally{btn.disabled=false}
 };
 $("#gb-export").onclick=()=>{
@@ -1779,10 +1778,10 @@ $("#gb-export").onclick=()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download=(gb.editingId||"grand-mock")+".json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast("Grand Mock JSON download ho gaya — backup rakh lo.");
+  toast("Grand Mock JSON downloaded — keep it as a backup.");
 };
 $("#gb-clear-draft").onclick=()=>{
-  if(!gb||!confirm("Builder reset ho jayega"+(gb.editingId?" saved version par":" blank Grand Mock par")+". Pakka?"))return;
+  if(!gb||!confirm("The builder will reset"+(gb.editingId?" to the saved version":" to a blank Grand Mock")+". Are you sure?"))return;
   try{localStorage.removeItem(GB_DRAFT_KEY)}catch{}
   const t=gb.editingId?tests.find(x=>x.id===gb.editingId):null;
   /* gb.initial barabar kar do taaki reset par draft-restore prompt na aaye */
