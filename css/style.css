@@ -344,3 +344,26 @@ body.exam-active .toast{bottom:100px}
 .admin-group-head{display:flex;align-items:center;gap:9px;margin:20px 0 2px;font-size:15.5px}
 .admin-group-head span{background:#eef4fd;color:var(--blue-dark);font-size:12px;font-weight:850;padding:3px 10px;border-radius:999px}
 @media (max-width:680px){.admin-test-tools{grid-template-columns:1fr}.admin-refresh{margin-left:0}.tests-group-head h3{font-size:18px}}
+
+/* Excel question upload (Admin) */
+.xl-box{margin-top:16px;border-color:#b9d2f2;background:#f7fbff}
+.xl-box h4{font-size:17px}
+.xl-format{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+.xl-format span{font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--muted)}
+.xl-format strong{color:var(--blue-dark)}
+.xl-row{margin-top:4px}
+.xl-row label{margin-bottom:4px}
+#xl-preview:empty{display:none}
+.xl-summary{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.xl-summary span{font-weight:800;font-size:13.5px;border-radius:999px;padding:6px 13px;border:1px solid var(--line);background:#fff}
+.xl-summary .ok{color:var(--green);border-color:#a7e8bd;background:#eafaf0}
+.xl-summary .bad{color:var(--red);border-color:#fca5a5;background:#fdecec}
+.xl-errors{border:1px solid #fca5a5;background:#fff5f5;border-radius:12px;padding:12px 16px;margin:10px 0}
+.xl-errors strong{color:var(--red)}
+.xl-errors ul{margin:7px 0 0;padding-left:19px;color:#7f1d1d;line-height:1.65;font-size:14px;max-height:240px;overflow:auto}
+.xl-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
+.xl-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.xl-table th,.xl-table td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.xl-table th{background:#eef4fd;color:var(--blue-dark);white-space:nowrap}
+.xl-table tr:last-child td{border-bottom:0}
+@media (max-width:680px){.xl-box{padding:14px}.xl-format span{font-size:12px}}
