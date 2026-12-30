@@ -602,7 +602,7 @@ async function renderLeaderboard(){
   const testId=sel.value;
   list.innerHTML='<p class="muted">Loading leaderboard…</p>';meBox.innerHTML="";
   try{
-    const d=await api("/api/leaderboard"+(testId?"?testId="+encodeURIComponent(testId):""),{},20000);
+    const d=await api("/api/results?leaderboard=1"+(testId?"&testId="+encodeURIComponent(testId):""),{},20000);
     lbData=d;
     const cur=sel.value;
     sel.innerHTML='<option value="">🏆 Overall Leaderboard (all tests)</option>'+
