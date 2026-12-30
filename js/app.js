@@ -1,6 +1,6 @@
 "use strict";
 const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
-const LS={token:"csir_token",user:"csir_user",results:"csir_results",progress:"csir_exam_progress"};
+const LS={token:"csir_token",user:"csir_user",results:"csir_results",progress:"csir_exam_progress",bookmarks:"csir_bookmarks",daily:"csir_daily"};
 let seed={units:[],tests:[]}, grandTests=[], serverTests=[], tests=[], exam=null, timerId=null, authMode="login", pendingTest=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -21,7 +21,7 @@ window.addEventListener("online",()=>{$("#offline-banner").hidden=true;toast("In
 if(!navigator.onLine)$("#offline-banner").hidden=false;
 
 /* ---------- Navigation: 4 main tabs + FULL-PAGE More sub-pages ---------- */
-const MORE_PAGES=["account","results","syllabus","guide","info","admin","privacy"];
+const MORE_PAGES=["account","results","daily","bookmarks","syllabus","guide","info","admin","privacy"];
 let currentView="home", currentMore=null;
 function setHash(h,push){try{history[push?"pushState":"replaceState"](null,"",h)}catch{}}
 function setExamChrome(on){document.body.classList.toggle("exam-active",!!on);const b=$("#exam-submit-bar");if(b)b.hidden=!on}
@@ -49,6 +49,8 @@ function openMorePage(name,push=true){
   window.scrollTo({top:0});
   setHash("#more/"+name,push);
   if(name==="results")renderResults();
+  if(name==="daily")renderDaily();
+  if(name==="bookmarks")renderBookmarks();
   if(name==="admin")renderAdmin();
 }
 function closeMorePage(push=true){
@@ -90,11 +92,12 @@ async function loadData(){
   else{$("#full-tests").innerHTML='<p class="muted">Tests load nahi hue. <button class="btn ghost small" onclick="location.reload()">↻ Dobara try karo</button></p>'}
   grandTests=grandR.status==="fulfilled"?(Array.isArray(grandR.value)?grandR.value:(grandR.value.tests||[])):[];
   if(serverR.status==="fulfilled")serverTests=serverR.value.tests||[];
-  else{$("#auth-status").textContent="Server se connect nahi ho paya ("+serverR.reason.message+"). Mock tests available hain; results is device par save honge."}
+  else{$("#auth-status").textContent="Server se connect nahi ho paya. Results is device par save honge."}
   mergeTests();renderUnits();renderTests();updateAuthUI();
   const full=tests.filter(t=>t.type!=="mini"),mini=tests.filter(t=>t.type==="mini");
   $("#stat-tests").textContent=tests.length;
   $("#stat-questions").textContent=tests.reduce((n,t)=>n+t.questions.length,0);
+  renderHomeExtras();
 }
 function categoryOf(t){
   if(t.category)return t.category;
@@ -102,7 +105,7 @@ function categoryOf(t){
   if(t.grand)return "grand"; if(t.type==="mini")return "mini"; return "practice";
 }
 const CATEGORY_ORDER={long:0,pyq:1,grand:2,practice:3,mini:4};
-const CATEGORY_LABEL={long:"Long Tests",pyq:"PYQ Pattern Sets",grand:"Grand Mock — Real Pattern",practice:"Practice Full Mocks",mini:"Mini Mocks"};
+const CATEGORY_LABEL={long:"Long Tests",pyq:"PYQ Full Papers — Session-wise",grand:"Grand Mock — Real Pattern",practice:"Practice Full Mocks",mini:"Mini Mocks"};
 function mergeTests(){
   const byId=new Map();
   [...seed.tests,...grandTests,...serverTests].forEach(t=>byId.set(t.id,t)); /* server override/tombstone sabse upar */
@@ -130,10 +133,10 @@ function testCard(t){
   const max=t.maxMarks||t.questions.reduce((n,q)=>n+(q.marks??t.marksPerQuestion??2),0);
   const best=bestScore(t.id);
   const cat=categoryOf(t);
-  const badge=cat==="long"?"Long Test · Full Pattern":cat==="pyq"?"PYQ Pattern Practice":cat==="grand"?"Grand Mock · Real CSIR Pattern":cat==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Practice Full Mock";
-  return `<article class="test-card ${cat==="grand"||cat==="long"?"grand-card":""} ${cat}-card">
+  const badge=cat==="long"?"Long Test · Full Pattern":cat==="pyq"?"PYQ Full Paper · Session Pattern":cat==="grand"?"Grand Mock · Real CSIR Pattern":cat==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Practice Full Mock";
+  return `<article class="test-card ${["grand","long","pyq"].includes(cat)?"grand-card":""} ${cat}-card">
     <span class="test-badge ${cat}">${badge}</span>
-    <h3>${esc(t.title)}</h3><p>${esc(t.description||"Previous-year-pattern practice with explanations.")}</p>
+    <h3>${esc(t.title)}</h3>
     ${Array.isArray(t.sections)&&t.sections.length?`<div class="pattern-strip">${t.sections.map(s=>`<span>Part ${esc(s.key)} · ${s.total} (attempt ${s.attemptLimit})</span>`).join("")}</div>`:""}
     <div class="test-meta"><span>${t.questions.length} questions</span><span>⏱ ${mins>=60?Math.floor(mins/60)+"h"+(mins%60?" "+mins%60+"m":""):mins+" min"}</span><span>${max} marks</span>${Array.isArray(t.sections)&&t.sections.length?`<span>${t.sections.map(s=>`Part ${esc(s.key)} +${s.marks}/−${s.negative}`).join(" · ")}</span>`:`<span>+${t.marksPerQuestion??2} / −${t.negativeMarking??0.5}</span>`}${best?`<span class="done-pill">✓ Best: ${best.score}/${best.max}</span>`:""}</div>
     <button class="btn primary" data-start="${esc(t.id)}">${best?"Attempt Again":"Start Test"}</button></article>`;
@@ -177,22 +180,20 @@ function openInstructions(id){
   const canResume=saved&&saved.testId===test.id&&saved.seconds>0;
   $("#instr-body").innerHTML=`
     <h3>${esc(test.title)}</h3>
-    <p>${esc(test.description||"")}</p>
     ${secs?`<table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>Attempt karne hain</th><th>Marks</th><th>Negative</th></tr></thead>
     <tbody>${secs.map(s=>`<tr><td><strong>Part ${esc(s.key)}</strong> — ${esc(s.title||"")}</td><td>${s.total}</td><td><strong>${s.attemptLimit}</strong></td><td>+${s.marks} each</td><td>−${s.negative}</td></tr>`).join("")}</tbody></table>
-    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong>${categoryOf(test)==="pyq"?" — previous-year-pattern practice (official PYQ paper nahi).":" — bilkul real CSIR NET pattern."}</p>
+    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong>${categoryOf(test)==="pyq"?" — session ke pattern par poora paper (official PYQ paper nahi).":" — bilkul real CSIR NET pattern."}</p>
     <ul>
-      <li>Har Part me attempt limit hai — usse zyada answer select nahi hoga (real exam jaisa). Answer badalna/clear karna kabhi bhi sakte ho.</li>
+      <li>Har Part me attempt limit hai — usse zyada answer nahi hoga.</li>
       ${secs.some(s=>s.key==="A")?'<li>Part A = General Aptitude, Part B = Subject, Part C = Higher-order analytical (4 marks wale).</li>':'<li>Part B style = core concepts (2 marks), Part C style = analytical/application (4 marks).</li>'}
-      <li>Negative marking 25% hai — andha guess mat karo, 2 option eliminate ho tabhi attempt karo.</li>
-      <li>Palette se kisi bhi question par ja sakte ho. Mark for Review wale baad me dekh lena.</li>
-      <li>Timer khatam hote hi test auto-submit ho jayega. Progress auto-save hota hai — page band ho jaye to resume kar sakte ho.</li>
-      <li><strong>Submit Test button hamesha screen ke neeche dikhega</strong> — kabhi bhi, kitne bhi attempt par submit kar sakte ho.</li>
+      <li>Negative marking 25% hai — andha guess mat karo.</li>
+      <li>Timer khatam hote hi auto-submit. Progress auto-save hota hai.</li>
+      <li><strong>Submit button hamesha neeche dikhega.</strong></li>
     </ul>`
     :`<p><strong>${test.questions.length} questions · ${max} marks · ${test.durationMinutes||test.questions.length*2} minutes · +${test.marksPerQuestion??2} correct · −${test.negativeMarking??0.5} wrong · 0 unattempted.</strong></p>
-    <ul><li>Palette se kisi bhi question par ja sakte ho, Mark for Review bhi hai.</li><li><strong>Submit Test button hamesha screen ke neeche dikhega</strong> — kabhi bhi submit kar sakte ho.</li>
+    <ul><li><strong>Submit button hamesha neeche dikhega.</strong></li>
     <li>Timer khatam hote hi auto-submit. Progress auto-save hota hai.</li></ul>`}
-    ${localStorage.getItem(LS.token)?"":'<p class="muted">💡 Login karke test doge to result account me save hoga aur admin/teacher ko dikhega. Bina login result sirf is device par rahega.</p>'}
+    ${localStorage.getItem(LS.token)?"":'<p class="muted">💡 Login karne par result account me save hoga.</p>'}
     <div class="admin-actions">
       ${canResume?`<button class="btn primary" id="instr-resume" type="button">▶ Resume Saved Attempt (${saved.answers.filter(a=>a!==null).length} answered)</button>`:""}
       <button class="btn ${canResume?"ghost":"primary"}" id="instr-start" type="button">${canResume?"Fresh Start":"✓ Start Test"}</button>
@@ -413,7 +414,148 @@ function renderResult(r){
       <h3>${esc(q.question)}</h3>
       <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":j===q.chosen?"chosen-wrong":""}">${esc(o)}${j===q.answer?" ✓":""}${j===q.chosen&&j!==q.answer?" (your answer)":""}</li>`).join("")}</ol>
       <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
+      <button class="btn ghost small" type="button" data-bookmark="${i}">${isBookmarked(q)?"🔖 Bookmarked — hatane ke liye dabao":"🔖 Bookmark karo (revision ke liye)"}</button>
     </article>`).join("");
+  window._reviewQs=r.review||[];
+}
+
+
+/* ---------- Bookmarks (revision) ---------- */
+function bookmarks(){return store.get(LS.bookmarks,[])}
+function isBookmarked(q){return bookmarks().some(b=>b.question===q.question)}
+function toggleBookmark(q){
+  let rows=bookmarks();
+  if(rows.some(b=>b.question===q.question)){rows=rows.filter(b=>b.question!==q.question);toast("Bookmark hat gaya.")}
+  else{rows.unshift({question:q.question,options:q.options,answer:q.answer,explanation:q.explanation||"",topic:q.topic||"",unit:q.unit??null,part:q.part||null,savedAt:new Date().toISOString()});toast("🔖 Bookmark ho gaya — More > My Bookmarks me milega.")}
+  store.set(LS.bookmarks,rows.slice(0,300));
+}
+function renderBookmarks(){
+  const rows=bookmarks(),box=$("#bookmarks-list");if(!box)return;
+  box.innerHTML=rows.length?rows.map((q,i)=>`
+    <article class="card review-card">
+      <p class="verdict skip">🔖 ${q.unit!==null&&q.unit!==undefined?"Unit "+esc(q.unit)+" · ":""}${esc(q.topic||"")}</p>
+      <h3>${esc(q.question)}</h3>
+      <ol type="A">${q.options.map((o,j)=>`<li class="${j===q.answer?"right":""}">${esc(o)}${j===q.answer?" ✓":""}</li>`).join("")}</ol>
+      <p><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
+      <button class="btn ghost small" type="button" data-unbookmark="${i}">Bookmark hatao</button>
+    </article>`).join("")
+    :'<div class="card"><p class="muted">Abhi koi bookmark nahi hai. Kisi test ke result review me 🔖 dabakar question save karo, exam se pehle yahin revise hoga.</p></div>';
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-bookmark]");
+  if(b){const q=(window._reviewQs||[])[+b.dataset.bookmark];if(q){toggleBookmark(q);b.textContent=isBookmarked(q)?"🔖 Bookmarked — hatane ke liye dabao":"🔖 Bookmark karo (revision ke liye)"}return}
+  const u=e.target.closest("[data-unbookmark]");
+  if(u){const rows=bookmarks();rows.splice(+u.dataset.unbookmark,1);store.set(LS.bookmarks,rows);renderBookmarks();toast("Bookmark hat gaya.")}
+});
+
+/* ---------- Daily Practice (roz 10 questions) ---------- */
+function dailySeed(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function dailyQuestions(){
+  const pool=[],seen=new Set();
+  tests.forEach(t=>t.questions.forEach(q=>{const k=q.question.toLowerCase();if(!seen.has(k)){seen.add(k);pool.push(q)}}));
+  const today=new Date().toISOString().slice(0,10);
+  let seed=dailySeed(today);
+  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const apt=pool.filter(q=>q.unit===0),subj=pool.filter(q=>(q.unit||0)>=1);
+  const take=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+  return {today,qs:[...take(apt,2),...take(subj,8)]};
+}
+let dailyState=null;
+function renderDaily(){
+  const box=$("#daily-list");if(!box||!tests.length)return;
+  const {today,qs}=dailyQuestions();
+  const saved=store.get(LS.daily,{});
+  dailyState={today,qs,answers:Array(qs.length).fill(null),checked:saved.date===today};
+  if(dailyState.checked&&Array.isArray(saved.answers))dailyState.answers=saved.answers;
+  const streak=saved.streak||0;
+  $("#daily-meta").innerHTML=`<strong>${new Date(today+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</strong> · 10 questions (2 General Aptitude + 8 Subject)${streak?` · 🔥 ${streak} din ki streak`:""}${dailyState.checked?` · Aaj ka score: <strong>${saved.score}/10</strong>`:""}`;
+  box.innerHTML=qs.map((q,i)=>`
+    <article class="card review-card" data-daily-q="${i}">
+      <p class="verdict skip">Q${i+1}${q.unit===0?" · General Aptitude":q.unit?" · Unit "+esc(q.unit):""}${q.topic?" · "+esc(q.topic):""}</p>
+      <h3>${esc(q.question)}</h3>
+      <div class="options">${q.options.map((o,j)=>`<button type="button" class="option" data-daily-opt="${i}:${j}">${"ABCD"[j]}. ${esc(o)}</button>`).join("")}</div>
+      <p class="daily-expl" hidden><strong>Explanation:</strong> ${esc(q.explanation||"")}</p>
+    </article>`).join("");
+  if(dailyState.checked)paintDaily(true);
+  $("#daily-msg").textContent=dailyState.checked?"Aaj ki practice ho gayi hai — kal naye 10 questions milenge.":"Har question ka ek jawab chuno, phir Check dabao.";
+  $("#daily-msg").className="form-msg"+(dailyState.checked?" ok":"");
+}
+function paintDaily(showAnswers){
+  if(!dailyState)return;
+  dailyState.qs.forEach((q,i)=>{
+    const card=$(`[data-daily-q="${i}"]`);if(!card)return;
+    card.querySelectorAll("[data-daily-opt]").forEach(btn=>{
+      const j=+btn.dataset.dailyOpt.split(":")[1];
+      btn.classList.toggle("selected",dailyState.answers[i]===j);
+      if(showAnswers){
+        btn.disabled=true;
+        if(j===q.answer)btn.classList.add("right");
+        else if(dailyState.answers[i]===j)btn.classList.add("chosen-wrong");
+      }
+    });
+    const ex=card.querySelector(".daily-expl");if(ex)ex.hidden=!showAnswers;
+  });
+}
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-daily-opt]");
+  if(o&&dailyState&&!dailyState.checked){
+    const [i,j]=o.dataset.dailyOpt.split(":").map(Number);
+    dailyState.answers[i]=j;paintDaily(false);
+  }
+});
+const dailyCheckBtn=$("#daily-check");
+if(dailyCheckBtn)dailyCheckBtn.onclick=()=>{
+  if(!dailyState)return;
+  if(dailyState.checked){toast("Aaj ki practice pehle hi check ho chuki hai.");return}
+  const unanswered=dailyState.answers.filter(a=>a===null).length;
+  if(unanswered){$("#daily-msg").className="form-msg err";$("#daily-msg").textContent=unanswered+" question baki hain — sabke jawab chuno, phir Check dabao.";return}
+  const score=dailyState.qs.reduce((n,q,i)=>n+(dailyState.answers[i]===q.answer?1:0),0);
+  const prev=store.get(LS.daily,{});
+  const yesterday=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  const streak=prev.date===yesterday?(prev.streak||0)+1:1;
+  store.set(LS.daily,{date:dailyState.today,answers:dailyState.answers,score,streak});
+  dailyState.checked=true;paintDaily(true);
+  $("#daily-msg").className="form-msg ok";
+  $("#daily-msg").textContent=`✓ Aaj ka score: ${score}/10 · 🔥 ${streak} din ki streak. Galat wale questions ki explanation padh lo.`;
+  renderHomeExtras();
+};
+
+/* ---------- Performance analysis (My Results) ---------- */
+function renderAnalysis(rows){
+  const box=$("#results-analysis");if(!box)return;
+  if(!rows.length){box.innerHTML="";return}
+  const pcts=rows.filter(r=>r.max).map(r=>r.score/r.max*100);
+  const avg=pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):0;
+  const best=pcts.length?Math.round(Math.max(...pcts)):0;
+  const correct=rows.reduce((n,r)=>n+(r.correct||0),0),wrong=rows.reduce((n,r)=>n+(r.wrong||0),0);
+  const acc=(correct+wrong)?Math.round(correct/(correct+wrong)*100):0;
+  const units={};
+  rows.forEach(r=>(r.review||[]).forEach(q=>{
+    if(q.unit===null||q.unit===undefined||q.verdict==="skipped")return;
+    units[q.unit]=units[q.unit]||{c:0,t:0};units[q.unit].t++;if(q.verdict==="correct")units[q.unit].c++;
+  }));
+  const weak=Object.entries(units).filter(([,v])=>v.t>=3).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t).slice(0,3);
+  box.innerHTML=`<div class="result-stats">
+      <div><strong>${rows.length}</strong><span>Attempts</span></div>
+      <div><strong>${avg}%</strong><span>Average score</span></div>
+      <div><strong>${best}%</strong><span>Best score</span></div>
+      <div><strong>${acc}%</strong><span>Accuracy</span></div>
+    </div>
+    ${weak.length?`<p class="muted">Kamzor units (pehle inke mini mock do): ${weak.map(([u,v])=>`<strong>Unit ${esc(u)}</strong> (${v.c}/${v.t} sahi)`).join(" · ")}</p>`:""}`;
+}
+
+/* ---------- Home: resume + streak ---------- */
+function renderHomeExtras(){
+  const saved=store.get(LS.progress,null),box=$("#home-resume");
+  if(box){
+    const t=saved&&saved.seconds>0?tests.find(x=>x.id===saved.testId):null;
+    box.innerHTML=t?`<div class="section-head"><h2>Adhoora test</h2></div>
+      <article class="card choice-card"><h3>${esc(t.title)}</h3>
+      <p>${(saved.answers||[]).filter(a=>a!==null).length} answered · ${Math.floor(saved.seconds/60)} minute bache hain.</p>
+      <button class="btn primary" data-start="${esc(t.id)}">Resume Karo</button></article>`:"";
+  }
+  const d=store.get(LS.daily,{}),el=$("#daily-streak-home");
+  if(el)el.textContent=d.streak?`🔥 ${d.streak} din ki streak chal rahi hai.`:"";
 }
 
 /* ---------- My Results ---------- */
@@ -427,6 +569,7 @@ async function renderResults(){
     }}catch{/* local results still shown */}
   }
   window._myResults=rows;
+  renderAnalysis(rows);
   $("#results-list").innerHTML=rows.length?rows.map((r,i)=>`
     <div class="result-row"><div><strong>${esc(r.title)}</strong><br>
     <span class="muted">${new Date(r.submittedAt).toLocaleString()} · ${r.correct} correct · ${r.wrong} wrong · ${r.skipped} skipped</span></div>
@@ -457,19 +600,46 @@ $("#tab-register").onclick=()=>setAuthMode("register");
 $("#pw-toggle").onclick=()=>{const i=$("#auth-form").password;i.type=i.type==="password"?"text":"password"};
 function updateAuthUI(){
   const user=store.get(LS.user,null),signed=!!(user&&localStorage.getItem(LS.token));
+  /* Login ke baad Login/Register form, toggle aur menu item — teeno gayab; sirf naam + Logout */
   $("#auth-form").hidden=signed;$(".auth-toggle").hidden=signed;$("#account-box").hidden=!signed;
   $("#admin-group").hidden=!(signed&&user.role==="admin");
   const pname=signed?(user.name||"Student"):"Guest Student";
   $("#profile-name").textContent=pname;
-  $("#profile-email").textContent=signed?(user.email||""):"Login to save your results to your account";
+  $("#profile-email").textContent=signed?(user.email||""):"Results save karne ke liye login karo";
   $("#profile-avatar").textContent=pname.trim().charAt(0).toUpperCase()||"G";
   $("#profile-role").hidden=!(signed&&user.role==="admin");
-  $("#profile-action").textContent=signed?"My Account":"Login / Register";
+  $("#profile-action").textContent=signed?"Logout":"Login / Register";
+  $("#account-heading").textContent=signed?"My Account":"Login / Register";
+  const item=$("#more-account-item");
+  if(signed){
+    item.removeAttribute("data-more");item.dataset.logout="1";item.classList.remove("active");
+    $("#more-account-icon").textContent="🚪";
+    $("#more-account-title").textContent="Logout";
+    $("#more-account-sub").textContent=pname+(user.email?" · "+user.email:"");
+  }else{
+    delete item.dataset.logout;item.dataset.more="account";
+    $("#more-account-icon").textContent="🔐";
+    $("#more-account-title").textContent="Login / Register";
+    $("#more-account-sub").textContent="Results account me save karo";
+  }
   if(signed){$("#account-name").textContent=(user.name||"Student")+(user.role==="admin"?" · Admin":"");$("#account-email").textContent=user.email||"";
-    $("#auth-status").textContent="You are signed in. Attempts and results are saved to your account."}
+    $("#auth-status").textContent="Login hai — results account me save honge."}
   else if(!$("#auth-status").textContent.includes("connect"))
-    $("#auth-status").textContent="You can attempt every mock without an account. Register or login here to save results to your account.";
+    $("#auth-status").textContent="";
 }
+function doLogout(){
+  localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);
+  updateAuthUI();closeMorePage(false);setHash("#more",false);
+  toast("Logout ho gaya.");
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-logout]")){doLogout()}
+});
+$("#profile-action").onclick=()=>{
+  const user=store.get(LS.user,null);
+  if(user&&localStorage.getItem(LS.token))doLogout();
+  else openMorePage("account");
+};
 /* Role hamesha server se fresh — admin banaye jane par bina re-login panel dikhe */
 let roleRefreshing=false;
 async function refreshRole(){
@@ -491,12 +661,13 @@ $("#auth-form").addEventListener("submit",async e=>{
     localStorage.setItem(LS.token,d.token);store.set(LS.user,d.user);
     msg.className="form-msg ok";msg.textContent="Welcome, "+(d.user.name||"Student")+"!";
     await refreshRole();updateAuthUI();
+    closeMorePage(false);setHash("#more",false);
     const u=store.get(LS.user,d.user);
     toast(u.role==="admin"?"Signed in as Admin. Admin Panel More me hai.":"Signed in successfully.");
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
   finally{btn.disabled=false}
 });
-$("#logout-btn").onclick=()=>{localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);updateAuthUI();toast("Logged out.")};
+$("#logout-btn").onclick=doLogout;
 
 /* ---------- Question block parser (Admin Panel only) ---------- */
 function parseQuestions(text){
@@ -1059,8 +1230,8 @@ function xlTargetProblem(){
   if(!target){
     if(!xlEl("xl-title").value.trim())return "Naye test ka title likho.";
     const cat=xlEl("xl-category").value;
-    if((cat==="grand"||cat==="long")&&!grandCountsOk)
-      return (cat==="long"?"Long Test":"Grand Mock")+" ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi file me: Part A "+counts.A+", Part B "+counts.B+", Part C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
+    if((cat==="grand"||cat==="long"||cat==="pyq")&&!grandCountsOk)
+      return (cat==="long"?"Long Test":cat==="pyq"?"PYQ Full Paper":"Grand Mock")+" ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi file me: Part A "+counts.A+", Part B "+counts.B+", Part C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
     if(cat==="mini"){
       const u=+xlEl("xl-unit").value;
       if(!(u>=1&&u<=13))return "Mini Mock ke liye Unit 1–13 likho.";
@@ -1069,7 +1240,7 @@ function xlTargetProblem(){
   }
   const mode=xlEl("xl-mode").value;
   if(target.grand){
-    if(mode==="append")return "Long/Grand Test me Append nahi hoga (145 fixed hain) — Replace chuno aur poori 145 wali file do, ya builder se edit karo.";
+    if(mode==="append")return "Poore 145-question paper me Append nahi hoga (145 fixed hain) — Replace chuno aur poori 145 wali file do, ya builder se edit karo.";
     if(!grandCountsOk)return "Replace ke liye Part A 20 + Part B 50 + Part C 75 = 145 questions chahiye. Abhi: A "+counts.A+", B "+counts.B+", C "+counts.C+(counts.none?", bina Part "+counts.none:"")+".";
   }
   return "";
@@ -1081,7 +1252,7 @@ function xlSyncTargetUI(){
   const note=xlEl("xl-target-note");
   if(note)note.textContent=target
     ?"Chuna gaya test: "+target.title+" — abhi "+target.questions.length+" questions hain. "+
-      (target.grand?"Ye Long/Grand hai: sirf Replace chalega, poori 145 (A20+B50+C75) wali file se."
+      (target.grand?"Ye poora 145-question paper hai: sirf Replace chalega, poori 145 (A20+B50+C75) wali file se."
         :"Append me purane questions rahenge, naye aage judenge; pehle se maujood duplicate question skip hoga.")
     :"Naya test banega aur students ko turant dikhega. Title saaf rakho, e.g. 'Full Mock 17'.";
   xlSyncImportBtn();
@@ -1151,20 +1322,13 @@ async function xlImport(){
   try{
     let payload,imported=xlParsed.questions.length,skippedDup=0;
     if(!target){
-      const cat=xlEl("xl-category").value,isGrand=cat==="grand"||cat==="long";
+      const cat=xlEl("xl-category").value,isGrand=cat==="grand"||cat==="long"||cat==="pyq";
       const unit=cat==="mini"?+xlEl("xl-unit").value:null;
       const questions=xlCleanQuestions(xlParsed.questions,unit);
       let sections,maxMarks;
       if(isGrand){sections=XL_GRAND_SECTIONS.map(s=>({...s}));maxMarks=200}
-      else if(cat==="pyq"&&questions.some(q=>q.part)){
-        const counts=xlPartCounts(questions);
-        sections=["B","C","A"].filter(k=>counts[k]>0).map(k=>({
-          key:k,title:"Part "+k+" Style — "+(k==="B"?"Core Concepts":k==="C"?"Analytical / Application":"General Aptitude"),
-          total:counts[k],attemptLimit:counts[k],marks:k==="C"?4:2,negative:k==="C"?1:0.5}));
-        maxMarks=sections.reduce((n,s)=>n+s.attemptLimit*s.marks,0);
-      }
       payload={id:"",title:xlEl("xl-title").value.trim(),
-        description:cat==="pyq"?"Previous-year-pattern practice set — Excel se upload kiya gaya (official PYQ paper nahi)."
+        description:cat==="pyq"?"Session ke pattern par poora PYQ paper — Excel se upload kiya gaya (official PYQ paper nahi). Part A 20 (attempt 15), Part B 50 (attempt 35), Part C 75 (attempt 25). 200 marks, 3 hours."
           :isGrand?"Real CSIR NET pattern: Part A 20 (attempt 15), Part B 50 (attempt 35), Part C 75 (attempt 25). 200 marks, 3 hours."
           :"Excel se upload kiya gaya mock test — har jawab ke saath explanation.",
         type:cat==="mini"?"mini":"full",category:cat,long:cat==="long",pyq:cat==="pyq",
@@ -1224,7 +1388,7 @@ if(xlEl("xl-file")){
     if(xlParsed)xlRenderPreview()}));
   xlEl("xl-category").addEventListener("change",()=>{
     const cat=xlEl("xl-category").value;
-    xlEl("xl-duration").value=cat==="grand"||cat==="long"?180:cat==="pyq"?90:cat==="mini"?15:60;
+    xlEl("xl-duration").value=cat==="grand"||cat==="long"||cat==="pyq"?180:cat==="mini"?15:60;
     if(xlParsed)xlRenderPreview();else xlSyncImportBtn();
   });
   xlEl("xl-import").onclick=xlImport;
@@ -1577,7 +1741,7 @@ function gbPayload(id){
   const orig=gb.editingId?tests.find(t=>t.id===gb.editingId):null;
   const cat=orig?categoryOf(orig):"grand";
   return {id,title:$("#gb-title").value.trim(),description:$("#gb-description").value.trim(),
-    type:"full",unit:null,grand:true,category:cat,long:cat==="long",pyq:false,durationMinutes:+$("#gb-duration").value||180,
+    type:"full",unit:null,grand:true,category:cat,long:cat==="long",pyq:cat==="pyq",durationMinutes:+$("#gb-duration").value||180,
     marksPerQuestion:settings[0].marks,negativeMarking:settings[0].negative,
     maxMarks:Math.round(settings.reduce((n,s)=>n+s.attemptLimit*s.marks,0)*100)/100,
     sections:settings,
