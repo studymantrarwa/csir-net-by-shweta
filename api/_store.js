@@ -127,7 +127,7 @@ async function authUser(req) {
 }
 /* ---------- roles / admin ---------- */
 function adminEmails() {
-  const raw = process.env.ADMIN_EMAILS || "studymantrarwa@gmail.com";
+  const raw = process.env.ADMIN_EMAILS || "studymantrarwa@gmail.com,shweta@csirnetbyshweta.in";
   return raw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 }
 const isEnvAdmin = (u) => !!u && adminEmails().includes(String(u.email || "").toLowerCase());
