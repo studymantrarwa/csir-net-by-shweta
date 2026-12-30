@@ -1,5 +1,6 @@
 "use strict";
 const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const ADMIN_ROUTE=location.pathname.replace(/\/+$/,"")==="/admin"; /* alag Admin Panel page: /admin */
 const LS={token:"csir_token",user:"csir_user",results:"csir_results",progress:"csir_exam_progress",bookmarks:"csir_bookmarks",daily:"csir_daily"};
 let seed={units:[],tests:[]}, grandTests=[], serverTests=[], tests=[], exam=null, timerId=null, authMode="login", pendingTest=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -21,9 +22,9 @@ window.addEventListener("online",()=>{$("#offline-banner").hidden=true;toast("In
 if(!navigator.onLine)$("#offline-banner").hidden=false;
 
 /* ---------- Navigation: 4 main tabs + FULL-PAGE More sub-pages ---------- */
-const MORE_PAGES=["account","results","daily","bookmarks","syllabus","guide","info","admin","privacy"];
+const MORE_PAGES=["account","results","leaderboard","daily","bookmarks","syllabus","guide","info","admin","privacy"];
 let currentView="home", currentMore=null;
-function setHash(h,push){try{history[push?"pushState":"replaceState"](null,"",h)}catch{}}
+function setHash(h,push){if(ADMIN_ROUTE)return;try{history[push?"pushState":"replaceState"](null,"",h)}catch{}}
 function setExamChrome(on){document.body.classList.toggle("exam-active",!!on);const b=$("#exam-submit-bar");if(b)b.hidden=!on}
 function show(view,moreTarget,push=true){
   setExamChrome(false);
@@ -49,6 +50,7 @@ function openMorePage(name,push=true){
   window.scrollTo({top:0});
   setHash("#more/"+name,push);
   if(name==="results")renderResults();
+  if(name==="leaderboard")renderLeaderboard();
   if(name==="daily")renderDaily();
   if(name==="bookmarks")renderBookmarks();
   if(name==="admin")renderAdmin();
@@ -61,6 +63,7 @@ function closeMorePage(push=true){
   if(push)setHash("#more",true);
 }
 function routeFromHash(){
+  if(ADMIN_ROUTE){applyAdminGate();return}
   const h=location.hash.replace("#","");
   if(h.startsWith("more/")){const p=h.slice(5);if(MORE_PAGES.includes(p)){openMorePage(p,false);return}}
   if(["home","mock","mini","more"].includes(h))show(h,null,false);
@@ -585,12 +588,57 @@ document.addEventListener("click",e=>{
   window.scrollTo({top:0});
 });
 
+/* ---------- Leaderboard: top students, overall + test-wise ---------- */
+let lbData=null;
+const lbMedal=r=>r===1?"🥇":r===2?"🥈":r===3?"🥉":"#"+r;
+function lbRowHTML(r,sub,right){
+  return `<div class="lb-row${r.isMe?" lb-me-row":""}${r.rank<=3?" lb-top":""}">
+    <span class="lb-rank">${lbMedal(r.rank)}</span>
+    <div class="lb-who"><strong>${esc(r.name)}</strong>${r.isMe?' <span class="role-pill">You</span>':""}<br><span class="muted">${sub}</span></div>
+    <span class="score-pill">${right}</span></div>`;
+}
+async function renderLeaderboard(){
+  const list=$("#lb-list"),sel=$("#lb-test"),meBox=$("#lb-me"),note=$("#lb-note");
+  const testId=sel.value;
+  list.innerHTML='<p class="muted">Loading leaderboard…</p>';meBox.innerHTML="";
+  try{
+    const d=await api("/api/leaderboard"+(testId?"?testId="+encodeURIComponent(testId):""),{},20000);
+    lbData=d;
+    const cur=sel.value;
+    sel.innerHTML='<option value="">🏆 Overall Leaderboard (all tests)</option>'+
+      (d.tests||[]).map(t=>`<option value="${esc(t.testId)}">${esc(t.title)} (${t.participants} student${t.participants===1?"":"s"})</option>`).join("");
+    sel.value=cur;
+    if(testId&&d.test){
+      note.textContent="Best score of each student in \u201C"+d.test.title+"\u201D — "+d.test.participants+" student(s) have attempted this test.";
+      list.innerHTML=d.test.rows.length
+        ?d.test.rows.map(r=>lbRowHTML(r,r.attempts+" attempt"+(r.attempts===1?"":"s")+" · best on "+new Date(r.submittedAt).toLocaleDateString(),r.score+" / "+r.max+" · "+r.percent+"%")).join("")
+        :'<p class="muted">No student has attempted this test yet. Be the first!</p>';
+      meBox.innerHTML=d.me?`<p class="lb-my-rank">Your rank in this test: <strong>${lbMedal(d.me.rank)}</strong> · ${d.me.score} / ${d.me.max} (${d.me.percent}%)</p>`
+        :(localStorage.getItem(LS.token)?'<p class="lb-my-rank">You have not attempted this test yet — attempt it to enter this leaderboard.</p>'
+          :'<p class="lb-my-rank">Log in and attempt a mock test to enter the leaderboard.</p>');
+    }else{
+      note.textContent="Overall rank is based on the average of your best score % in each test you attempt. "+(d.totalStudents||0)+" student(s) are on the leaderboard.";
+      list.innerHTML=d.overall.length
+        ?d.overall.map(r=>lbRowHTML(r,r.tests+" test"+(r.tests===1?"":"s")+" · "+r.attempts+" attempt"+(r.attempts===1?"":"s")+" · best "+r.bestPercent+"%",r.avgPercent+"% avg")).join("")
+        :'<p class="muted">No results yet. Attempt a mock test and the leaderboard will start here.</p>';
+      meBox.innerHTML=d.me?`<p class="lb-my-rank">Your overall rank: <strong>${lbMedal(d.me.rank)}</strong> of ${d.totalStudents} · ${d.me.avgPercent}% average · ${d.me.tests} test(s)</p>`
+        :(localStorage.getItem(LS.token)?'<p class="lb-my-rank">Attempt a mock test while logged in to enter the leaderboard.</p>'
+          :'<p class="lb-my-rank">Log in and attempt a mock test to enter the leaderboard.</p>');
+    }
+  }catch(e){
+    list.innerHTML='<p class="muted">Leaderboard could not be loaded ('+esc(e.message)+'). <button class="btn ghost small" type="button" onclick="renderLeaderboard()">↻ Try Again</button></p>';
+  }
+}
+$("#lb-test").addEventListener("change",renderLeaderboard);
+$("#lb-refresh").onclick=renderLeaderboard;
+
 /* ---------- Account: Login + Register on one screen ---------- */
 function setAuthMode(mode){
   authMode=mode;
   $("#tab-login").classList.toggle("active",mode==="login");
   $("#tab-register").classList.toggle("active",mode==="register");
   $("#field-name").hidden=mode!=="register";
+  const fp=$("#field-phone");if(fp)fp.hidden=mode!=="register";
   $("#auth-submit").textContent=mode==="register"?"Create Account":"Login";
   $("#auth-form").password.autocomplete=mode==="register"?"new-password":"current-password";
   $("#auth-msg").textContent="";
@@ -622,14 +670,37 @@ function updateAuthUI(){
     $("#more-account-title").textContent="Login / Register";
     $("#more-account-sub").textContent="Save results to your account";
   }
-  if(signed){$("#account-name").textContent=(user.name||"Student")+(user.role==="admin"?" · Admin":"");$("#account-email").textContent=user.email||"";
+  if(signed){$("#account-name").textContent=(user.name||"Student")+(user.role==="admin"?" · Admin":"");$("#account-email").textContent=(user.email||"")+(user.phone?" · 📱 "+user.phone:"");
     $("#auth-status").textContent="You are logged in — results will be saved to your account."}
   else if(!$("#auth-status").textContent.includes("connect"))
     $("#auth-status").textContent="";
+  applyAdminGate();
+}
+/* ---------- Separate Admin Panel (/admin): login gate ----------
+   Admin hai to seedha panel, guest hai to Admin Login, student hai to saaf mana + Logout.
+   State badle tabhi page badlo, taaki detail/builder page se wapas na kheenche. */
+let adminGateState="";
+function applyAdminGate(force){
+  if(!ADMIN_ROUTE)return;
+  const user=store.get(LS.user,null),signed=!!(user&&localStorage.getItem(LS.token));
+  const state=signed?(user.role==="admin"?"admin":"student"):"guest";
+  $("#admin-top-actions").hidden=false;
+  $("#admin-top-logout").hidden=!signed;
+  const changed=force||state!==adminGateState;
+  adminGateState=state;
+  if(state==="admin"){if(changed)openMorePage("admin",false);return}
+  /* Heading/status har baar pakka karo — updateAuthUI inhe student wale text se badal deta hai */
+  $("#account-heading").textContent="Admin Login";
+  $("#auth-status").textContent=state==="student"
+    ?"You are logged in as "+(user.name||user.email||"a student")+", and this account does not have admin access. Log out below, then log in with an admin account."
+    :"Log in with an admin account to open the Admin Panel — mock upload, Excel upload, participants and results.";
+  if(changed){setAuthMode("login");openMorePage("account",false)}
 }
 function doLogout(){
   localStorage.removeItem(LS.token);localStorage.removeItem(LS.user);
-  updateAuthUI();closeMorePage(false);setHash("#more",false);
+  updateAuthUI();
+  if(ADMIN_ROUTE){applyAdminGate(true)}
+  else{closeMorePage(false);setHash("#more",false)}
   toast("You have been logged out.");
 }
 document.addEventListener("click",e=>{
@@ -652,18 +723,21 @@ async function refreshRole(){
 $("#auth-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=new FormData(e.target),msg=$("#auth-msg"),btn=$("#auth-submit");
-  const payload={name:String(f.get("name")||"").trim(),email:String(f.get("email")||"").trim(),password:String(f.get("password")||"")};
-  if(authMode==="register"&&!payload.name){msg.className="form-msg err";msg.textContent="Please enter your full name.";return}
+  const payload={name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),email:String(f.get("email")||"").trim(),password:String(f.get("password")||"")};
+  const mode=ADMIN_ROUTE?"login":authMode;
+  if(mode==="register"&&!payload.name){msg.className="form-msg err";msg.textContent="Please enter your full name.";return}
   if(payload.password.length<6){msg.className="form-msg err";msg.textContent="Password must be at least 6 characters.";return}
-  msg.className="form-msg";msg.textContent=authMode==="register"?"Creating your account…":"Logging in…";btn.disabled=true;
+  msg.className="form-msg";msg.textContent=mode==="register"?"Creating your account…":"Logging in…";btn.disabled=true;
   try{
-    const d=await api(authMode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(payload)},25000);
+    const d=await api(mode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(payload)},25000);
     localStorage.setItem(LS.token,d.token);store.set(LS.user,d.user);
     msg.className="form-msg ok";msg.textContent="Welcome, "+(d.user.name||"Student")+"!";
     await refreshRole();updateAuthUI();
-    closeMorePage(false);setHash("#more",false);
     const u=store.get(LS.user,d.user);
-    toast(u.role==="admin"?"Signed in as Admin. The Admin Panel is in More.":"Signed in successfully.");
+    if(ADMIN_ROUTE){applyAdminGate(true);
+      toast(u.role==="admin"?"Signed in as Admin.":"This account does not have admin access.");}
+    else{closeMorePage(false);setHash("#more",false);
+      toast(u.role==="admin"?"Signed in as Admin. Open the Admin Panel from More, or go to /admin.":"Signed in successfully.");}
   }catch(err){msg.className="form-msg err";msg.textContent=err.message}
   finally{btn.disabled=false}
 });
@@ -683,7 +757,8 @@ function parseQuestions(text){
 
 /* ---------- Admin Panel: har section alag load — ek fail ho to baki dikhen ---------- */
 const isAdmin=()=>{const u=store.get(LS.user,null);return !!(u&&u.role==="admin"&&localStorage.getItem(LS.token))};
-let adminEditing=null, adminData={users:[],results:[],overview:null};
+let adminEditing=null, adminData={users:[],results:[],overview:null,loaded:false};
+const phoneText=x=>x&&x.phone?"📱 "+esc(x.phone):"📱 Mobile: — (not provided)";
 function serializeQuestions(t){
   return t.questions.map(q=>[q.question,...q.options,String(q.answer+1),q.explanation||""].join("\n")).join("\n\n");
 }
@@ -695,6 +770,15 @@ function showAdminTab(name){
 }
 document.addEventListener("click",e=>{
   const tab=e.target.closest("[data-admin-tab]");if(tab)showAdminTab(tab.dataset.adminTab);
+  const go=e.target.closest("[data-admin-goto]");
+  if(go){
+    const where=go.dataset.adminGoto;
+    if(where==="participants"){showAdminTab("users");return}
+    showAdminTab("tests");
+    if(where==="excel")setTimeout(()=>$("#xl-import-box")?.scrollIntoView({behavior:"smooth",block:"start"}),60);
+    else if(where==="new"){openAdminForm(null);setTimeout(()=>$("#admin-test-form")?.scrollIntoView({behavior:"smooth",block:"start"}),60)}
+    else if(where==="grand")openGrandBuilder(null);
+  }
 });
 const errBox=(msg)=>`<p class="form-msg err">${esc(msg)}</p><button class="btn ghost small" type="button" onclick="renderAdmin()">↻ Try Again</button>`;
 async function renderAdmin(){
@@ -710,51 +794,59 @@ async function renderAdmin(){
   /* Users — sabse zaroori, alag se */
   if(uR.status==="fulfilled"){adminData.users=uR.value.users||[];renderAdminUsers()}
   else $("#admin-users-list").innerHTML=errBox("Users could not be loaded: "+uR.reason.message);
-  if(rR.status==="fulfilled"){adminData.results=rR.value.results||[];renderAdminResults()}
+  if(rR.status==="fulfilled"){adminData.results=rR.value.results||[];adminData.loaded=true;renderAdminResults();renderAdminTests()}
   else $("#admin-results-list").innerHTML=errBox("Results could not be loaded: "+rR.reason.message);
   if(ovR.status==="fulfilled"){
     const ov=ovR.value;adminData.overview=ov;const s=ov.stats;
-    $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalUsers} registered users · ${s.submittedAttempts} submitted attempts. View and manage everything from here.`;
-    const cards=[["Total Users",s.totalUsers],["Submitted Attempts",s.submittedAttempts],
-      ["Average Score",s.avgPercent+"%"],["Mock Tests",tests.length],
-      ["Students",s.students],["New Users (7 days)",s.newUsers7d],
-      ["Attempts (7 days)",s.attempts7d],["Active Students",s.activeStudents]];
+    $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalParticipants??s.students} participants · ${s.activeParticipants??s.activeStudents} have attempted a test · ${s.submittedAttempts} submitted attempts.`;
+    const cards=[["👥 Total Participants",s.totalParticipants??s.students],
+      ["✍️ Students Who Attempted",s.activeParticipants??s.activeStudents],
+      ["📄 Submitted Attempts",s.submittedAttempts],["📝 Mock Tests Live",tests.length],
+      ["🆕 New Participants (7 days)",s.newUsers7d],["📈 Attempts (7 days)",s.attempts7d],
+      ["🎯 Average Score",s.avgPercent+"%"],["📱 Mobile Numbers Saved",s.participantsWithPhone??0]];
     $("#admin-stats").innerHTML=cards.map(c=>`<div class="admin-stat"><strong>${esc(c[1])}</strong><span>${esc(c[0])}</span></div>`).join("");
     const maxDay=Math.max(1,...ov.dailyAttempts.map(d=>d.count));
     $("#admin-daily").innerHTML=ov.dailyAttempts.map(d=>`
       <div class="admin-bar-row"><span>${esc(d.date.slice(5))}</span>
       <div class="admin-bar"><i style="width:${d.count/maxDay*100}%"></i></div><strong>${d.count}</strong></div>`).join("");
     $("#admin-top-tests").innerHTML=ov.topTests.length?ov.topTests.map(t=>`
-      <div class="result-row"><div><strong>${esc(t.title)}</strong><br><span class="muted">${t.attempts} attempt(s) · average ${t.avgPercent}%</span></div></div>`).join("")
+      <div class="result-row"><div><strong>${esc(t.title)}</strong><br><span class="muted">👥 ${t.participants??"—"} participant(s) · ${t.attempts} attempt(s) · average ${t.avgPercent}%</span></div></div>`).join("")
       :'<p class="muted">No attempts yet.</p>';
     $("#admin-recent-results").innerHTML=ov.recentResults.length?ov.recentResults.map(resultRow).join(""):'<p class="muted">No results yet.</p>';
     $("#admin-recent-users").innerHTML=ov.recentUsers.length?ov.recentUsers.map(x=>`
       <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
-      <span class="muted">${esc(x.email)} · joined ${fmtDate(x.createdAt)}</span></div>
+      <span class="muted">📧 ${esc(x.email)} · ${phoneText(x)} · joined ${fmtDate(x.createdAt)}</span></div>
       <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View</button></div>`).join("")
-      :'<p class="muted">No users yet.</p>';
+      :'<p class="muted">No participants yet.</p>';
   }else{
     $("#admin-summary").textContent="Dashboard stats could not be loaded ("+ovR.reason.message+") — check the Users/Results tabs separately.";
     $("#admin-stats").innerHTML=errBox(ovR.reason.message);
   }
+  renderAdminTests();
   const sel=$("#admin-result-test"),cur=sel.value;
   sel.innerHTML='<option value="">All tests</option>'+tests.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");
   sel.value=cur;
 }
 function resultRow(x){
   return `<div class="result-row"><div><strong>${esc(x.title)}</strong><br>
-    <span class="muted">${esc(x.userName||"")} · ${esc(x.userEmail||"")} · ${fmtDate(x.submittedAt)} · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped · ${x.percent??pctOf(x)}%</span></div>
+    <span class="muted">${esc(x.userName||"")} · ${esc(x.userEmail||"")}${x.userPhone?" · 📱 "+esc(x.userPhone):""} · ${fmtDate(x.submittedAt)} · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped · ${x.percent??pctOf(x)}%</span></div>
     <span class="score-pill">${x.score} / ${x.max}</span>
     <button class="btn ghost small" type="button" data-admin-result="${esc(x.id)}">Answer Review</button></div>`;
 }
 function renderAdminUsers(){
   const q=($("#admin-user-search").value||"").toLowerCase(),role=$("#admin-user-role").value;
-  const rows=adminData.users.filter(x=>(!q||((x.name||"")+" "+(x.email||"")).toLowerCase().includes(q))&&(!role||x.role===role));
-  $("#admin-users-list").innerHTML=(adminData.users.length
-    ?`<p class="muted small">${rows.length} / ${adminData.users.length} users shown</p>`:"")
-    +(rows.length?rows.map(x=>`
-    <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
-    <span class="muted">📧 ${esc(x.email)} · ${x.attempts} submitted · ${x.started??0} started · avg ${x.avgPercent==null?"—":x.avgPercent+"%"} · best ${x.bestPercent==null?"—":x.bestPercent+"%"} · accuracy ${x.accuracy==null?"—":x.accuracy+"%"}<br>
+  const rows=adminData.users.filter(x=>(!q||((x.name||"")+" "+(x.email||"")+" "+(x.phone||"")).toLowerCase().includes(q))&&(!role||x.role===role));
+  const students=adminData.users.filter(x=>x.role!=="admin").length;
+  const attempted=adminData.users.filter(x=>x.attempts>0).length;
+  const withPhone=adminData.users.filter(x=>x.phone).length;
+  const head=$("#admin-participants-count");
+  if(head)head.textContent=adminData.users.length
+    ?`Total participants: ${students} · attempted a test: ${attempted} · mobile number given: ${withPhone} · showing ${rows.length} of ${adminData.users.length}`
+    :"No participants yet.";
+  $("#admin-users-list").innerHTML=(rows.length?rows.map((x,i)=>`
+    <div class="result-row"><div><strong>${i+1}. ${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
+    <span class="muted">📧 ${esc(x.email)}<br>${phoneText(x)}<br>
+    ${x.attempts} submitted · ${x.started??0} started · avg ${x.avgPercent==null?"—":x.avgPercent+"%"} · best ${x.bestPercent==null?"—":x.bestPercent+"%"} · accuracy ${x.accuracy==null?"—":x.accuracy+"%"}<br>
     Joined ${fmtDate(x.createdAt)}${x.lastAttemptAt?" · last: "+esc(x.lastTestTitle||"")+" · "+fmtDate(x.lastAttemptAt):" · no test attempted yet"}</span></div>
     <div class="admin-row-actions">
       <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View Detail</button>
@@ -763,11 +855,11 @@ function renderAdminUsers(){
           ?`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="student">Remove Admin</button>`
           :`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="admin">Make Admin</button>`}
     </div></div>`).join("")
-    :'<p class="muted">No users found. When students register, they will appear here with their name and email.</p>');
+    :'<p class="muted">No participants found. When students register, they will appear here with their name, email and mobile number.</p>');
 }
 function renderAdminResults(){
   const q=($("#admin-result-search").value||"").toLowerCase(),tid=$("#admin-result-test").value,sort=$("#admin-result-sort").value;
-  let rows=adminData.results.filter(x=>(!tid||x.testId===tid)&&(!q||((x.userName||"")+" "+(x.userEmail||"")+" "+x.title).toLowerCase().includes(q)));
+  let rows=adminData.results.filter(x=>(!tid||x.testId===tid)&&(!q||((x.userName||"")+" "+(x.userEmail||"")+" "+(x.userPhone||"")+" "+x.title).toLowerCase().includes(q)));
   const sorters={new:(a,b)=>String(b.submittedAt).localeCompare(String(a.submittedAt)),
     old:(a,b)=>String(a.submittedAt).localeCompare(String(b.submittedAt)),
     high:(a,b)=>(b.percent??pctOf(b))-(a.percent??pctOf(a)),low:(a,b)=>(a.percent??pctOf(a))-(b.percent??pctOf(b))};
@@ -780,9 +872,20 @@ function renderAdminTests(){
   let rows=tests.filter(t=>(!f||categoryOf(t)===f)&&(!q||(t.title+" "+t.id+" "+categoryOf(t)).toLowerCase().includes(q)));
   const count=$("#admin-tests-count");
   if(count)count.textContent=rows.length+" / "+tests.length+" tests shown — Long "+tests.filter(t=>categoryOf(t)==="long").length+" · PYQ "+tests.filter(t=>categoryOf(t)==="pyq").length+" · Grand "+tests.filter(t=>categoryOf(t)==="grand").length+" · Full "+tests.filter(t=>categoryOf(t)==="practice").length+" · Mini "+tests.filter(t=>categoryOf(t)==="mini").length;
+  const perTest={};
+  (adminData.overview?.testStats||[]).forEach(x=>{perTest[x.testId]={participants:x.participants,attempts:x.attempts}});
+  if(!adminData.overview&&adminData.loaded)adminData.results.forEach(x=>{
+    const e=perTest[x.testId]||(perTest[x.testId]={people:new Set(),attempts:0});
+    e.people.add(x.userId||x.userEmail);e.attempts++});
+  const partText=t=>{
+    if(!adminData.loaded&&!adminData.overview)return "👥 Participants: —";
+    const e=perTest[t.id];
+    if(!e)return "👥 0 participants · 0 attempts";
+    const n=e.participants??(e.people?e.people.size:0);
+    return `👥 ${n} participant(s) · ${e.attempts} attempt(s)`};
   const row=t=>`
     <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
-    <span class="muted">${CATEGORY_LABEL[categoryOf(t)]}${t.type==="mini"?" · Unit "+esc(t.unit??"—"):""} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min</span></div>
+    <span class="muted">${CATEGORY_LABEL[categoryOf(t)]}${t.type==="mini"?" · Unit "+esc(t.unit??"—"):""} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min<br>${partText(t)}</span></div>
     <div class="admin-row-actions">
       <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">Edit</button>
       <button class="btn danger small" type="button" data-admin-delete="${esc(t.id)}">Delete</button>
@@ -802,19 +905,19 @@ function openAdminDetail(title,html){
 }
 $("#admin-detail-back").onclick=()=>openMorePage("admin");
 async function showAdminUser(id){
-  openAdminDetail("User Detail",'<p class="muted">Loading user detail…</p>');
+  openAdminDetail("Participant Detail",'<p class="muted">Loading participant detail…</p>');
   try{
     const d=await api("/api/admin-users?id="+encodeURIComponent(id),{},30000),u=d.user;
     openAdminDetail(u.name,`<div class="card">
       <h3>${esc(u.name)} ${u.role==="admin"?'<span class="role-pill">Admin</span>':""}</h3>
-      <p class="muted">📧 ${esc(u.email)} · joined ${fmtDate(u.createdAt)} · ${u.attempts} submitted · avg ${u.avgPercent==null?"—":u.avgPercent+"%"} · best ${u.bestPercent==null?"—":u.bestPercent+"%"} · accuracy ${u.accuracy==null?"—":u.accuracy+"%"}</p>
+      <p class="muted">📧 ${esc(u.email)} · ${phoneText(u)} · joined ${fmtDate(u.createdAt)} · ${u.attempts} submitted · avg ${u.avgPercent==null?"—":u.avgPercent+"%"} · best ${u.bestPercent==null?"—":u.bestPercent+"%"} · accuracy ${u.accuracy==null?"—":u.accuracy+"%"}</p>
       <h4 class="admin-h">All Mock Attempts by This User</h4>
       ${d.attempts.length?d.attempts.map(a=>a.status==="submitted"
-        ?resultRow({...a,userName:u.name,userEmail:u.email})
+        ?resultRow({...a,userName:u.name,userEmail:u.email,userPhone:u.phone||""})
         :`<div class="result-row"><div><strong>${esc(a.title)}</strong><br><span class="muted">Started ${fmtDate(a.startedAt)} · not submitted</span></div></div>`).join("")
-        :'<p class="muted">This user has not attempted any test yet.</p>'}
+        :'<p class="muted">This participant has not attempted any test yet.</p>'}
     </div>`);
-  }catch(e){openAdminDetail("User Detail",errBox(e.message))}
+  }catch(e){openAdminDetail("Participant Detail",errBox(e.message))}
 }
 async function showAdminResult(id){
   openAdminDetail("Answer Review",'<p class="muted">Loading answer review…</p>');
@@ -822,7 +925,7 @@ async function showAdminResult(id){
     const d=await api("/api/admin-results?id="+encodeURIComponent(id),{},30000),x=d.result;
     openAdminDetail(x.title,`<div class="card">
       <h3>${esc(x.title)} — ${esc(x.userName)}</h3>
-      <p class="muted">📧 ${esc(x.userEmail)} · ${fmtDate(x.submittedAt)} · score ${x.score}/${x.max} (${x.percent}%) · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped</p>
+      <p class="muted">📧 ${esc(x.userEmail)}${x.userPhone?" · 📱 "+esc(x.userPhone):""} · ${fmtDate(x.submittedAt)} · score ${x.score}/${x.max} (${x.percent}%) · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped</p>
       ${breakdownHTML(x.review||[])}
       </div>
       ${(x.review||[]).map((q,i)=>`
@@ -1789,6 +1892,13 @@ $("#gb-clear-draft").onclick=()=>{
 };
 
 /* ---------- Boot ---------- */
+if(ADMIN_ROUTE){
+  document.body.classList.add("admin-page");
+  document.title="Admin Panel — CSIR NET BY SHWETA";
+  const brand=$(".brand");if(brand){brand.href="/";brand.removeAttribute("data-nav");brand.setAttribute("aria-label","CSIR NET BY SHWETA student site")}
+  const topLogout=$("#admin-top-logout");if(topLogout)topLogout.onclick=doLogout;
+  updateAuthUI();applyAdminGate(true);
+}
 loadData().then(async()=>{
   await refreshRole();
   routeFromHash();
