@@ -781,20 +781,38 @@ document.addEventListener("click",e=>{
   }
 });
 const errBox=(msg)=>`<p class="form-msg err">${esc(msg)}</p><button class="btn ghost small" type="button" onclick="renderAdmin()">↻ Try Again</button>`;
+const safeRender=fn=>{try{fn()}catch(e){console.error("Admin render error",e)}};
+function adminSetAll(html){
+  ["#admin-stats","#admin-daily","#admin-top-tests","#admin-recent-results","#admin-recent-users",
+   "#admin-users-list","#admin-results-list"].forEach(s=>{const el=$(s);if(el)el.innerHTML=html});
+}
 async function renderAdmin(){
   await refreshRole();
+  const me=store.get(LS.user,null);
+  const who=$("#admin-who");
+  if(who)who.textContent=me&&localStorage.getItem(LS.token)
+    ?"Logged in as "+(me.name||"")+" · "+(me.email||"")+" · "+(me.role==="admin"?"Admin":"Student (no admin access)")
+    :"Not logged in.";
   if(!isAdmin()){
-    $("#admin-summary").textContent="Admin access only. Log in with an admin account — if you were just made an admin, log out and log in again.";
+    const msg=me&&localStorage.getItem(LS.token)
+      ?"This account ("+(me.email||"")+") does not have admin access, so no data is shown. Log out, then log in with an admin account (studymantrarwa@gmail.com or shweta@csirnetbyshweta.in)."
+      :"Please log in with an admin account to see participants, results and tests here.";
+    $("#admin-summary").textContent=msg;
+    adminSetAll('<p class="form-msg err">'+esc(msg)+'</p>');
+    const pc=$("#admin-participants-count");if(pc)pc.textContent=msg;
+    const rc=$("#admin-results-count");if(rc)rc.textContent=msg;
+    safeRender(renderAdminTests);
     return;
   }
   $("#admin-summary").textContent="Loading admin data…";
-  renderAdminTests();
+  adminSetAll('<p class="muted">Loading…</p>');
+  safeRender(renderAdminTests);
   const [ovR,uR,rR]=await Promise.allSettled([
     api("/api/admin-overview",{},30000),api("/api/admin-users",{},30000),api("/api/admin-results",{},30000)]);
   /* Users — sabse zaroori, alag se */
-  if(uR.status==="fulfilled"){adminData.users=uR.value.users||[];renderAdminUsers()}
-  else $("#admin-users-list").innerHTML=errBox("Users could not be loaded: "+uR.reason.message);
-  if(rR.status==="fulfilled"){adminData.results=rR.value.results||[];adminData.loaded=true;renderAdminResults();renderAdminTests()}
+  if(uR.status==="fulfilled"){adminData.users=uR.value.users||[];safeRender(renderAdminUsers)}
+  else $("#admin-users-list").innerHTML=errBox("Participants could not be loaded: "+uR.reason.message);
+  if(rR.status==="fulfilled"){adminData.results=rR.value.results||[];adminData.loaded=true;safeRender(renderAdminResults);safeRender(renderAdminTests)}
   else $("#admin-results-list").innerHTML=errBox("Results could not be loaded: "+rR.reason.message);
   if(ovR.status==="fulfilled"){
     const ov=ovR.value;adminData.overview=ov;const s=ov.stats;
@@ -819,10 +837,11 @@ async function renderAdmin(){
       <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View</button></div>`).join("")
       :'<p class="muted">No participants yet.</p>';
   }else{
-    $("#admin-summary").textContent="Dashboard stats could not be loaded ("+ovR.reason.message+") — check the Users/Results tabs separately.";
-    $("#admin-stats").innerHTML=errBox(ovR.reason.message);
+    $("#admin-summary").textContent="Dashboard stats could not be loaded ("+ovR.reason.message+") — check the Participants/Results tabs separately.";
+    ["#admin-stats","#admin-daily","#admin-top-tests","#admin-recent-results","#admin-recent-users"]
+      .forEach(s=>{const el=$(s);if(el)el.innerHTML=errBox(ovR.reason.message)});
   }
-  renderAdminTests();
+  safeRender(renderAdminTests);
   const sel=$("#admin-result-test"),cur=sel.value;
   sel.innerHTML='<option value="">All tests</option>'+tests.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");
   sel.value=cur;
@@ -1902,4 +1921,6 @@ if(ADMIN_ROUTE){
 loadData().then(async()=>{
   await refreshRole();
   routeFromHash();
+  /* Tests load hone ke baad admin data phir bharo — warna panel khali/0 dikhta hai */
+  if(currentMore==="admin")renderAdmin();
 });
