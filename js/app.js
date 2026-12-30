@@ -66,7 +66,9 @@ function routeFromHash(){
 window.addEventListener("popstate",routeFromHash);
 document.addEventListener("click",e=>{
   const back=e.target.closest("[data-back-more]");if(back){closeMorePage();return}
-  const nav=e.target.closest("[data-nav]");if(nav){show(nav.dataset.nav,nav.dataset.moreTarget);return}
+  const nav=e.target.closest("[data-nav]");if(nav){
+    if(nav.dataset.mockFilter!==undefined){const f=$("#mock-filter");if(f)f.value=nav.dataset.mockFilter;renderTests()}
+    show(nav.dataset.nav,nav.dataset.moreTarget);return}
   const tab=e.target.closest("[data-more]");if(tab){openMorePage(tab.dataset.more);return}
   const start=e.target.closest("[data-start]");if(start)openInstructions(start.dataset.start);
 });
@@ -80,7 +82,8 @@ async function loadData(){
       fetch("data/grand-mock-3.json").then(r=>r.ok?r.json():null).catch(()=>null),
       fetch("data/new-mocks-10.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
       fetch("data/mini-mocks-set2.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
-    ]).then(([g,g3,full,mini2])=>[...(Array.isArray(g)?g:(g.tests||[])),...(g3?[g3]:[]),...(Array.isArray(full)?full:[]),...(Array.isArray(mini2)?mini2:[])]),
+      fetch("data/long-pyq.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
+    ]).then(([g,g3,full,mini2,longPyq])=>[...(Array.isArray(g)?g:(g.tests||[])),...(g3?[g3]:[]),...(Array.isArray(full)?full:[]),...(Array.isArray(mini2)?mini2:[]),...(Array.isArray(longPyq)?longPyq:[])]),
     api("/api/tests",{},20000),
   ]);
   if(seedR.status==="fulfilled")seed=seedR.value;
@@ -93,11 +96,20 @@ async function loadData(){
   $("#stat-tests").textContent=tests.length;
   $("#stat-questions").textContent=tests.reduce((n,t)=>n+t.questions.length,0);
 }
+function categoryOf(t){
+  if(t.category)return t.category;
+  if(t.long)return "long"; if(t.pyq)return "pyq";
+  if(t.grand)return "grand"; if(t.type==="mini")return "mini"; return "practice";
+}
+const CATEGORY_ORDER={long:0,pyq:1,grand:2,practice:3,mini:4};
+const CATEGORY_LABEL={long:"Long Tests",pyq:"PYQ Pattern Sets",grand:"Grand Mock — Real Pattern",practice:"Practice Full Mocks",mini:"Mini Mocks"};
 function mergeTests(){
   const byId=new Map();
   [...seed.tests,...grandTests,...serverTests].forEach(t=>byId.set(t.id,t)); /* server override/tombstone sabse upar */
   tests=[...byId.values()].filter(t=>!t.deleted&&Array.isArray(t.questions)&&t.questions.length);
-  tests.sort((a,b)=>((b.grand?1:0)-(a.grand?1:0))||String(a.title).localeCompare(String(b.title),undefined,{numeric:true}));
+  tests.sort((a,b)=>((CATEGORY_ORDER[categoryOf(a)]??9)-(CATEGORY_ORDER[categoryOf(b)]??9))
+    ||((a.unit??99)-(b.unit??99))
+    ||String(a.title).localeCompare(String(b.title),undefined,{numeric:true}));
 }
 function renderUnits(){
   const html=seed.units.map(u=>`
@@ -117,23 +129,32 @@ function testCard(t){
   const mins=t.durationMinutes||Math.max(5,t.questions.length*2);
   const max=t.maxMarks||t.questions.reduce((n,q)=>n+(q.marks??t.marksPerQuestion??2),0);
   const best=bestScore(t.id);
-  const badge=t.grand?"🏆 Grand Mock · Real CSIR Pattern":t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Practice Full Mock";
-  return `<article class="test-card ${t.grand?"grand-card":""}">
-    <span class="test-badge ${t.type==="mini"?"mini":t.grand?"grand":""}">${badge}</span>
+  const cat=categoryOf(t);
+  const badge=cat==="long"?"Long Test · Full Pattern":cat==="pyq"?"PYQ Pattern Practice":cat==="grand"?"Grand Mock · Real CSIR Pattern":cat==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Practice Full Mock";
+  return `<article class="test-card ${cat==="grand"||cat==="long"?"grand-card":""} ${cat}-card">
+    <span class="test-badge ${cat}">${badge}</span>
     <h3>${esc(t.title)}</h3><p>${esc(t.description||"Previous-year-pattern practice with explanations.")}</p>
-    ${t.grand&&Array.isArray(t.sections)?`<div class="pattern-strip">${t.sections.map(s=>`<span>Part ${esc(s.key)} · ${s.total} (attempt ${s.attemptLimit})</span>`).join("")}</div>`:""}
-    <div class="test-meta"><span>${t.questions.length} questions</span><span>⏱ ${mins>=60?Math.floor(mins/60)+"h"+(mins%60?" "+mins%60+"m":""):mins+" min"}</span><span>${max} marks</span>${t.grand&&Array.isArray(t.sections)?`<span>${t.sections.map(s=>`Part ${esc(s.key)} +${s.marks}/−${s.negative}`).join(" · ")}</span>`:`<span>+${t.marksPerQuestion??2} / −${t.negativeMarking??0.5}</span>`}${best?`<span class="done-pill">✓ Best: ${best.score}/${best.max}</span>`:""}</div>
+    ${Array.isArray(t.sections)&&t.sections.length?`<div class="pattern-strip">${t.sections.map(s=>`<span>Part ${esc(s.key)} · ${s.total} (attempt ${s.attemptLimit})</span>`).join("")}</div>`:""}
+    <div class="test-meta"><span>${t.questions.length} questions</span><span>⏱ ${mins>=60?Math.floor(mins/60)+"h"+(mins%60?" "+mins%60+"m":""):mins+" min"}</span><span>${max} marks</span>${Array.isArray(t.sections)&&t.sections.length?`<span>${t.sections.map(s=>`Part ${esc(s.key)} +${s.marks}/−${s.negative}`).join(" · ")}</span>`:`<span>+${t.marksPerQuestion??2} / −${t.negativeMarking??0.5}</span>`}${best?`<span class="done-pill">✓ Best: ${best.score}/${best.max}</span>`:""}</div>
     <button class="btn primary" data-start="${esc(t.id)}">${best?"Attempt Again":"Start Test"}</button></article>`;
 }
 function renderTests(){
   const q=($("#mock-search")?.value||"").toLowerCase(),f=$("#mock-filter")?.value||"";
   let full=tests.filter(t=>t.type!=="mini");
-  if(f==="grand")full=full.filter(t=>t.grand);
-  if(f==="practice")full=full.filter(t=>!t.grand);
+  if(["long","pyq","grand","practice"].includes(f))full=full.filter(t=>categoryOf(t)===f);
   if(f==="attempted")full=full.filter(t=>bestScore(t.id));
   if(f==="pending")full=full.filter(t=>!bestScore(t.id));
-  if(q)full=full.filter(t=>(t.title+" "+(t.description||"")).toLowerCase().includes(q));
-  $("#full-tests").innerHTML=full.length?full.map(testCard).join(""):'<p class="muted">Is search/filter me koi mock nahi mila.</p>';
+  if(q)full=full.filter(t=>(t.title+" "+(t.description||"")+" "+categoryOf(t)).toLowerCase().includes(q));
+  if(!full.length)$("#full-tests").innerHTML='<p class="muted">Is search/filter me koi mock nahi mila.</p>';
+  else if(f&&["long","pyq","grand","practice"].includes(f))
+    $("#full-tests").innerHTML=`<div class="tests-group"><div class="tests-group-head"><h3>${CATEGORY_LABEL[f]}</h3><span>${full.length} test</span></div><div class="tests-grid">${full.map(testCard).join("")}</div></div>`;
+  else{
+    $("#full-tests").innerHTML=["long","pyq","grand","practice"].map(cat=>{
+      const rows=full.filter(t=>categoryOf(t)===cat);
+      if(!rows.length)return "";
+      return `<div class="tests-group"><div class="tests-group-head"><h3>${CATEGORY_LABEL[cat]}</h3><span>${rows.length} test</span></div><div class="tests-grid">${rows.map(testCard).join("")}</div></div>`;
+    }).join("")||'<p class="muted">Is search/filter me koi mock nahi mila.</p>';
+  }
   const mq=($("#mini-search")?.value||"").toLowerCase();
   let mini=tests.filter(t=>t.type==="mini");
   if(mq)mini=mini.filter(t=>(t.title+" unit "+t.unit+" "+(t.description||"")).toLowerCase().includes(mq));
@@ -159,10 +180,10 @@ function openInstructions(id){
     <p>${esc(test.description||"")}</p>
     ${secs?`<table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>Attempt karne hain</th><th>Marks</th><th>Negative</th></tr></thead>
     <tbody>${secs.map(s=>`<tr><td><strong>Part ${esc(s.key)}</strong> — ${esc(s.title||"")}</td><td>${s.total}</td><td><strong>${s.attemptLimit}</strong></td><td>+${s.marks} each</td><td>−${s.negative}</td></tr>`).join("")}</tbody></table>
-    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong> — bilkul real CSIR NET pattern.</p>
+    <p><strong>Kul: ${test.questions.length} questions · ${max} marks · ${test.durationMinutes} minutes</strong>${categoryOf(test)==="pyq"?" — previous-year-pattern practice (official PYQ paper nahi).":" — bilkul real CSIR NET pattern."}</p>
     <ul>
       <li>Har Part me attempt limit hai — usse zyada answer select nahi hoga (real exam jaisa). Answer badalna/clear karna kabhi bhi sakte ho.</li>
-      <li>Part A = General Aptitude, Part B = Subject, Part C = Higher-order analytical (4 marks wale).</li>
+      ${secs.some(s=>s.key==="A")?'<li>Part A = General Aptitude, Part B = Subject, Part C = Higher-order analytical (4 marks wale).</li>':'<li>Part B style = core concepts (2 marks), Part C style = analytical/application (4 marks).</li>'}
       <li>Negative marking 25% hai — andha guess mat karo, 2 option eliminate ho tabhi attempt karo.</li>
       <li>Palette se kisi bhi question par ja sakte ho. Mark for Review wale baad me dekh lena.</li>
       <li>Timer khatam hote hi test auto-submit ho jayega. Progress auto-save hota hai — page band ho jaye to resume kar sakte ho.</li>
@@ -204,7 +225,7 @@ async function startExam(id,resume){
   window.scrollTo({top:0});
   $("#exam-title").textContent=test.title;
   const max=test.maxMarks||test.questions.reduce((n,q)=>n+(q.marks??test.marksPerQuestion??2),0);
-  $("#exam-meta").textContent=test.grand&&Array.isArray(test.sections)
+  $("#exam-meta").textContent=Array.isArray(test.sections)&&test.sections.length
     ?`${test.questions.length} questions · ${max} marks · ${test.sections.map(s=>`Part ${s.key} attempt ${s.attemptLimit}`).join(" · ")}`
     :`${test.questions.length} questions · ${max} marks · +${test.marksPerQuestion??2} correct · −${test.negativeMarking??0.5} wrong`;
   renderQuestion();startTimer();saveProgress();
@@ -523,11 +544,10 @@ async function renderAdmin(){
   if(ovR.status==="fulfilled"){
     const ov=ovR.value;adminData.overview=ov;const s=ov.stats;
     $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalUsers} registered users · ${s.submittedAttempts} submitted attempts. Sab kuch yahin se dekho aur manage karo.`;
-    const cards=[["👥 Total Users",s.totalUsers],["🎓 Students",s.students],["🛡️ Admins",s.admins],
-      ["🆕 New (7 days)",s.newUsers7d],["🏆 Submitted Attempts",s.submittedAttempts],
-      ["📈 Attempts (7 days)",s.attempts7d],["▶️ Started, not submitted",s.startedAttempts],
-      ["⭐ Active Students",s.activeStudents],["📊 Average Score",s.avgPercent+"%"],
-      ["📝 Server Tests",s.serverTests]];
+    const cards=[["Total Users",s.totalUsers],["Submitted Attempts",s.submittedAttempts],
+      ["Average Score",s.avgPercent+"%"],["Mock Tests",tests.length],
+      ["Students",s.students],["New Users (7 days)",s.newUsers7d],
+      ["Attempts (7 days)",s.attempts7d],["Active Students",s.activeStudents]];
     $("#admin-stats").innerHTML=cards.map(c=>`<div class="admin-stat"><strong>${esc(c[1])}</strong><span>${esc(c[0])}</span></div>`).join("");
     const maxDay=Math.max(1,...ov.dailyAttempts.map(d=>d.count));
     $("#admin-daily").innerHTML=ov.dailyAttempts.map(d=>`
@@ -585,13 +605,21 @@ function renderAdminResults(){
   $("#admin-results-list").innerHTML=rows.length?rows.slice(0,200).map(resultRow).join(""):'<p class="muted">Is filter me koi result nahi. Student login karke test submit karega to result yahan aayega.</p>';
 }
 function renderAdminTests(){
-  $("#admin-tests-list").innerHTML=tests.map(t=>`
+  const q=($("#admin-test-search")?.value||"").toLowerCase(),f=$("#admin-test-filter")?.value||"";
+  let rows=tests.filter(t=>(!f||categoryOf(t)===f)&&(!q||(t.title+" "+t.id+" "+categoryOf(t)).toLowerCase().includes(q)));
+  const count=$("#admin-tests-count");
+  if(count)count.textContent=rows.length+" / "+tests.length+" tests dikh rahe hain — Long "+tests.filter(t=>categoryOf(t)==="long").length+" · PYQ "+tests.filter(t=>categoryOf(t)==="pyq").length+" · Grand "+tests.filter(t=>categoryOf(t)==="grand").length+" · Full "+tests.filter(t=>categoryOf(t)==="practice").length+" · Mini "+tests.filter(t=>categoryOf(t)==="mini").length;
+  const row=t=>`
     <div class="result-row"><div><strong>${esc(t.title)}</strong><br>
-    <span class="muted">${t.grand?"🏆 Grand Mock (Real Pattern)":t.type==="mini"?"Mini Mock · Unit "+esc(t.unit??"—"):"Practice Full Mock"} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min · id: ${esc(t.id)}</span></div>
+    <span class="muted">${CATEGORY_LABEL[categoryOf(t)]}${t.type==="mini"?" · Unit "+esc(t.unit??"—"):""} · ${t.questions.length} questions · ${t.durationMinutes||"—"} min</span></div>
     <div class="admin-row-actions">
-      <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">${t.grand?"🏆 Edit Grand":"Edit"}</button>
+      <button class="btn ghost small" type="button" data-admin-edit="${esc(t.id)}">Edit</button>
       <button class="btn danger small" type="button" data-admin-delete="${esc(t.id)}">Delete</button>
-    </div></div>`).join("")||'<p class="muted">No tests.</p>';
+    </div></div>`;
+  $("#admin-tests-list").innerHTML=rows.length?["long","pyq","grand","practice","mini"].map(cat=>{
+    const g=rows.filter(t=>categoryOf(t)===cat);
+    return g.length?`<h5 class="admin-group-head">${CATEGORY_LABEL[cat]} <span>${g.length}</span></h5>`+g.map(row).join(""):"";
+  }).join(""):'<p class="muted">Is search/filter me koi test nahi mila.</p>';
 }
 /* Admin detail = FULL PAGE, panel ke neeche nahi */
 function openAdminDetail(title,html){
@@ -641,6 +669,7 @@ function openAdminForm(t){
   $("#admin-form-title").textContent=t?"Edit Test — "+t.title:"New Mock Test";
   f.id.value=t?t.id:"";f.title.value=t?t.title:"";f.description.value=t?(t.description||""):"";
   f.type.value=t?t.type:"full";f.unit.value=t&&t.unit!=null?t.unit:"";
+  if(f.category)f.category.value=t?categoryOf(t):"practice";
   f.duration.value=t?(t.durationMinutes||15):15;
   f.questions.value=t?serializeQuestions(t):"";
   $("#admin-msg").textContent="";
@@ -651,6 +680,7 @@ $("#admin-refresh").onclick=()=>renderAdmin();
 $("#admin-cancel").onclick=()=>{$("#admin-test-form").hidden=true;adminEditing=null};
 ["admin-user-search","admin-user-role"].forEach(id=>$("#"+id).addEventListener("input",renderAdminUsers));
 ["admin-result-search","admin-result-test","admin-result-sort"].forEach(id=>$("#"+id).addEventListener("input",renderAdminResults));
+["admin-test-search","admin-test-filter"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener("input",renderAdminTests)});
 document.addEventListener("click",async e=>{
   const uv=e.target.closest("[data-admin-user]");if(uv){showAdminUser(uv.dataset.adminUser);return}
   const rv=e.target.closest("[data-admin-result]");if(rv){showAdminResult(rv.dataset.adminResult);return}
@@ -681,10 +711,17 @@ $("#admin-test-form").addEventListener("submit",async e=>{
     let questions=parseQuestions(String(f.get("questions")||""));
     if(adminEditing)questions=questions.map((q,i)=>{const o=adminEditing.questions[i];
       return o?{...q,id:o.id,unit:o.unit,topic:o.topic,part:o.part||null,marks:o.marks??2,negative:o.negative??0.5,...(o.pattern?{pattern:o.pattern}:{})}:q});
+    const cat=String(f.get("category")||(adminEditing?categoryOf(adminEditing):"practice"));
+    const secs=adminEditing&&Array.isArray(adminEditing.sections)
+      ?adminEditing.sections.map(sec=>({...sec,total:questions.filter(q=>q.part===sec.key).length||sec.total,
+          attemptLimit:Math.min(sec.attemptLimit,questions.filter(q=>q.part===sec.key).length||sec.attemptLimit)}))
+      :undefined;
     const payload={id:String(f.get("id")||""),title:String(f.get("title")).trim(),
-      description:String(f.get("description")||"").trim(),type:String(f.get("type")),
+      description:String(f.get("description")||"").trim(),type:cat==="mini"?"mini":String(f.get("type")),
+      category:cat,long:cat==="long",pyq:cat==="pyq",
       unit:f.get("unit")===""?null:+f.get("unit"),durationMinutes:+f.get("duration")||15,questions,
-      ...(adminEditing&&adminEditing.grand?{grand:true,maxMarks:adminEditing.maxMarks,sections:adminEditing.sections}:{})};
+      ...(adminEditing&&adminEditing.grand?{grand:true,maxMarks:adminEditing.maxMarks,sections:secs}:{}),
+      ...(adminEditing&&!adminEditing.grand&&secs?{maxMarks:adminEditing.maxMarks,sections:secs}:{})};
     const d=payload.id
       ?await api("/api/admin-tests",{method:"PUT",body:JSON.stringify(payload)},30000)
       :await api("/api/admin-tests",{method:"POST",body:JSON.stringify(payload)},30000);
@@ -1004,8 +1041,10 @@ document.addEventListener("click",e=>{
 /* --- Save / export / reset --- */
 function gbPayload(id){
   const settings=gbSettings();
+  const orig=gb.editingId?tests.find(t=>t.id===gb.editingId):null;
+  const cat=orig?categoryOf(orig):"grand";
   return {id,title:$("#gb-title").value.trim(),description:$("#gb-description").value.trim(),
-    type:"full",unit:null,grand:true,durationMinutes:+$("#gb-duration").value||180,
+    type:"full",unit:null,grand:true,category:cat,long:cat==="long",pyq:false,durationMinutes:+$("#gb-duration").value||180,
     marksPerQuestion:settings[0].marks,negativeMarking:settings[0].negative,
     maxMarks:Math.round(settings.reduce((n,s)=>n+s.attemptLimit*s.marks,0)*100)/100,
     sections:settings,
