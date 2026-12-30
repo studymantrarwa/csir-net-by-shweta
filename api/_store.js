@@ -202,6 +202,10 @@ function normalizeTest(b, existing) {
     : (typeof partRaw === "number" ? partRaw : String(partRaw).trim().slice(0, 20));
   const grandRaw = pick("grand");
   const isGrand = !!grandRaw;
+  const categoryRaw = String(pick("category") || "").trim().toLowerCase();
+  const category = ["long", "pyq", "grand", "practice", "mini"].includes(categoryRaw)
+    ? categoryRaw : undefined;
+  const longRaw = pick("long"), pyqRaw = pick("pyq");
   const maxMarksRaw = Number(pick("maxMarks"));
   const attemptLimitRaw = pick("attemptLimit");
   const attemptLimit = attemptLimitRaw === undefined ? undefined
@@ -280,6 +284,9 @@ function normalizeTest(b, existing) {
       : (b.negativeMarking === undefined ? 0.5 : Number(b.negativeMarking)),
     ...(part !== undefined && !isGrand ? { part } : {}),
     ...(grandRaw !== undefined ? { grand: isGrand } : {}),
+    ...(category !== undefined ? { category } : {}),
+    ...(longRaw !== undefined ? { long: !!longRaw } : {}),
+    ...(pyqRaw !== undefined ? { pyq: !!pyqRaw } : {}),
     ...(isGrand ? { maxMarks: grandMaxMarks }
       : (Number.isFinite(maxMarksRaw) && maxMarksRaw > 0 ? { maxMarks: maxMarksRaw } : {})),
     ...(sections !== undefined ? { sections } : {}),
