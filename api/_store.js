@@ -126,9 +126,12 @@ async function authUser(req) {
   return users.find((u) => u.id === session.userId) || null;
 }
 /* ---------- roles / admin ---------- */
+const DEFAULT_ADMIN_EMAILS = ["studymantrarwa@gmail.com", "shweta@csirnetbyshweta.in", "amanmisha2001@gmail.com"];
 function adminEmails() {
-  const raw = process.env.ADMIN_EMAILS || "studymantrarwa@gmail.com,shweta@csirnetbyshweta.in";
-  return raw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  // Env ADMIN_EMAILS sirf AUR email jodta hai — default admin kabhi gayab nahi hote,
+  // warna env me ek email hone par baaki admin login karke bhi panel nahi dekh pate the.
+  const extra = String(process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return [...new Set([...DEFAULT_ADMIN_EMAILS, ...extra])];
 }
 const isEnvAdmin = (u) => !!u && adminEmails().includes(String(u.email || "").toLowerCase());
 const roleOf = (u) => (isEnvAdmin(u) || (u && u.role === "admin") ? "admin" : "student");
