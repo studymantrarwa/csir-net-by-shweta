@@ -4,8 +4,13 @@
    GET  /api/admin-users?q=&role=admin|student   -> { users: [enriched] }
    GET  /api/admin-users?id=<userId>             -> { user, attempts: [summary, no review/answers;
                                                      full review via /api/admin-results?id=] }
-   POST /api/admin-users {userId|email, role}    -> { user } */
-const { readCollection, writeCollection, send, readBody, handler, requireAdmin, publicUser, isEnvAdmin, roleOf } = require("./_store");
+   POST /api/admin-users {userId|email, role}    -> { user }
+   POST /api/admin-users {action:"reset-password", userId|email,
+                          newPassword, confirmPassword}
+        -> { ok, user, sessionsRevoked, selfReset }
+        Admin-only. Password is stored only as a scrypt hash and every
+        existing session of that user is revoked. */
+const { readCollection, writeCollection, hashPassword, send, readBody, handler, requireAdmin, publicUser, isEnvAdmin, roleOf } = require("./_store");
 
 const pct = (a) => (a && a.max ? Math.round((Number(a.score) || 0) / a.max * 1000) / 10 : 0);
 
@@ -69,6 +74,35 @@ module.exports = handler(["GET", "POST"], async (req, res) => {
   const [b, users] = await Promise.all([readBody(req), readCollection("users")]);
   const target = users.find((u) => u.id === b.userId || u.email === String(b.email || "").trim().toLowerCase());
   if (!target) return send(res, 404, { error: "User not found." });
+
+  if (b.action === "reset-password" || b.newPassword !== undefined) {
+    // Login/register trim the password, so reset does the same — the
+    // password the admin types here is exactly the one that will work.
+    const newPassword = String(b.newPassword || "").trim();
+    const confirmPassword = String(b.confirmPassword || "").trim();
+    if (newPassword.length < 8)
+      return send(res, 400, { error: "New password must be at least 8 characters." });
+    if (newPassword.length > 128)
+      return send(res, 400, { error: "New password must be 128 characters or fewer." });
+    if (newPassword !== confirmPassword)
+      return send(res, 400, { error: "New password and confirm password do not match." });
+    target.passwordHash = hashPassword(newPassword);
+    target.passwordChangedAt = new Date().toISOString();
+    await writeCollection("users", users);
+    // Revoke every existing session of this user: old logins stop working
+    // at once, only the new password can sign in again.
+    const sessions = await readCollection("sessions");
+    const kept = sessions.filter((x) => x.userId !== target.id);
+    const sessionsRevoked = sessions.length - kept.length;
+    if (sessionsRevoked) await writeCollection("sessions", kept);
+    return send(res, 200, {
+      ok: true,
+      user: { ...publicUser(target), envAdmin: isEnvAdmin(target) },
+      sessionsRevoked,
+      selfReset: target.id === admin.id,
+    });
+  }
+
   const role = b.role === "admin" ? "admin" : "student";
   if (role === "student" && target.id === admin.id)
     return send(res, 400, { error: "You cannot remove your own admin access." });
