@@ -323,3 +323,24 @@ body.exam-active .toast{bottom:100px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.topbar,.bottomnav,.footer,.toast,.exam-submit-bar,.exam-submit-top,#view-grand-builder{display:none!important}body{background:#fff}}
+
+/* Long / PYQ arrangement + saaf Admin */
+.choice-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.choice-tag.long-tag{color:#7c2d12;background:#ffedd5}
+.choice-tag.pyq-tag{color:#5b21b6;background:#ede9fe}
+.test-badge.long{color:#7c2d12;background:#ffedd5}
+.test-badge.pyq{color:#5b21b6;background:#ede9fe}
+.test-badge.practice{color:var(--blue-dark);background:#e3eefc}
+.long-card{border-color:#fed7aa}.pyq-card{border-color:#ddd6fe}
+.tests-group{margin-bottom:30px}
+.tests-group-head{display:flex;align-items:center;gap:10px;margin:4px 0 13px}
+.tests-group-head h3{margin:0;font-size:20px}
+.tests-group-head span{background:#eef4fd;color:var(--blue-dark);font-weight:800;font-size:12.5px;padding:4px 11px;border-radius:999px}
+.admin-help{margin:8px 0 2px}
+.admin-refresh{margin-left:auto}
+.admin-fold{border:1px solid var(--line);border-radius:13px;padding:13px 16px;margin-top:12px;background:#fbfcfe}
+.admin-fold summary{font-weight:850;cursor:pointer;font-size:16px}
+.admin-test-tools{grid-template-columns:2fr 1fr}
+.admin-group-head{display:flex;align-items:center;gap:9px;margin:20px 0 2px;font-size:15.5px}
+.admin-group-head span{background:#eef4fd;color:var(--blue-dark);font-size:12px;font-weight:850;padding:3px 10px;border-radius:999px}
+@media (max-width:680px){.admin-test-tools{grid-template-columns:1fr}.admin-refresh{margin-left:0}.tests-group-head h3{font-size:18px}}
