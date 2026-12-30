@@ -164,7 +164,7 @@
         <button type="button" class="more-item" data-more="privacy"><span class="more-icon">🛡️</span><span><strong>Privacy Policy</strong><small>How your data is stored</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group admin-group" id="admin-group" hidden><h3>Administration</h3>
-        <button type="button" class="more-item" data-more="admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Tests · users · results</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Mock upload · participants · results</small></span><span class="more-arrow">›</span></button>
       </div>
     </div>
 
@@ -187,6 +187,9 @@
           <form id="auth-form" autocomplete="on">
             <label id="field-name" hidden>Full name
               <input name="name" type="text" autocomplete="name" placeholder="Your full name">
+            </label>
+            <label id="field-phone" hidden>Mobile number (optional)
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 9876543210">
             </label>
             <label>Email
               <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -301,32 +304,40 @@
         <div class="admin-tabs" role="tablist" aria-label="Admin sections">
           <button type="button" class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
           <button type="button" class="admin-tab" data-admin-tab="tests">Tests</button>
-          <button type="button" class="admin-tab" data-admin-tab="users">Users</button>
+          <button type="button" class="admin-tab" data-admin-tab="users">Participants</button>
           <button type="button" class="admin-tab" data-admin-tab="results">Results</button>
           <button type="button" class="btn ghost small admin-refresh" id="admin-refresh">↻ Refresh</button>
         </div>
-        <p class="muted small admin-help"><strong>Tests</strong> add/edit/delete · <strong>Users</strong> student list · <strong>Results</strong> scores and reviews.</p>
+        <p class="muted small admin-help"><strong>Tests</strong> upload a mock (Excel / new test) · <strong>Participants</strong> name, email, mobile number and attempts · <strong>Results</strong> scores and reviews.</p>
 
         <div class="admin-pane active" id="admin-pane-dashboard">
+          <div class="admin-quick">
+            <button class="btn primary" type="button" data-admin-goto="excel">📊 Upload Mock from Excel</button>
+            <button class="btn ghost" type="button" data-admin-goto="new">+ New Mock Test</button>
+            <button class="btn ghost" type="button" data-admin-goto="grand">+ Long / Grand Test (145 Q)</button>
+            <button class="btn ghost" type="button" data-admin-goto="participants">👥 View Participants</button>
+          </div>
           <div class="admin-stats" id="admin-stats"><p class="muted">Loading stats…</p></div>
           <details class="admin-fold"><summary>Attempts — last 7 days</summary>
             <div class="admin-bars" id="admin-daily"></div></details>
-          <details class="admin-fold"><summary>Most attempted tests</summary>
+          <details class="admin-fold" open><summary>Participants in each test (most first)</summary>
             <div id="admin-top-tests"><p class="muted">—</p></div></details>
           <details class="admin-fold" open><summary>Recent results</summary>
             <div id="admin-recent-results"><p class="muted">—</p></div></details>
-          <details class="admin-fold"><summary>Newest users</summary>
+          <details class="admin-fold" open><summary>Newest participants</summary>
             <div id="admin-recent-users"><p class="muted">—</p></div></details>
         </div>
 
         <div class="admin-pane" id="admin-pane-users">
+          <h4 class="admin-h">Participants</h4>
+          <p class="muted small" id="admin-participants-count">Loading participants…</p>
           <div class="admin-filters">
-            <input type="search" id="admin-user-search" placeholder="Search name or email…" aria-label="Search users">
+            <input type="search" id="admin-user-search" placeholder="Search name, email or mobile number…" aria-label="Search participants">
             <select id="admin-user-role" aria-label="Filter by role">
               <option value="">All roles</option><option value="student">Students</option><option value="admin">Admins</option>
             </select>
           </div>
-          <div id="admin-users-list"><p class="muted">Loading users…</p></div>
+          <div id="admin-users-list"><p class="muted">Loading participants…</p></div>
           <div id="admin-user-detail"></div>
         </div>
 
@@ -345,6 +356,7 @@
         </div>
 
         <div class="admin-pane" id="admin-pane-tests">
+          <h4 class="admin-h">Upload / Add a Mock Test</h4>
           <div class="admin-actions">
             <button class="btn primary" type="button" id="admin-new-test">+ New Mock Test</button>
             <button class="btn grand-btn" type="button" id="admin-new-grand">+ New Long / Grand Test (145 Q)</button>
@@ -445,7 +457,7 @@
       <div class="card prose">
         <p class="muted">Last updated: December 2026.</p>
         <h4>What we collect</h4>
-        <p>When you register, your name, email and hashed password are saved. When you attempt a test while logged in, your attempt, answers and score are saved.</p>
+        <p>When you register, your name, email, mobile number (if you give one) and hashed password are saved. When you attempt a test while logged in, your attempt, answers and score are saved.</p>
         <h4>What stays on your device</h4>
         <p>Without logging in, results stay only on this device.</p>
         <h4>How data is used</h4>
