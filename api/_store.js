@@ -133,7 +133,7 @@ function adminEmails() {
 const isEnvAdmin = (u) => !!u && adminEmails().includes(String(u.email || "").toLowerCase());
 const roleOf = (u) => (isEnvAdmin(u) || (u && u.role === "admin") ? "admin" : "student");
 const isAdminUser = (u) => roleOf(u) === "admin";
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: roleOf(u), createdAt: u.createdAt });
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone || "", role: roleOf(u), createdAt: u.createdAt });
 
 /* ---------- HTTP helpers ---------- */
 function send(res, status, body) {

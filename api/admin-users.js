@@ -60,7 +60,7 @@ module.exports = handler(["GET", "POST"], async (req, res) => {
     const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
     const role = String(url.searchParams.get("role") || "").trim().toLowerCase();
     let rows = users.map((u) => enrich(u, byUser.get(u.id) || []));
-    if (q) rows = rows.filter((u) => (u.name + " " + u.email).toLowerCase().includes(q));
+    if (q) rows = rows.filter((u) => (u.name + " " + u.email + " " + (u.phone || "")).toLowerCase().includes(q));
     if (role === "admin" || role === "student") rows = rows.filter((u) => u.role === role);
     rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return send(res, 200, { users: rows, total: rows.length });

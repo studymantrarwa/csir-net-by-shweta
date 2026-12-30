@@ -28,17 +28,18 @@ module.exports = handler(["GET"], async (req, res) => {
 
   const testAgg = new Map();
   submitted.forEach((a) => {
-    const t = testAgg.get(a.testId) || { testId: a.testId, title: a.title || a.testId, attempts: 0, pctSum: 0 };
-    t.attempts++; t.pctSum += pct(a); testAgg.set(a.testId, t);
+    const t = testAgg.get(a.testId) || { testId: a.testId, title: a.title || a.testId, attempts: 0, pctSum: 0, people: new Set() };
+    t.attempts++; t.pctSum += pct(a); t.people.add(a.userId); testAgg.set(a.testId, t);
   });
-  const topTests = [...testAgg.values()]
-    .map((t) => ({ testId: t.testId, title: t.title, attempts: t.attempts, avgPercent: Math.round(t.pctSum / t.attempts * 10) / 10 }))
-    .sort((a, b) => b.attempts - a.attempts).slice(0, 10);
+  const testStats = [...testAgg.values()]
+    .map((t) => ({ testId: t.testId, title: t.title, attempts: t.attempts, participants: t.people.size, avgPercent: Math.round(t.pctSum / t.attempts * 10) / 10 }))
+    .sort((a, b) => b.participants - a.participants || b.attempts - a.attempts);
+  const topTests = testStats.slice(0, 10);
 
   const slimResult = (a) => {
     const u = byId.get(a.userId) || {};
     const { answers, review, ...rest } = a;
-    return { ...rest, percent: pct(a), userName: u.name || "Unknown", userEmail: u.email || "" };
+    return { ...rest, percent: pct(a), userName: u.name || "Unknown", userEmail: u.email || "", userPhone: u.phone || "" };
   };
 
   return send(res, 200, {
@@ -51,12 +52,16 @@ module.exports = handler(["GET"], async (req, res) => {
       startedAttempts: started.length,
       attempts7d: submitted.filter((a) => now - new Date(a.submittedAt).getTime() < 7 * day).length,
       activeStudents: new Set(submitted.map((a) => a.userId)).size,
+      totalParticipants: users.filter((u) => roleOf(u) !== "admin").length,
+      activeParticipants: new Set(submitted.map((a) => a.userId)).size,
+      participantsWithPhone: users.filter((u) => u.phone).length,
       avgPercent: submitted.length ? Math.round(submitted.reduce((s, a) => s + pct(a), 0) / submitted.length * 10) / 10 : 0,
       serverTests: tests.filter((t) => !t.deleted).length,
       deletedTests: tests.filter((t) => t.deleted).length,
     },
     dailyAttempts,
     topTests,
+    testStats,
     recentUsers: users.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
       .slice(0, 10).map((u) => ({ ...publicUser(u), envAdmin: isEnvAdmin(u) })),
     recentResults: submitted.slice()

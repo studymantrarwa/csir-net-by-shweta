@@ -15,7 +15,7 @@ module.exports = handler(["GET"], async (req, res) => {
   const url = new URL(req.url || "", "http://localhost");
   const withUser = (a) => {
     const u = byId.get(a.userId) || {};
-    return { ...a, percent: pct(a), userName: u.name || "Unknown", userEmail: u.email || "" };
+    return { ...a, percent: pct(a), userName: u.name || "Unknown", userEmail: u.email || "", userPhone: u.phone || "" };
   };
 
   const id = url.searchParams.get("id");
@@ -40,7 +40,7 @@ module.exports = handler(["GET"], async (req, res) => {
   if (userId) rows = rows.filter((a) => a.userId === userId);
   if (from) rows = rows.filter((a) => String(a.submittedAt) >= from);
   if (to) rows = rows.filter((a) => String(a.submittedAt) <= to + "T23:59:59.999Z");
-  if (q) rows = rows.filter((a) => (a.userName + " " + a.userEmail + " " + a.title).toLowerCase().includes(q));
+  if (q) rows = rows.filter((a) => (a.userName + " " + a.userEmail + " " + (a.userPhone || "") + " " + a.title).toLowerCase().includes(q));
 
   const sorters = {
     new: (a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)),
