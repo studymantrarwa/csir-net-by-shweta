@@ -41,7 +41,7 @@
     <div class="hero">
       <p class="eyebrow">CSIR NET · Life Science</p>
       <h1>CSIR NET Life Science<br>Mock Tests</h1>
-      <p class="lead">Long Tests, PYQ-pattern sets, Grand Mock, full mocks aur 13 units ke mini mocks — har jawab ki explanation ke saath.</p>
+      <p class="lead">Long Tests, PYQ full papers, Grand Mock, full mocks aur 13 units ke mini mocks — har jawab ki explanation ke saath.</p>
       <p class="directed">Directed by <strong>Shweta Mishra</strong></p>
       <div class="hero-cta">
         <button class="btn primary" data-nav="mock">Mock Test Shuru Karo</button>
@@ -55,6 +55,23 @@
       </div>
     </div>
 
+    <div id="home-resume"></div>
+    <div class="section-head"><h2>Aaj ki practice</h2></div>
+    <div class="steps choice-grid">
+      <article class="card choice-card">
+        <span class="choice-tag mini-tag">Daily Practice</span>
+        <h3>Aaj ke 10 Questions</h3>
+        <p>Roz naye 10 questions, turant jawab aur explanation. <span id="daily-streak-home"></span></p>
+        <button class="btn primary" data-nav="more" data-more-target="daily">Daily Practice Karo</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag">Revision</span>
+        <h3>Mere Bookmarks</h3>
+        <p>Review me bookmark kiye questions yahan milenge — exam se pehle revise karo.</p>
+        <button class="btn ghost" data-nav="more" data-more-target="bookmarks">Bookmarks Dekho</button>
+      </article>
+    </div>
+
     <div class="section-head"><h2>Apna test chuno</h2></div>
     <div class="steps choice-grid">
       <article class="card choice-card">
@@ -64,10 +81,10 @@
         <button class="btn primary" data-nav="mock" data-mock-filter="long">Long Tests Dekho</button>
       </article>
       <article class="card choice-card">
-        <span class="choice-tag pyq-tag">PYQ Pattern</span>
-        <h3>PYQ Pattern Sets</h3>
-        <p>Unit-group wise 50-question sets, pichhle saalon ke pattern par.</p>
-        <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">PYQ Sets Dekho</button>
+        <span class="choice-tag pyq-tag">PYQ · Session-wise</span>
+        <h3>PYQ Full Papers</h3>
+        <p>Session-wise poore paper — 145 questions · 200 marks · 3 hours, bilkul exam jaisa.</p>
+        <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">PYQ Papers Dekho</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag grand-tag">Real Pattern</span>
@@ -105,7 +122,7 @@
   <section class="view" id="view-mock">
     <div class="section-head"><h2>Mock Tests</h2></div>
     <div class="list-tools"><input type="search" id="mock-search" placeholder="🔍 Mock test search karo…" aria-label="Search mock tests">
-    <select id="mock-filter" aria-label="Filter mock tests"><option value="">Sab tests (arranged)</option><option value="long">Long Tests (145 Q · 3 Hours)</option><option value="pyq">PYQ Pattern Sets</option><option value="grand">Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Jo diye hain</option><option value="pending">Jo baki hain</option></select></div>
+    <select id="mock-filter" aria-label="Filter mock tests"><option value="">Sab tests</option><option value="long">Long Tests (145 Q · 3 Hours)</option><option value="pyq">PYQ Full Papers (145 Q · 3 Hours)</option><option value="grand">Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Jo diye hain</option><option value="pending">Jo baki hain</option></select></div>
     <div class="tests-grid" id="full-tests"><p class="muted">Loading mock tests…</p></div>
   </section>
 
@@ -132,12 +149,14 @@
     <div class="more-groups" role="tablist" aria-label="More sections">
       <div class="more-group"><h3>My Account</h3>
         <button type="button" class="more-item" data-more="account" id="more-account-item"><span class="more-icon" id="more-account-icon">🔐</span><span><strong id="more-account-title">Login / Register</strong><small id="more-account-sub">Results account me save karo</small></span><span class="more-arrow">›</span></button>
-        <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Score aur history</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Score, history aur analysis</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="daily"><span class="more-icon">📅</span><span><strong>Daily Practice</strong><small>Aaj ke 10 questions</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="bookmarks"><span class="more-icon">🔖</span><span><strong>My Bookmarks</strong><small>Revision ke liye saved questions</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group"><h3>Study</h3>
         <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Har unit ka mini mock</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-nav="mock" data-mock-filter="long"><span class="more-icon">⏱️</span><span><strong>Long Tests</strong><small>145 questions · 200 marks · 3 hours</small></span><span class="more-arrow">›</span></button>
-        <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Pattern Sets</strong><small>50 questions · unit-group wise</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Full Papers</strong><small>145 questions · 200 marks · 3 hours · session-wise</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern aur marking</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group"><h3>About</h3>
@@ -190,8 +209,28 @@
     <div class="more-panel" id="more-results">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>My Results</h2></div>
       <div class="card">
+        <div id="results-analysis"></div>
         <div id="results-list"><p class="muted">No attempts yet. Start a mock test to see your first result.</p></div>
       </div>
+    </div>
+
+    <!-- Daily Practice -->
+    <div class="more-panel" id="more-daily">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Daily Practice</h2></div>
+      <div class="card">
+        <p class="muted" id="daily-meta">Aaj ke 10 questions load ho rahe hain…</p>
+        <div id="daily-list"></div>
+        <div class="admin-actions">
+          <button class="btn primary" type="button" id="daily-check">✓ Jawab Check Karo</button>
+        </div>
+        <p class="form-msg" id="daily-msg" role="status"></p>
+      </div>
+    </div>
+
+    <!-- Bookmarks -->
+    <div class="more-panel" id="more-bookmarks">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>My Bookmarks</h2></div>
+      <div id="bookmarks-list"><p class="muted">Abhi koi bookmark nahi hai. Result review me 🔖 dabakar question save karo.</p></div>
     </div>
 
     <!-- Syllabus -->
@@ -212,14 +251,26 @@
           <li><strong>Part C</strong> — Higher-order / analytical questions: 75 questions, attempt any 25, 4 marks each.</li>
           <li>Kul 200 marks, 3 hours. Galat jawab par 25% negative marking.</li>
         </ul>
-        <p class="muted">Pattern aur dates official CSIR / NTA notification se confirm karo.</p>
+        <table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>Attempt</th><th>Marks</th><th>Negative</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Part A</strong> — General Aptitude</td><td>20</td><td><strong>15</strong></td><td>+2 each</td><td>−0.5</td></tr>
+          <tr><td><strong>Part B</strong> — Subject</td><td>50</td><td><strong>35</strong></td><td>+2 each</td><td>−0.5</td></tr>
+          <tr><td><strong>Part C</strong> — Analytical</td><td>75</td><td><strong>25</strong></td><td>+4 each</td><td>−1</td></tr>
+        </tbody></table>
+        <p class="muted">Pattern aur dates official CSIR / NTA notification se confirm karo — yahan koi date guess karke nahi likhi gayi hai.</p>
+        <h4>Official jaankari</h4>
+        <ul>
+          <li>Exam ki official website: <a href="https://csirnet.nta.nic.in" target="_blank" rel="noopener">csirnet.nta.nic.in</a> — notification, dates, admit card aur answer key wahin milte hain.</li>
+          <li>PYQ Full Papers yahan session ke pattern par practice paper hain, official paper nahi.</li>
+        </ul>
         <h4>Kaise practice karo</h4>
         <ul>
           <li><strong>Mini Mocks</strong> unit-wise do; 10+/12 aaye to aage badho.</li>
-          <li><strong>Long Tests</strong> stamina ke liye, <strong>PYQ Pattern Sets</strong> pichhle saalon ke pattern ke liye (official paper nahi).</li>
+          <li><strong>Long Tests</strong> stamina ke liye, <strong>PYQ Full Papers</strong> session-wise poora paper dene ke liye (pattern practice, official paper nahi).</li>
           <li><strong>Full Mocks</strong> timer me do; andha guess mat karo.</li>
           <li>Har test ke baad saari explanations padho.</li>
-          <li>Progress <strong>My Results</strong> me dekho.</li>
+          <li>Roz <strong>Daily Practice</strong> ke 10 questions karo; galat wale <strong>Bookmark</strong> karke revise karo.</li>
+          <li>Progress aur kamzor units <strong>My Results</strong> ke analysis me dekho.</li>
         </ul>
       </div>
     </div>
@@ -233,7 +284,8 @@
         <p>Directed by <strong>Shweta Mishra</strong>.</p>
         <ul>
           <li>Long Tests aur Grand Mocks — Part A/B/C, 145 questions, 200 marks, 3 hours.</li>
-          <li>PYQ Pattern Sets aur full practice mocks (Units 1–13).</li>
+          <li>PYQ Full Papers — session-wise, 145 questions, 200 marks, 3 hours.</li>
+          <li>Full practice mocks (Units 1–13), Daily Practice aur Bookmarks.</li>
           <li>26 mini mocks — har unit ke 2 sets.</li>
         </ul>
         <p class="muted">Questions pichhle saalon ke pattern par practice ke liye hain, official paper nahi. Exam ki official jaankari CSIR / NTA se lo.</p>
@@ -329,7 +381,7 @@
                 <label>Category
                   <select id="xl-category">
                     <option value="practice">Full Practice Mock</option>
-                    <option value="pyq">PYQ Pattern Set</option>
+                    <option value="pyq">PYQ Full Paper (Part A 20 + B 50 + C 75 = 145)</option>
                     <option value="mini">Mini Mock</option>
                     <option value="grand">Grand Mock (Part A 20 + B 50 + C 75 = 145)</option>
                     <option value="long">Long Test (Part A 20 + B 50 + C 75 = 145)</option>
@@ -355,7 +407,7 @@
             <input type="search" id="admin-test-search" placeholder="Test search karo…" aria-label="Search tests">
             <select id="admin-test-filter" aria-label="Filter tests by type">
               <option value="">Sab types</option><option value="long">Long Tests</option>
-              <option value="pyq">PYQ Pattern</option><option value="grand">Grand Mock</option>
+              <option value="pyq">PYQ Full Papers</option><option value="grand">Grand Mock</option>
               <option value="practice">Full Practice</option><option value="mini">Mini Mock</option>
             </select>
           </div>
@@ -369,7 +421,7 @@
             <label>Description<input name="description" placeholder="Short description"></label>
             <div class="form-row">
               <label>Type<select name="type"><option value="full">Mock</option><option value="mini">Mini Mock</option></select></label>
-              <label>Category<select name="category"><option value="practice">Full Practice</option><option value="long">Long Test</option><option value="pyq">PYQ Pattern</option><option value="mini">Mini Mock</option></select></label>
+              <label>Category<select name="category"><option value="practice">Full Practice</option><option value="long">Long Test</option><option value="pyq">PYQ Full Paper</option><option value="grand">Grand Mock</option><option value="mini">Mini Mock</option></select></label>
               <label>Unit (1–13, blank for full)<input name="unit" type="number" min="1" max="13" placeholder="—"></label>
               <label>Duration (minutes)<input name="duration" type="number" min="1" max="180" value="15" required></label>
             </div>
