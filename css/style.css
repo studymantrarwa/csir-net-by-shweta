@@ -374,3 +374,46 @@ body.exam-active .toast{bottom:100px}
 .option:disabled{cursor:default;opacity:.92}
 #daily-list .review-card,#bookmarks-list .review-card{margin-bottom:14px}
 #home-resume .choice-card{margin-bottom:6px}
+
+/* Admin: mock upload + participants quick actions */
+.admin-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.admin-quick .btn{width:100%;justify-content:center;text-align:center}
+@media (max-width:640px){.admin-quick{grid-template-columns:1fr 1fr}.admin-quick .btn{padding:12px 8px;font-size:14px}}
+
+/* ---------- Separate Admin Panel page (/admin) ---------- */
+a.more-item{text-decoration:none}
+.admin-top-actions:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+html.admin-route .topnav,html.admin-route .bottomnav,html.admin-route .footer{display:none!important}
+html.admin-route #view-home,html.admin-route #view-mock,html.admin-route #view-mini,
+html.admin-route #view-instructions,html.admin-route #view-exam,html.admin-route #view-result{display:none!important}
+html.admin-route #more-menu-wrap{display:none!important}
+html.admin-route .more-panel{display:none!important}
+html.admin-route .more-panel.active{display:block!important}
+html.admin-route .auth-toggle{display:none!important}
+html.admin-route [data-back-more]{display:none!important}
+html.admin-route main{padding-bottom:48px}
+@media(max-width:640px){.admin-top-actions .role-pill{display:none}}
+
+/* ---------- Admin Panel clarity + Leaderboard ---------- */
+.admin-headband{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;background:#eef4fd;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.admin-headband strong{font-size:19px}
+.admin-headband p{margin:4px 0 0}
+.admin-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 6px}
+.admin-tab{display:flex;align-items:center;gap:10px;text-align:left;border-radius:14px;padding:13px 14px;background:#f8fafd}
+.admin-tab strong{display:block;font-size:15.5px;color:var(--text)}
+.admin-tab small{display:block;color:var(--muted);font-weight:600;font-size:12px;margin-top:1px}
+.admin-tab.active strong,.admin-tab.active small{color:#fff}
+.admin-tab-icon{font-size:21px;line-height:1}
+.admin-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0 6px}
+.admin-quick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border-radius:14px}
+.admin-quick-btn small{font-weight:600;opacity:.82;font-size:12.5px}
+.admin-fold{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:#fbfcfe}
+.admin-fold summary{font-weight:800;cursor:pointer}
+@media(max-width:760px){.admin-tabs{grid-template-columns:1fr 1fr}}
+.lb-tools{grid-template-columns:1fr auto;align-items:center}
+.lb-row{display:flex;align-items:center;gap:14px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:9px;background:#fbfcfe}
+.lb-row.lb-top{background:#fff8e6;border-color:#f2d98c}
+.lb-row.lb-me-row{outline:2px solid var(--blue);background:#eef4fd}
+.lb-rank{font-size:20px;font-weight:900;min-width:44px;text-align:center}
+.lb-who{flex:1;min-width:0}
+.lb-my-rank{background:#eef4fd;border:1px solid #c9dcf7;border-radius:12px;padding:12px 14px;font-weight:650}
