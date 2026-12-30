@@ -21,7 +21,7 @@
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
-<div class="offline-banner" id="offline-banner" hidden>⚠️ Internet connection nahi hai — saved results dikhenge, naya data load nahi hoga.</div>
+<div class="offline-banner" id="offline-banner" hidden>⚠️ Internet nahi hai — saved results hi dikhenge.</div>
 <header class="topbar">
   <a class="brand" href="#home" data-nav="home" aria-label="CSIR NET BY SHWETA home">
     <img src="assets/logo.svg" alt="" width="46" height="46">
@@ -41,7 +41,7 @@
     <div class="hero">
       <p class="eyebrow">CSIR NET · Life Science</p>
       <h1>CSIR NET Life Science<br>Mock Tests</h1>
-      <p class="lead">Real exam pattern par practice — Long Tests, PYQ-pattern sets, Grand Mock, full mocks aur 13 units ke mini mocks. Har jawab ke saath explanation.</p>
+      <p class="lead">Long Tests, PYQ-pattern sets, Grand Mock, full mocks aur 13 units ke mini mocks — har jawab ki explanation ke saath.</p>
       <p class="directed">Directed by <strong>Shweta Mishra</strong></p>
       <div class="hero-cta">
         <button class="btn primary" data-nav="mock">Mock Test Shuru Karo</button>
@@ -60,25 +60,25 @@
       <article class="card choice-card">
         <span class="choice-tag long-tag">Full-Length · 3 Hours</span>
         <h3>Long Tests</h3>
-        <p>145 questions · 200 marks · Part A + B + C. Poora lamba paper, asal exam jaisa mahaul.</p>
+        <p>145 questions · 200 marks · 3 hours. Poora lamba paper.</p>
         <button class="btn primary" data-nav="mock" data-mock-filter="long">Long Tests Dekho</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag pyq-tag">PYQ Pattern</span>
         <h3>PYQ Pattern Sets</h3>
-        <p>Unit-group wise 50-question sets, pichhle saalon ke pattern par. Official paper nahi — imaandaar practice.</p>
+        <p>Unit-group wise 50-question sets, pichhle saalon ke pattern par.</p>
         <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">PYQ Sets Dekho</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag grand-tag">Real Pattern</span>
         <h3>Grand Mock</h3>
-        <p>Part A + B + C · 145 questions · 200 marks · 3 hours. Bilkul asal CSIR NET jaisa.</p>
+        <p>Part A + B + C · 145 questions · 200 marks · 3 hours.</p>
         <button class="btn primary" data-nav="mock">Grand Mock Dekho</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag">Practice</span>
         <h3>Full Mock Tests</h3>
-        <p>Poore syllabus ke practice mocks, timer aur negative marking ke saath.</p>
+        <p>Poore syllabus ke practice mocks, timer ke saath.</p>
         <button class="btn ghost" data-nav="mock">Full Mocks Dekho</button>
       </article>
       <article class="card choice-card">
@@ -91,23 +91,19 @@
 
     <div class="section-head"><h2>Kaise kaam karta hai</h2></div>
     <div class="steps how-steps">
-      <article class="card"><div class="step-no">1</div><h3>Test chuno</h3><p>Grand, full ya mini — jo chahiye wahi kholo.</p></article>
-      <article class="card"><div class="step-no">2</div><h3>Timer ke saath do</h3><p>Question palette, mark-for-review aur negative marking — asal exam jaisa mahaul.</p></article>
-      <article class="card"><div class="step-no">3</div><h3>Result aur explanation</h3><p>Turant score, sahi jawab aur har question ki explanation. Result save rehta hai.</p></article>
+      <article class="card"><div class="step-no">1</div><h3>Test chuno</h3><p>Long, Grand, full ya mini.</p></article>
+      <article class="card"><div class="step-no">2</div><h3>Timer ke saath do</h3><p>Palette, mark-for-review, negative marking.</p></article>
+      <article class="card"><div class="step-no">3</div><h3>Result dekho</h3><p>Turant score aur har jawab ki explanation.</p></article>
     </div>
 
-    <div class="section-head"><h2>Syllabus — 13 Units</h2><p>Unit chuno, usi ka mini mock seedha shuru karo.</p></div>
+    <div class="section-head"><h2>Syllabus — 13 Units</h2></div>
     <div class="units-grid home-units" id="units-grid"><p class="muted">Loading syllabus…</p></div>
 
-    <div class="cta-band">
-      <div><h2>Taiyaar ho?</h2><p>Grand Mock se shuru karo — 145 questions, 200 marks, 3 hours.</p></div>
-      <button class="btn light" data-nav="mock">Mock Tests Kholo</button>
-    </div>
   </section>
 
   <!-- MOCK -->
   <section class="view" id="view-mock">
-    <div class="section-head"><p class="eyebrow">Arranged practice</p><h2>Mock Tests</h2><p>Sab arranged hai — pehle <strong>Long Tests</strong> (145 Q · 200 marks · 3 hours), phir <strong>PYQ Pattern Sets</strong> (50 Q · unit-group wise), phir Grand Mock aur practice full mocks.</p></div>
+    <div class="section-head"><h2>Mock Tests</h2></div>
     <div class="list-tools"><input type="search" id="mock-search" placeholder="🔍 Mock test search karo…" aria-label="Search mock tests">
     <select id="mock-filter" aria-label="Filter mock tests"><option value="">Sab tests (arranged)</option><option value="long">Long Tests (145 Q · 3 Hours)</option><option value="pyq">PYQ Pattern Sets</option><option value="grand">Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Jo diye hain</option><option value="pending">Jo baki hain</option></select></div>
     <div class="tests-grid" id="full-tests"><p class="muted">Loading mock tests…</p></div>
@@ -115,7 +111,7 @@
 
   <!-- MINI MOCK -->
   <section class="view" id="view-mini">
-    <div class="section-head"><p class="eyebrow">Chapter-wise practice</p><h2>Mini Mock Tests</h2><p>Har unit ka ek mini mock — 6 questions · 12 minutes · +2 / −0.5 marking.</p></div>
+    <div class="section-head"><h2>Mini Mock Tests</h2><p>Har unit ke 2 sets · 6 questions · 12 minutes.</p></div>
     <div class="list-tools"><input type="search" id="mini-search" placeholder="🔍 Unit / mini mock search karo…" aria-label="Search mini mocks"></div>
     <div class="tests-grid" id="mini-tests"><p class="muted">Loading mini mocks…</p></div>
   </section>
@@ -123,46 +119,46 @@
   <!-- MORE -->
   <section class="view" id="view-more">
     <div id="more-menu-wrap">
-    <div class="section-head"><h2>More</h2><p>Account, results, syllabus aur exam guide — sab yahan.</p></div>
+    <div class="section-head"><h2>More</h2></div>
     <div class="profile-card" id="profile-card">
       <div class="profile-avatar" id="profile-avatar">G</div>
       <div class="profile-info">
         <strong id="profile-name">Guest Student</strong>
-        <span id="profile-email">Login to save your results to your account</span>
+        <span id="profile-email">Results save karne ke liye login karo</span>
         <span class="role-pill" id="profile-role" hidden>Admin</span>
       </div>
-      <button type="button" class="btn primary small" data-more="account" id="profile-action">Login / Register</button>
+      <button type="button" class="btn primary small" id="profile-action">Login / Register</button>
     </div>
     <div class="more-groups" role="tablist" aria-label="More sections">
       <div class="more-group"><h3>My Account</h3>
-        <button type="button" class="more-item active" data-more="account"><span class="more-icon">🔐</span><span><strong>Login / Register</strong><small>One screen for both</small></span><span class="more-arrow">›</span></button>
-        <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Scores, accuracy &amp; history</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="account" id="more-account-item"><span class="more-icon" id="more-account-icon">🔐</span><span><strong id="more-account-title">Login / Register</strong><small id="more-account-sub">Results account me save karo</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Score aur history</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group"><h3>Study</h3>
-        <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Every unit with its mini mock</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Har unit ka mini mock</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-nav="mock" data-mock-filter="long"><span class="more-icon">⏱️</span><span><strong>Long Tests</strong><small>145 questions · 200 marks · 3 hours</small></span><span class="more-arrow">›</span></button>
-        <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Pattern Sets</strong><small>Unit-group wise previous-year-pattern practice</small></span><span class="more-arrow">›</span></button>
-        <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern, marking &amp; strategy</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Pattern Sets</strong><small>50 questions · unit-group wise</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern aur marking</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group"><h3>About</h3>
-        <button type="button" class="more-item" data-more="info"><span class="more-icon">✨</span><span><strong>Information</strong><small>About CSIR NET BY SHWETA</small></span><span class="more-arrow">›</span></button>
-        <button type="button" class="more-item" data-more="privacy"><span class="more-icon">🛡️</span><span><strong>Privacy Policy</strong><small>How your data is handled</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="info"><span class="more-icon">✨</span><span><strong>Information</strong><small>Platform ke baare me</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="privacy"><span class="more-icon">🛡️</span><span><strong>Privacy Policy</strong><small>Data kaise rakha jata hai</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group admin-group" id="admin-group" hidden><h3>Administration</h3>
-        <button type="button" class="more-item" data-more="admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Add, edit &amp; delete tests · users · results</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Tests · users · results</small></span><span class="more-arrow">›</span></button>
       </div>
     </div>
 
     </div><!-- /more-menu-wrap -->
     <!-- Account: Login + Register combined single screen -->
     <div class="more-panel active" id="more-account">
-      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Login / Register</h2></div>
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2 id="account-heading">Login / Register</h2></div>
       <div class="auth-wrap">
         <div class="auth-intro">
           <img src="assets/logo.svg" alt="" width="72" height="72">
-          <h3>One account, every mock.</h3>
-          <p>Login and register live on this single screen. Your attempts and results are saved to your account when the server is connected; on this device they are always kept in My Results.</p>
-          <p class="muted" id="auth-status">Checking account status…</p>
+          <h3>CSIR NET BY SHWETA</h3>
+          <p>Login karne par results aapke account me save honge.</p>
+          <p class="muted" id="auth-status"></p>
         </div>
         <div class="card auth-card">
           <div class="auth-toggle" role="tablist" aria-label="Login or register">
@@ -183,7 +179,7 @@
             <p class="form-msg" id="auth-msg" role="status"></p>
           </form>
           <div id="account-box" hidden>
-            <p>Signed in as <strong id="account-name"></strong><br><span class="muted" id="account-email"></span></p>
+            <p><strong id="account-name"></strong><br><span class="muted" id="account-email"></span></p>
             <button class="btn ghost" type="button" id="logout-btn">Logout</button>
           </div>
         </div>
@@ -194,8 +190,6 @@
     <div class="more-panel" id="more-results">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>My Results</h2></div>
       <div class="card">
-        <h3>My Results</h3>
-        <p class="muted">Every submitted attempt is saved here on this device, and to your account when you are signed in.</p>
         <div id="results-list"><p class="muted">No attempts yet. Start a mock test to see your first result.</p></div>
       </div>
     </div>
@@ -203,8 +197,7 @@
     <!-- Syllabus -->
     <div class="more-panel" id="more-syllabus">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Syllabus — 13 Units</h2></div>
-      <div class="card"><h3>Syllabus — 13 Units</h3>
-      <p class="muted">Complete CSIR NET Life Science syllabus, unit by unit. Start the mini mock of any unit directly.</p>
+      <div class="card">
       <div class="units-grid" id="more-units-grid"><p class="muted">Loading syllabus…</p></div></div>
     </div>
 
@@ -212,25 +205,22 @@
     <div class="more-panel" id="more-guide">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Exam Guide</h2></div>
       <div class="card prose">
-        <h3>Exam Guide — CSIR NET Life Science</h3>
-        <h4>Paper pattern (official structure)</h4>
+        <h4>Paper pattern</h4>
         <ul>
           <li><strong>Part A</strong> — General aptitude: 20 questions, attempt any 15, 2 marks each.</li>
           <li><strong>Part B</strong> — Subject questions: 50 questions, attempt any 35, 2 marks each.</li>
           <li><strong>Part C</strong> — Higher-order / analytical questions: 75 questions, attempt any 25, 4 marks each.</li>
-          <li>Total 200 marks, 3 hours, computer-based test. Negative marking is 25% of the marks for the question.</li>
+          <li>Kul 200 marks, 3 hours. Galat jawab par 25% negative marking.</li>
         </ul>
-        <p class="muted">Always confirm the latest pattern and dates from the official CSIR / NTA notification for your cycle.</p>
-        <h4>How to use these mocks</h4>
+        <p class="muted">Pattern aur dates official CSIR / NTA notification se confirm karo.</p>
+        <h4>Kaise practice karo</h4>
         <ul>
-          <li>Use <strong>Mini Mocks</strong> unit-by-unit while studying; aim for 10+/12 before moving on.</li>
-          <li>Use <strong>Long Tests</strong> (145 Q, 3 hours) asal exam ki stamina ke liye, aur <strong>PYQ Pattern Sets</strong> unit-group wise pichhle saalon ke pattern ki practice ke liye — ye official PYQ papers nahi hain.</li>
-          <li>Use <strong>Full Mocks</strong> weekly under strict time — no pausing, palette first, guess only when you can eliminate two options (negative marking punishes blind guessing).</li>
-          <li>After every attempt, read every explanation — including questions you got right by luck — and note the topic for revision.</li>
-          <li>Track your trend in <strong>My Results</strong>; a rising score at the same accuracy means speed is improving.</li>
+          <li><strong>Mini Mocks</strong> unit-wise do; 10+/12 aaye to aage badho.</li>
+          <li><strong>Long Tests</strong> stamina ke liye, <strong>PYQ Pattern Sets</strong> pichhle saalon ke pattern ke liye (official paper nahi).</li>
+          <li><strong>Full Mocks</strong> timer me do; andha guess mat karo.</li>
+          <li>Har test ke baad saari explanations padho.</li>
+          <li>Progress <strong>My Results</strong> me dekho.</li>
         </ul>
-        <h4>Marking on this platform</h4>
-        <p>Each question carries <strong>+2 marks</strong>; a wrong answer deducts <strong>0.5 marks</strong> (25% negative marking, matching the CSIR pattern); unattempted questions score 0.</p>
       </div>
     </div>
 
@@ -239,16 +229,14 @@
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Information</h2></div>
       <div class="card prose">
         <img src="assets/logo.svg" alt="" width="64" height="64">
-        <h3>Information</h3>
-        <p><strong>CSIR NET BY SHWETA</strong> is a practice platform for the CSIR NET Life Science examination: full mock tests, chapter-wise mini mocks for all 13 units, timed exam interface with question palette and negative marking, and explained results.</p>
+        <p><strong>CSIR NET BY SHWETA</strong> — CSIR NET Life Science ki practice ke liye mock tests, timer, palette, negative marking aur explained results.</p>
         <p>Directed by <strong>Shweta Mishra</strong>.</p>
         <ul>
-          <li>Long Tests aur Grand Mocks in exact CSIR NET pattern — Part A/B/C, 145 questions, 200 marks, 3 hours.</li><li>PYQ Pattern Sets — unit-group wise previous-year-pattern practice (official PYQ papers nahi).</li><li>Full practice mocks covering Units 1–13.</li>
-          <li>26 mini mock tests — har unit ke 2 sets.</li>
-          <li>Previous-year-pattern questions with explanations for every answer.</li>
-          <li>My Results history with score, accuracy and full answer review.</li>
+          <li>Long Tests aur Grand Mocks — Part A/B/C, 145 questions, 200 marks, 3 hours.</li>
+          <li>PYQ Pattern Sets aur full practice mocks (Units 1–13).</li>
+          <li>26 mini mocks — har unit ke 2 sets.</li>
         </ul>
-        <p class="muted">Seed questions are previous-year-pattern practice questions written in CSIR NET Life Science style; they are not reproduced official question papers. CSIR and NTA are the official authorities for the examination, syllabus and notifications.</p>
+        <p class="muted">Questions pichhle saalon ke pattern par practice ke liye hain, official paper nahi. Exam ki official jaankari CSIR / NTA se lo.</p>
       </div>
     </div>
 
@@ -257,8 +245,7 @@
     <div class="more-panel" id="more-admin">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Admin Panel</h2></div>
       <div class="card">
-        <h3>Admin Panel</h3>
-        <p class="muted" id="admin-summary">Loading admin data…</p>
+        <p class="muted" id="admin-summary">Loading…</p>
         <div class="admin-tabs" role="tablist" aria-label="Admin sections">
           <button type="button" class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
           <button type="button" class="admin-tab" data-admin-tab="tests">Tests</button>
@@ -266,7 +253,7 @@
           <button type="button" class="admin-tab" data-admin-tab="results">Results</button>
           <button type="button" class="btn ghost small admin-refresh" id="admin-refresh">↻ Refresh</button>
         </div>
-        <p class="muted small admin-help">Roz ka kaam: <strong>Tests</strong> me test add/edit/delete karo · <strong>Users</strong> me student dekho · <strong>Results</strong> me score aur answer review dekho.</p>
+        <p class="muted small admin-help"><strong>Tests</strong> add/edit/delete · <strong>Users</strong> student list · <strong>Results</strong> score aur review.</p>
 
         <div class="admin-pane active" id="admin-pane-dashboard">
           <div class="admin-stats" id="admin-stats"><p class="muted">Loading stats…</p></div>
@@ -310,15 +297,15 @@
             <button class="btn primary" type="button" id="admin-new-test">+ New Mock Test</button>
             <button class="btn grand-btn" type="button" id="admin-new-grand">+ New Long / Grand Test (145 Q)</button>
           </div>
-          <p class="muted small">Long Test aur Grand Mock (145 Q) Edit par builder khulega. Baaki test yahin form se edit honge. Delete karne par test students ko nahi dikhega.</p>
+          <p class="muted small">Long/Grand (145 Q) Edit par builder khulega.</p>
 
           <div class="gb-box xl-box" id="xl-import-box">
             <h4>📊 Excel se Questions Upload karo</h4>
-            <p class="muted small"><strong>3 aasan step:</strong> 1) Sample format download karke usi me questions bharo &nbsp;·&nbsp; 2) Naya test banao ya maujooda test chuno &nbsp;·&nbsp; 3) File chuno, preview dekho, Import dabao. Galat row skip hogi aur uska karan dikhega — sahi rows import ho jayengi.</p>
+            <p class="muted small">1) Sample download karo &nbsp;·&nbsp; 2) Test chuno &nbsp;·&nbsp; 3) File chuno, preview dekho, Import dabao. Galat row skip hogi, karan dikhega.</p>
             <div class="xl-format" aria-label="Excel column format">
               <span><strong>Question</strong> *</span><span><strong>Option A</strong> *</span><span><strong>Option B</strong> *</span><span><strong>Option C</strong> *</span><span><strong>Option D</strong> *</span><span><strong>Correct Answer</strong> * (A/B/C/D ya 1–4)</span><span>Explanation</span><span>Unit (0–13)</span><span>Part (A/B/C)</span><span>Topic</span><span>Marks</span><span>Negative</span>
             </div>
-            <p class="muted small">Pehli row me ye column naam rakho (sample me taiyaar milenge). <strong>* wale column zaroori hain.</strong> Unit 0 = Part A / General Aptitude, 1–13 = syllabus unit. Part sirf Long/Grand/PYQ pattern ke liye bharo. File: <strong>.xlsx</strong> ya <strong>.csv</strong>, ek baar me 1000 questions tak.</p>
+            <p class="muted small"><strong>* wale column zaroori hain.</strong> Unit 0 = General Aptitude, 1–13 = syllabus unit. File <strong>.xlsx</strong>/<strong>.csv</strong>, 1000 questions tak.</p>
             <div class="admin-actions">
               <button class="btn ghost small" type="button" id="xl-sample-xlsx">⬇ Sample Excel (.xlsx) download</button>
               <button class="btn ghost small" type="button" id="xl-sample-csv">⬇ Sample CSV download</button>
@@ -373,7 +360,7 @@
             </select>
           </div>
           <p class="muted small" id="admin-tests-count"></p>
-          <h4 class="admin-h">Tests — arranged, edit / delete</h4>
+          <h4 class="admin-h">Tests</h4>
           <div id="admin-tests-list"><p class="muted">Loading tests…</p></div>
           <form id="admin-test-form" hidden>
             <h4 class="admin-h" id="admin-form-title">Edit Test</h4>
@@ -389,7 +376,7 @@
             <label>Questions (one block per question, blank line between blocks)
               <textarea name="questions" rows="14" required placeholder="Question line&#10;Option 1&#10;Option 2&#10;Option 3&#10;Option 4&#10;2&#10;Explanation line"></textarea>
             </label>
-            <p class="muted small">Format per block: question, 4 options, correct option number (1–4), explanation. Editing a seed test saves your updated version for everyone.</p>
+            <p class="muted small">Har block: question, 4 options, sahi number (1–4), explanation.</p>
             <div class="admin-actions">
               <button class="btn primary" type="submit" id="admin-save">Save / Update Test</button>
               <button class="btn ghost" type="button" id="admin-cancel">Cancel</button>
@@ -404,18 +391,17 @@
     <div class="more-panel" id="more-privacy">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Privacy Policy</h2></div>
       <div class="card prose">
-        <h3>Privacy Policy</h3>
-        <p>Last updated: December 2026.</p>
+        <p class="muted">Last updated: December 2026.</p>
         <h4>What we collect</h4>
-        <p>When you register, we store your name, email address and a securely hashed password (never your plain password). When you attempt a test while signed in, we store your attempt, answers and score so you can view them in My Results. </p>
+        <p>Register karne par naam, email aur hashed password save hota hai. Login karke test dene par attempt, answers aur score save hote hain.</p>
         <h4>What stays on your device</h4>
-        <p>Results attempted without an account are stored only in your browser's local storage on this device and are not sent to the server.</p>
+        <p>Bina login ke results sirf is device par rehte hain.</p>
         <h4>How data is used</h4>
-        <p>Your data is used only to run your account, save your attempts and show your results. We do not sell personal data and we do not use it for advertising.</p>
+        <p>Data sirf account aur results ke liye hai. Personal data becha nahi jata, advertising me nahi lagta.</p>
         <h4>Sessions</h4>
-        <p>A session token is kept in your browser after login so you stay signed in. Logging out removes it from this device.</p>
+        <p>Login ke baad session token browser me rehta hai; Logout se hat jata hai.</p>
         <h4>Your choices</h4>
-        <p>You may stop using the platform at any time, clear local data from your browser settings, and request deletion of your account data from the platform administrator.</p>
+        <p>Account data delete karwana ho to administrator se kaho.</p>
       </div>
     </div>
   </section>
@@ -439,7 +425,7 @@
       <h2 id="gb-heading">🏆 Grand Mock Builder</h2>
     </div>
     <div class="card gb-card">
-      <p class="muted" id="gb-intro">Real CSIR NET pattern — <strong>Part A 20</strong> General Aptitude (attempt 15, +2/−0.5) · <strong>Part B 50</strong> Subject (attempt 35, +2/−0.5) · <strong>Part C 75</strong> Analytical (attempt 25, +4/−1) · <strong>145 questions · 200 marks · 180 minute</strong>. Har Part ke questions bulk paste/import ya ek-ek karke form se jodo. Draft is device par auto-save hota hai.</p>
+      <p class="muted" id="gb-intro"><strong>Part A 20</strong> (attempt 15) · <strong>Part B 50</strong> (attempt 35) · <strong>Part C 75</strong> (attempt 25) · <strong>145 questions · 200 marks · 180 minute</strong>. Draft auto-save hota hai.</p>
       <div class="gb-progress" id="gb-progress" aria-live="polite"></div>
       <label>Grand Mock title<input id="gb-title" placeholder="Grand Mock 3 — Full CSIR NET Pattern (145 Questions)"></label>
       <label>Description<input id="gb-description" placeholder="Real CSIR NET pattern: Part A 20 …"></label>
@@ -473,7 +459,7 @@
       <div class="gb-grid">
         <div class="gb-box">
           <h4>📥 Bulk paste / import — is Part ke questions</h4>
-          <p class="muted small">Ek block = 7 line: question, 4 options, sahi option number (1–4) ya <code>Answer: B</code>, explanation. Blocks ke beech blank line. Ya JSON paste karo: <code>[{"question":"…","options":["…","…","…","…"],"answer":0,"explanation":"…","unit":1,"topic":"…"}]</code> (answer 0–3 ya 1–4 letter bhi chalega).</p>
+          <p class="muted small">Ek block = 7 line: question, 4 options, sahi number (1–4), explanation. Blocks ke beech blank line. JSON bhi chalega.</p>
           <textarea id="gb-bulk" rows="10" placeholder="Question line&#10;Option 1&#10;Option 2&#10;Option 3&#10;Option 4&#10;2&#10;Explanation line&#10;&#10;Next question…"></textarea>
           <div class="admin-actions">
             <button class="btn primary small" type="button" id="gb-bulk-append">➕ Paste wale jodo</button>
@@ -572,7 +558,7 @@
         <button class="btn ghost" id="result-share" type="button">📤 Share Result</button>
       </div>
     </div>
-    <div class="section-head"><h2>Answer key &amp; explanations</h2><p>Review every question — right, wrong and skipped.</p></div>
+    <div class="section-head"><h2>Answer key &amp; explanations</h2></div>
     <div id="result-review"></div>
   </section>
 </main>
@@ -592,7 +578,7 @@
 <footer class="footer">
   <img src="assets/logo.svg" alt="" width="34" height="34">
   <p><strong>CSIR NET BY SHWETA</strong> · Life Science mock tests · Directed by Shweta Mishra</p>
-  <p class="muted small">Practice questions in previous-year pattern. Confirm official pattern, syllabus and dates with CSIR / NTA.</p>
+  <p class="muted small">Official pattern aur dates CSIR / NTA se confirm karo.</p>
   <p class="footer-links"><button type="button" data-nav="more" data-more-target="guide">Exam Guide</button>·<button type="button" data-nav="more" data-more-target="syllabus">Syllabus</button>·<button type="button" data-nav="more" data-more-target="info">Information</button>·<button type="button" data-nav="more" data-more-target="privacy">Privacy</button></p>
 </footer>
 
