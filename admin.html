@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
 <script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
-<link rel="stylesheet" href="css/style.css?v=20261230c">
+<link rel="stylesheet" href="css/style.css?v=20261230d">
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -345,23 +345,37 @@
         </div>
 
         <div class="admin-pane active" id="admin-pane-dashboard">
-          <h4 class="admin-h">Quick Actions</h4>
+          <h4 class="admin-h">📊 Main Numbers</h4>
+          <p class="muted small">Tap any box to see its full list.</p>
+          <div class="admin-stats admin-stats-main" id="admin-stats"><p class="muted">Loading numbers…</p></div>
+
+          <h4 class="admin-h">🗓️ Last 7 Days</h4>
+          <p class="muted small">What happened in the last one week.</p>
+          <div class="admin-stats" id="admin-week"><p class="muted">Loading…</p></div>
+          <p class="muted small admin-daily-note">Tests submitted on each day:</p>
+          <div class="admin-bars" id="admin-daily"><p class="muted">Loading…</p></div>
+
+          <h4 class="admin-h">🏆 Most Popular Tests</h4>
+          <p class="muted small">Tests given by the most students, first.</p>
+          <div id="admin-top-tests"><p class="muted">Loading…</p></div>
+
+          <h4 class="admin-h">🕐 Latest Results</h4>
+          <p class="muted small">The last tests students submitted.</p>
+          <div id="admin-recent-results"><p class="muted">Loading…</p></div>
+          <div class="admin-actions"><button class="btn ghost small" type="button" data-admin-goto="results">See All Results →</button></div>
+
+          <h4 class="admin-h">🆕 Newest Students</h4>
+          <p class="muted small">Students who registered most recently.</p>
+          <div id="admin-recent-users"><p class="muted">Loading…</p></div>
+          <div class="admin-actions"><button class="btn ghost small" type="button" data-admin-goto="participants">See All Participants →</button></div>
+
+          <h4 class="admin-h">⚡ Quick Actions</h4>
           <div class="admin-quick">
-            <button class="btn primary admin-quick-btn" type="button" data-admin-goto="excel"><strong>📊 Upload Mock from Excel</strong><small>Questions from an .xlsx / .csv file</small></button>
-            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="new"><strong>➕ New Mock Test</strong><small>Type or paste the questions</small></button>
+            <button class="btn primary admin-quick-btn" type="button" data-admin-goto="excel"><strong>📊 Upload Mock from Excel</strong><small>Add questions from an .xlsx / .csv file</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="new"><strong>➕ New Mock Test</strong><small>Type or paste the questions yourself</small></button>
             <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="grand"><strong>🏆 Long / Grand Test</strong><small>Full paper — 145 questions</small></button>
-            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="participants"><strong>👥 View Participants</strong><small>Students, mobile numbers, attempts</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="participants"><strong>👥 View Participants</strong><small>All students, mobile numbers, attempts</small></button>
           </div>
-          <h4 class="admin-h">Platform Numbers</h4>
-          <div class="admin-stats" id="admin-stats"><p class="muted">Loading stats…</p></div>
-          <details class="admin-fold"><summary>Attempts — last 7 days</summary>
-            <div class="admin-bars" id="admin-daily"></div></details>
-          <details class="admin-fold" open><summary>Participants in each test (most first)</summary>
-            <div id="admin-top-tests"><p class="muted">—</p></div></details>
-          <details class="admin-fold"><summary>Recent results</summary>
-            <div id="admin-recent-results"><p class="muted">—</p></div></details>
-          <details class="admin-fold"><summary>Newest participants</summary>
-            <div id="admin-recent-users"><p class="muted">—</p></div></details>
         </div>
 
         <div class="admin-pane" id="admin-pane-users">
@@ -694,6 +708,6 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/app.js?v=20261230c" defer></script>
+<script src="js/app.js?v=20261230d" defer></script>
 </body>
 </html>
