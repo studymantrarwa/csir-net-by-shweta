@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSIR NET BY SHWETA — Life Science Mock Tests</title>
+<meta name="description" content="CSIR NET Life Science full mock tests and chapter-wise mini mocks for all 13 units, directed by Shweta Mishra. Timer, question palette, negative marking and explained results.">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csir-net-by-shweta.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CSIR NET BY SHWETA — Life Science Mock Tests">
+<meta property="og:description" content="Real-pattern CSIR NET Life Science grand mocks (Part A/B/C, 200 marks, 3 hours), full mocks and chapter-wise mini mocks for all 13 units. Directed by Shweta Mishra.">
+<meta property="og:url" content="https://csir-net-by-shweta.vercel.app/">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CSIR NET BY SHWETA","url":"https://csir-net-by-shweta.vercel.app/","description":"CSIR NET Life Science mock tests directed by Shweta Mishra"}</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo.svg">
+<script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to content</a>
+<div class="offline-banner" id="offline-banner" hidden>⚠️ No internet connection — only saved results will be shown.</div>
+<header class="topbar">
+  <a class="brand" href="#home" data-nav="home" aria-label="CSIR NET BY SHWETA home">
+    <img src="assets/logo.svg" alt="" width="46" height="46">
+    <span class="brand-text"><strong>CSIR NET</strong><small>BY SHWETA</small></span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <button type="button" data-nav="home" class="nav-btn active">Home</button>
+    <button type="button" data-nav="mock" class="nav-btn">Mock</button>
+    <button type="button" data-nav="mini" class="nav-btn">Mini Mock</button>
+    <button type="button" data-nav="more" class="nav-btn">More</button>
+  </nav>
+  <div class="admin-top-actions" id="admin-top-actions" hidden>
+    <span class="role-pill">Admin Panel</span>
+    <a class="btn ghost small" href="/">← Student Site</a>
+    <button type="button" class="btn primary small" id="admin-top-logout" hidden>Logout</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <p class="eyebrow">CSIR NET · Life Science</p>
+      <h1>CSIR NET Life Science<br>Mock Tests</h1>
+      <p class="lead">Long Tests, PYQ full papers, Grand Mock, full mocks and mini mocks for all 13 units — with an explanation for every answer.</p>
+      <p class="directed">Directed by <strong>Shweta Mishra</strong></p>
+      <div class="hero-cta">
+        <button class="btn primary" data-nav="mock">Start a Mock Test</button>
+        <button class="btn ghost" data-nav="mini">Chapter Mini Mock</button>
+      </div>
+      <div class="hero-stats" id="hero-stats">
+        <div><strong id="stat-tests">—</strong><span>Mock tests</span></div>
+        <div><strong id="stat-questions">—</strong><span>Questions</span></div>
+        <div><strong>13</strong><span>Units</span></div>
+        <div><strong>200</strong><span>Grand Mock marks</span></div>
+      </div>
+    </div>
+
+    <div id="home-resume"></div>
+    <div class="section-head"><h2>Today's Practice</h2></div>
+    <div class="steps choice-grid">
+      <article class="card choice-card">
+        <span class="choice-tag mini-tag">Daily Practice</span>
+        <h3>Today's 10 Questions</h3>
+        <p>10 new questions every day, with instant answers and explanations. <span id="daily-streak-home"></span></p>
+        <button class="btn primary" data-nav="more" data-more-target="daily">Start Daily Practice</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag">Revision</span>
+        <h3>My Bookmarks</h3>
+        <p>Questions bookmarked during review will appear here — revise them before the exam.</p>
+        <button class="btn ghost" data-nav="more" data-more-target="bookmarks">View Bookmarks</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag grand-tag">Leaderboard</span>
+        <h3>Top Students</h3>
+        <p>See the top ranks — overall and test-wise. Attempt a mock to enter the leaderboard.</p>
+        <button class="btn ghost" data-nav="more" data-more-target="leaderboard">View Leaderboard</button>
+      </article>
+    </div>
+
+    <div class="section-head"><h2>Choose Your Test</h2></div>
+    <div class="steps choice-grid">
+      <article class="card choice-card">
+        <span class="choice-tag long-tag">Full-Length · 3 Hours</span>
+        <h3>Long Tests</h3>
+        <p>145 questions · 200 marks · 3 hours. A complete full-length paper.</p>
+        <button class="btn primary" data-nav="mock" data-mock-filter="long">View Long Tests</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag pyq-tag">PYQ · Session-wise</span>
+        <h3>PYQ Full Papers</h3>
+        <p>Complete session-wise papers — 145 questions · 200 marks · 3 hours, just like the real exam.</p>
+        <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">View PYQ Papers</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag grand-tag">Real Pattern</span>
+        <h3>Grand Mock</h3>
+        <p>Part A + B + C · 145 questions · 200 marks · 3 hours.</p>
+        <button class="btn primary" data-nav="mock">View Grand Mock</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag">Practice</span>
+        <h3>Full Mock Tests</h3>
+        <p>Practice mocks covering the full syllabus, with a timer.</p>
+        <button class="btn ghost" data-nav="mock">View Full Mocks</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag mini-tag">Chapter-wise</span>
+        <h3>Mini Mocks</h3>
+        <p>A short test for each unit — strengthen your weak chapters first.</p>
+        <button class="btn ghost" data-nav="mini">View Mini Mocks</button>
+      </article>
+    </div>
+
+    <div class="section-head"><h2>How It Works</h2></div>
+    <div class="steps how-steps">
+      <article class="card"><div class="step-no">1</div><h3>Choose a test</h3><p>Long, Grand, full or mini.</p></article>
+      <article class="card"><div class="step-no">2</div><h3>Attempt with a timer</h3><p>Palette, mark-for-review, negative marking.</p></article>
+      <article class="card"><div class="step-no">3</div><h3>See your result</h3><p>Instant score with an explanation for every answer.</p></article>
+    </div>
+
+    <div class="section-head"><h2>Syllabus — 13 Units</h2></div>
+    <div class="units-grid home-units" id="units-grid"><p class="muted">Loading syllabus…</p></div>
+
+  </section>
+
+  <!-- MOCK -->
+  <section class="view" id="view-mock">
+    <div class="section-head"><h2>Mock Tests</h2></div>
+    <div class="list-tools"><input type="search" id="mock-search" placeholder="🔍 Search mock tests…" aria-label="Search mock tests">
+    <select id="mock-filter" aria-label="Filter mock tests"><option value="">All tests</option><option value="long">Long Tests (145 Q · 3 Hours)</option><option value="pyq">PYQ Full Papers (145 Q · 3 Hours)</option><option value="grand">Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Attempted</option><option value="pending">Not attempted</option></select></div>
+    <div class="tests-grid" id="full-tests"><p class="muted">Loading mock tests…</p></div>
+  </section>
+
+  <!-- MINI MOCK -->
+  <section class="view" id="view-mini">
+    <div class="section-head"><h2>Mini Mock Tests</h2><p>2 sets for each unit · 6 questions · 12 minutes.</p></div>
+    <div class="list-tools"><input type="search" id="mini-search" placeholder="🔍 Search unit / mini mock…" aria-label="Search mini mocks"></div>
+    <div class="tests-grid" id="mini-tests"><p class="muted">Loading mini mocks…</p></div>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="view-more">
+    <div id="more-menu-wrap">
+    <div class="section-head"><h2>More</h2></div>
+    <div class="profile-card" id="profile-card">
+      <div class="profile-avatar" id="profile-avatar">G</div>
+      <div class="profile-info">
+        <strong id="profile-name">Guest Student</strong>
+        <span id="profile-email">Log in to save your results</span>
+        <span class="role-pill" id="profile-role" hidden>Admin</span>
+      </div>
+      <button type="button" class="btn primary small" id="profile-action">Login / Register</button>
+    </div>
+    <div class="more-groups" role="tablist" aria-label="More sections">
+      <div class="more-group"><h3>My Account</h3>
+        <button type="button" class="more-item" data-more="account" id="more-account-item"><span class="more-icon" id="more-account-icon">🔐</span><span><strong id="more-account-title">Login / Register</strong><small id="more-account-sub">Save results to your account</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Score, history and analysis</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="leaderboard"><span class="more-icon">🥇</span><span><strong>Leaderboard</strong><small>Top students and your rank</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="daily"><span class="more-icon">📅</span><span><strong>Daily Practice</strong><small>Today's 10 questions</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="bookmarks"><span class="more-icon">🔖</span><span><strong>My Bookmarks</strong><small>Saved questions for revision</small></span><span class="more-arrow">›</span></button>
+      </div>
+      <div class="more-group"><h3>Study</h3>
+        <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Mini mock for every unit</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-nav="mock" data-mock-filter="long"><span class="more-icon">⏱️</span><span><strong>Long Tests</strong><small>145 questions · 200 marks · 3 hours</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Full Papers</strong><small>145 questions · 200 marks · 3 hours · session-wise</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern and marking</small></span><span class="more-arrow">›</span></button>
+      </div>
+      <div class="more-group"><h3>About</h3>
+        <button type="button" class="more-item" data-more="info"><span class="more-icon">✨</span><span><strong>Information</strong><small>About the platform</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="privacy"><span class="more-icon">🛡️</span><span><strong>Privacy Policy</strong><small>How your data is stored</small></span><span class="more-arrow">›</span></button>
+      </div>
+      <div class="more-group admin-group" id="admin-group" hidden><h3>Administration</h3>
+        <a class="more-item" href="/admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Open the separate admin page — mock upload · participants · results</small></span><span class="more-arrow">›</span></a>
+      </div>
+    </div>
+
+    </div><!-- /more-menu-wrap -->
+    <!-- Account: Login + Register combined single screen -->
+    <div class="more-panel active" id="more-account">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2 id="account-heading">Login / Register</h2></div>
+      <div class="auth-wrap">
+        <div class="auth-intro">
+          <img src="assets/logo.svg" alt="" width="72" height="72">
+          <h3>CSIR NET BY SHWETA</h3>
+          <p>When you log in, your results are saved to your account.</p>
+          <p class="muted" id="auth-status"></p>
+        </div>
+        <div class="card auth-card">
+          <div class="auth-toggle" role="tablist" aria-label="Login or register">
+            <button type="button" id="tab-login" class="auth-tab active">Login</button>
+            <button type="button" id="tab-register" class="auth-tab">Register</button>
+          </div>
+          <form id="auth-form" autocomplete="on">
+            <label id="field-name" hidden>Full name
+              <input name="name" type="text" autocomplete="name" placeholder="Your full name">
+            </label>
+            <label id="field-phone" hidden>Mobile number (optional)
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 9876543210">
+            </label>
+            <label>Email
+              <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </label>
+            <label>Password
+              <span class="pw-wrap"><input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters"><button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">👁</button></span>
+            </label>
+            <button class="btn primary wide" type="submit" id="auth-submit">Login</button>
+            <p class="form-msg" id="auth-msg" role="status"></p>
+          </form>
+          <div id="account-box" hidden>
+            <p><strong id="account-name"></strong><br><span class="muted" id="account-email"></span></p>
+            <button class="btn ghost" type="button" id="logout-btn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Results -->
+    <div class="more-panel" id="more-results">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>My Results</h2></div>
+      <div class="card">
+        <div id="results-analysis"></div>
+        <div id="results-list"><p class="muted">No attempts yet. Start a mock test to see your first result.</p></div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="more-panel" id="more-leaderboard">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>🥇 Leaderboard</h2></div>
+      <div class="card">
+        <p class="muted small" id="lb-note">Overall rank is based on the average of your best score % in each test you attempt.</p>
+        <div class="list-tools lb-tools">
+          <select id="lb-test" aria-label="Choose leaderboard">
+            <option value="">🏆 Overall Leaderboard (all tests)</option>
+          </select>
+          <button class="btn ghost small" type="button" id="lb-refresh">↻ Refresh</button>
+        </div>
+        <div id="lb-me"></div>
+        <div id="lb-list"><p class="muted">Loading leaderboard…</p></div>
+      </div>
+    </div>
+
+    <!-- Daily Practice -->
+    <div class="more-panel" id="more-daily">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Daily Practice</h2></div>
+      <div class="card">
+        <p class="muted" id="daily-meta">Loading today's 10 questions…</p>
+        <div id="daily-list"></div>
+        <div class="admin-actions">
+          <button class="btn primary" type="button" id="daily-check">✓ Check Answers</button>
+        </div>
+        <p class="form-msg" id="daily-msg" role="status"></p>
+      </div>
+    </div>
+
+    <!-- Bookmarks -->
+    <div class="more-panel" id="more-bookmarks">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>My Bookmarks</h2></div>
+      <div id="bookmarks-list"><p class="muted">No bookmarks yet. Tap 🔖 in a result review to save a question.</p></div>
+    </div>
+
+    <!-- Syllabus -->
+    <div class="more-panel" id="more-syllabus">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Syllabus — 13 Units</h2></div>
+      <div class="card">
+      <div class="units-grid" id="more-units-grid"><p class="muted">Loading syllabus…</p></div></div>
+    </div>
+
+    <!-- Exam Guide -->
+    <div class="more-panel" id="more-guide">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Exam Guide</h2></div>
+      <div class="card prose">
+        <h4>Paper pattern</h4>
+        <ul>
+          <li><strong>Part A</strong> — General aptitude: 20 questions, attempt any 15, 2 marks each.</li>
+          <li><strong>Part B</strong> — Subject questions: 50 questions, attempt any 35, 2 marks each.</li>
+          <li><strong>Part C</strong> — Higher-order / analytical questions: 75 questions, attempt any 25, 4 marks each.</li>
+          <li>200 marks in total, 3 hours. 25% negative marking for wrong answers.</li>
+        </ul>
+        <table class="pattern-table"><thead><tr><th>Part</th><th>Questions</th><th>Attempt</th><th>Marks</th><th>Negative</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Part A</strong> — General Aptitude</td><td>20</td><td><strong>15</strong></td><td>+2 each</td><td>−0.5</td></tr>
+          <tr><td><strong>Part B</strong> — Subject</td><td>50</td><td><strong>35</strong></td><td>+2 each</td><td>−0.5</td></tr>
+          <tr><td><strong>Part C</strong> — Analytical</td><td>75</td><td><strong>25</strong></td><td>+4 each</td><td>−1</td></tr>
+        </tbody></table>
+        <p class="muted">Confirm the pattern and dates from the official CSIR / NTA notification — no dates are guessed here.</p>
+        <h4>Official Information</h4>
+        <ul>
+          <li>The official exam website: <a href="https://csirnet.nta.nic.in" target="_blank" rel="noopener">csirnet.nta.nic.in</a> — notifications, dates, admit cards and answer keys are published there.</li>
+          <li>The PYQ Full Papers here are practice papers based on each session's pattern, not the official papers.</li>
+        </ul>
+        <h4>How to Practise</h4>
+        <ul>
+          <li>Attempt <strong>Mini Mocks</strong> unit by unit; move on once you score 10+/12.</li>
+          <li>Use <strong>Long Tests</strong> to build stamina and <strong>PYQ Full Papers</strong> for complete session-wise papers (pattern practice, not official papers).</li>
+          <li>Attempt <strong>Full Mocks</strong> with the timer; avoid blind guessing.</li>
+          <li>Read every explanation after each test.</li>
+          <li>Do the 10 <strong>Daily Practice</strong> questions every day; <strong>Bookmark</strong> the wrong ones and revise them.</li>
+          <li>Track your progress and weak units in the <strong>My Results</strong> analysis.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Information -->
+    <div class="more-panel" id="more-info">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Information</h2></div>
+      <div class="card prose">
+        <img src="assets/logo.svg" alt="" width="64" height="64">
+        <p><strong>CSIR NET BY SHWETA</strong> — Mock tests for CSIR NET Life Science practice, with a timer, question palette, negative marking and explained results.</p>
+        <p>Directed by <strong>Shweta Mishra</strong>.</p>
+        <ul>
+          <li>Long Tests and Grand Mocks — Part A/B/C, 145 questions, 200 marks, 3 hours.</li>
+          <li>PYQ Full Papers — session-wise, 145 questions, 200 marks, 3 hours.</li>
+          <li>Full practice mocks (Units 1–13), Daily Practice and Bookmarks.</li>
+          <li>26 mini mocks — 2 sets for each unit.</li>
+        </ul>
+        <p class="muted">Questions are for practice based on previous years' patterns, not official papers. Get official exam information from CSIR / NTA.</p>
+      </div>
+    </div>
+
+
+    <!-- Admin Panel (admin role only) -->
+    <div class="more-panel" id="more-admin">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Admin Panel</h2></div>
+      <div class="card admin-card">
+        <div class="admin-headband">
+          <div>
+            <strong>🛠️ Admin Panel</strong>
+            <p class="muted" id="admin-summary">Loading…</p>
+          </div>
+          <button type="button" class="btn ghost small admin-refresh" id="admin-refresh">↻ Refresh</button>
+        </div>
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab active" data-admin-tab="dashboard"><span class="admin-tab-icon">🏠</span><span><strong>Dashboard</strong><small>Overview and numbers</small></span></button>
+          <button type="button" class="admin-tab" data-admin-tab="tests"><span class="admin-tab-icon">📝</span><span><strong>Mock Tests</strong><small>Upload · edit · delete</small></span></button>
+          <button type="button" class="admin-tab" data-admin-tab="users"><span class="admin-tab-icon">👥</span><span><strong>Participants</strong><small>Name · email · mobile</small></span></button>
+          <button type="button" class="admin-tab" data-admin-tab="results"><span class="admin-tab-icon">🏆</span><span><strong>Results</strong><small>Scores and reviews</small></span></button>
+        </div>
+
+        <div class="admin-pane active" id="admin-pane-dashboard">
+          <h4 class="admin-h">Quick Actions</h4>
+          <div class="admin-quick">
+            <button class="btn primary admin-quick-btn" type="button" data-admin-goto="excel"><strong>📊 Upload Mock from Excel</strong><small>Questions from an .xlsx / .csv file</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="new"><strong>➕ New Mock Test</strong><small>Type or paste the questions</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="grand"><strong>🏆 Long / Grand Test</strong><small>Full paper — 145 questions</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="participants"><strong>👥 View Participants</strong><small>Students, mobile numbers, attempts</small></button>
+          </div>
+          <h4 class="admin-h">Platform Numbers</h4>
+          <div class="admin-stats" id="admin-stats"><p class="muted">Loading stats…</p></div>
+          <details class="admin-fold"><summary>Attempts — last 7 days</summary>
+            <div class="admin-bars" id="admin-daily"></div></details>
+          <details class="admin-fold" open><summary>Participants in each test (most first)</summary>
+            <div id="admin-top-tests"><p class="muted">—</p></div></details>
+          <details class="admin-fold"><summary>Recent results</summary>
+            <div id="admin-recent-results"><p class="muted">—</p></div></details>
+          <details class="admin-fold"><summary>Newest participants</summary>
+            <div id="admin-recent-users"><p class="muted">—</p></div></details>
+        </div>
+
+        <div class="admin-pane" id="admin-pane-users">
+          <h4 class="admin-h">👥 Participants</h4>
+          <p class="muted small">Every registered student with email, mobile number and attempts. Tap <strong>View</strong> for full detail.</p>
+          <p class="muted small" id="admin-participants-count">Loading participants…</p>
+          <div class="admin-filters">
+            <input type="search" id="admin-user-search" placeholder="Search name, email or mobile number…" aria-label="Search participants">
+            <select id="admin-user-role" aria-label="Filter by role">
+              <option value="">All roles</option><option value="student">Students</option><option value="admin">Admins</option>
+            </select>
+          </div>
+          <div id="admin-users-list"><p class="muted">Loading participants…</p></div>
+          <div id="admin-user-detail"></div>
+        </div>
+
+        <div class="admin-pane" id="admin-pane-results">
+          <h4 class="admin-h">🏆 Results</h4>
+          <p class="muted small">Every submitted attempt with score. Tap <strong>Review</strong> to see the student's answers.</p>
+          <div class="admin-filters">
+            <input type="search" id="admin-result-search" placeholder="Search student, email or test…" aria-label="Search results">
+            <select id="admin-result-test" aria-label="Filter by test"><option value="">All tests</option></select>
+            <select id="admin-result-sort" aria-label="Sort results">
+              <option value="new">Newest first</option><option value="old">Oldest first</option>
+              <option value="high">Highest score %</option><option value="low">Lowest score %</option>
+            </select>
+          </div>
+          <p class="muted small" id="admin-results-count"></p>
+          <div id="admin-results-list"><p class="muted">Loading results…</p></div>
+          <div id="admin-result-detail"></div>
+        </div>
+
+        <div class="admin-pane" id="admin-pane-tests">
+          <h4 class="admin-h">1️⃣ Add a New Mock Test</h4>
+          <p class="muted small">Choose one way: upload questions from Excel below, type a new mock, or build a full 145-question paper.</p>
+          <div class="admin-actions">
+            <button class="btn primary" type="button" id="admin-new-test">➕ New Mock Test (type questions)</button>
+            <button class="btn grand-btn" type="button" id="admin-new-grand">🏆 New Long / Grand Test (145 Q)</button>
+          </div>
+
+          <div class="gb-box xl-box" id="xl-import-box">
+            <h4>📊 Upload Questions from Excel</h4>
+            <p class="muted small">1) Download the sample &nbsp;·&nbsp; 2) Choose a test &nbsp;·&nbsp; 3) Choose a file, check the preview, then click Import. Invalid rows are skipped with the reason shown.</p>
+            <div class="xl-format" aria-label="Excel column format">
+              <span><strong>Question</strong> *</span><span><strong>Option A</strong> *</span><span><strong>Option B</strong> *</span><span><strong>Option C</strong> *</span><span><strong>Option D</strong> *</span><span><strong>Correct Answer</strong> * (A/B/C/D or 1–4)</span><span>Explanation</span><span>Unit (0–13)</span><span>Part (A/B/C)</span><span>Topic</span><span>Marks</span><span>Negative</span>
+            </div>
+            <p class="muted small"><strong>Columns marked * are required.</strong> Unit 0 = General Aptitude, 1–13 = syllabus unit. <strong>.xlsx</strong>/<strong>.csv</strong> files, up to 1000 questions.</p>
+            <div class="admin-actions">
+              <button class="btn ghost small" type="button" id="xl-sample-xlsx">⬇ Download Sample Excel (.xlsx)</button>
+              <button class="btn ghost small" type="button" id="xl-sample-csv">⬇ Download Sample CSV</button>
+            </div>
+            <div class="form-row xl-row">
+              <label>Where should the questions be added?
+                <select id="xl-target">
+                  <option value="__new__">➕ Create a new test</option>
+                </select>
+              </label>
+              <label id="xl-mode-wrap" hidden>What should happen to the existing test?
+                <select id="xl-mode">
+                  <option value="append">Add after the existing questions (Append)</option>
+                  <option value="replace">Remove existing questions and keep only these (Replace)</option>
+                </select>
+              </label>
+            </div>
+            <div id="xl-new-fields">
+              <div class="form-row xl-row">
+                <label>New test title<input id="xl-title" placeholder="e.g. Full Mock 17 — Life Science Practice"></label>
+                <label>Category
+                  <select id="xl-category">
+                    <option value="practice">Full Practice Mock</option>
+                    <option value="pyq">PYQ Full Paper (Part A 20 + B 50 + C 75 = 145)</option>
+                    <option value="mini">Mini Mock</option>
+                    <option value="grand">Grand Mock (Part A 20 + B 50 + C 75 = 145)</option>
+                    <option value="long">Long Test (Part A 20 + B 50 + C 75 = 145)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row xl-row">
+                <label>Duration (minutes)<input id="xl-duration" type="number" min="1" max="180" value="60"></label>
+                <label>Unit — Mini Mock only (1–13)<input id="xl-unit" type="number" min="1" max="13" placeholder="—"></label>
+              </div>
+            </div>
+            <p class="muted small" id="xl-target-note"></p>
+            <div class="admin-actions">
+              <label class="btn primary small gb-file">📂 Choose Excel / CSV file<input type="file" id="xl-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label>
+              <button class="btn grand-btn small" type="button" id="xl-import" disabled>✓ Import Previewed Questions</button>
+              <button class="btn ghost small" type="button" id="xl-clear" hidden>Clear Preview</button>
+            </div>
+            <p class="form-msg" id="xl-msg" role="status"></p>
+            <div id="xl-preview" aria-live="polite"></div>
+          </div>
+
+          <div class="admin-filters admin-test-tools">
+            <input type="search" id="admin-test-search" placeholder="Search tests…" aria-label="Search tests">
+            <select id="admin-test-filter" aria-label="Filter tests by type">
+              <option value="">All types</option><option value="long">Long Tests</option>
+              <option value="pyq">PYQ Full Papers</option><option value="grand">Grand Mock</option>
+              <option value="practice">Full Practice</option><option value="mini">Mini Mock</option>
+            </select>
+          </div>
+          <h4 class="admin-h">2️⃣ Your Mock Tests — Edit / Delete</h4>
+          <p class="muted small">Editing a Long/Grand test (145 Q) opens the builder.</p>
+          <p class="muted small" id="admin-tests-count"></p>
+          <div id="admin-tests-list"><p class="muted">Loading tests…</p></div>
+          <form id="admin-test-form" hidden>
+            <h4 class="admin-h" id="admin-form-title">Edit Test</h4>
+            <input type="hidden" name="id">
+            <label>Test title<input name="title" required placeholder="Test title"></label>
+            <label>Description<input name="description" placeholder="Short description"></label>
+            <div class="form-row">
+              <label>Type<select name="type"><option value="full">Mock</option><option value="mini">Mini Mock</option></select></label>
+              <label>Category<select name="category"><option value="practice">Full Practice</option><option value="long">Long Test</option><option value="pyq">PYQ Full Paper</option><option value="grand">Grand Mock</option><option value="mini">Mini Mock</option></select></label>
+              <label>Unit (1–13, blank for full)<input name="unit" type="number" min="1" max="13" placeholder="—"></label>
+              <label>Duration (minutes)<input name="duration" type="number" min="1" max="180" value="15" required></label>
+            </div>
+            <label>Questions (one block per question, blank line between blocks)
+              <textarea name="questions" rows="14" required placeholder="Question line&#10;Option 1&#10;Option 2&#10;Option 3&#10;Option 4&#10;2&#10;Explanation line"></textarea>
+            </label>
+            <p class="muted small">Each block: question, 4 options, correct number (1–4), explanation.</p>
+            <div class="admin-actions">
+              <button class="btn primary" type="submit" id="admin-save">Save / Update Test</button>
+              <button class="btn ghost" type="button" id="admin-cancel">Cancel</button>
+            </div>
+            <p class="form-msg" id="admin-msg" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy -->
+    <div class="more-panel" id="more-privacy">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Privacy Policy</h2></div>
+      <div class="card prose">
+        <p class="muted">Last updated: December 2026.</p>
+        <h4>What we collect</h4>
+        <p>When you register, your name, email, mobile number (if you give one) and hashed password are saved. When you attempt a test while logged in, your attempt, answers and score are saved.</p>
+        <h4>What stays on your device</h4>
+        <p>Without logging in, results stay only on this device.</p>
+        <h4>How data is used</h4>
+        <p>Data is used only for your account and results. Personal data is never sold or used for advertising. On the Leaderboard, only your name and scores are shown — your email and mobile number are never shown to other students.</p>
+        <h4>Sessions</h4>
+        <p>After login, a session token stays in your browser; logging out removes it.</p>
+        <h4>Your choices</h4>
+        <p>To delete your account data, contact the administrator.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTRUCTIONS (full page, real-exam style) -->
+  <section class="view" id="view-instructions">
+    <div class="subpage-head"><button type="button" class="btn ghost small back-btn" id="instr-back">← Back</button><h2>Exam Instructions</h2></div>
+    <div class="card prose" id="instr-body"><p class="muted">Loading…</p></div>
+  </section>
+
+  <!-- ADMIN DETAIL (full page) -->
+  <section class="view" id="view-admin-detail">
+    <div class="subpage-head"><button type="button" class="btn ghost small back-btn" id="admin-detail-back">← Back to Admin Panel</button><h2 id="admin-detail-title">Detail</h2></div>
+    <div id="admin-detail-body"><p class="muted">Loading…</p></div>
+  </section>
+
+  <!-- GRAND MOCK BUILDER (Admin Panel, full page) -->
+  <section class="view" id="view-grand-builder">
+    <div class="subpage-head">
+      <button type="button" class="btn ghost small back-btn" id="gb-back">← Back to Admin Panel</button>
+      <h2 id="gb-heading">🏆 Grand Mock Builder</h2>
+    </div>
+    <div class="card gb-card">
+      <p class="muted" id="gb-intro"><strong>Part A 20</strong> (attempt 15) · <strong>Part B 50</strong> (attempt 35) · <strong>Part C 75</strong> (attempt 25) · <strong>145 questions · 200 marks · 180 minutes</strong>. Drafts are auto-saved.</p>
+      <div class="gb-progress" id="gb-progress" aria-live="polite"></div>
+      <label>Grand Mock title<input id="gb-title" placeholder="Grand Mock 3 — Full CSIR NET Pattern (145 Questions)"></label>
+      <label>Description<input id="gb-description" placeholder="Real CSIR NET pattern: Part A 20 …"></label>
+      <div class="gb-settings">
+        <label>Duration (minutes)<input id="gb-duration" type="number" min="1" max="180" value="180"></label>
+        <div class="gb-part-setting"><strong>Part A</strong>
+          <label>Attempt<input id="gb-attempt-A" type="number" min="1" max="20" value="15"></label>
+          <label>Marks<input id="gb-marks-A" type="number" min="0.5" step="0.5" value="2"></label>
+          <label>Negative<input id="gb-negative-A" type="number" min="0" step="0.25" value="0.5"></label>
+        </div>
+        <div class="gb-part-setting"><strong>Part B</strong>
+          <label>Attempt<input id="gb-attempt-B" type="number" min="1" max="50" value="35"></label>
+          <label>Marks<input id="gb-marks-B" type="number" min="0.5" step="0.5" value="2"></label>
+          <label>Negative<input id="gb-negative-B" type="number" min="0" step="0.25" value="0.5"></label>
+        </div>
+        <div class="gb-part-setting"><strong>Part C</strong>
+          <label>Attempt<input id="gb-attempt-C" type="number" min="1" max="75" value="25"></label>
+          <label>Marks<input id="gb-marks-C" type="number" min="0.5" step="0.5" value="4"></label>
+          <label>Negative<input id="gb-negative-C" type="number" min="0" step="0.25" value="1"></label>
+        </div>
+      </div>
+      <p class="muted small" id="gb-maxmarks"></p>
+
+      <div class="gb-tabs" role="tablist" aria-label="Grand Mock parts">
+        <button type="button" class="gb-tab active" data-gb-part="A">Part A · <span id="gb-count-A">0/20</span></button>
+        <button type="button" class="gb-tab" data-gb-part="B">Part B · <span id="gb-count-B">0/50</span></button>
+        <button type="button" class="gb-tab" data-gb-part="C">Part C · <span id="gb-count-C">0/75</span></button>
+      </div>
+      <h3 class="admin-h" id="gb-part-title">Part A — General Aptitude (20 questions)</h3>
+
+      <div class="gb-grid">
+        <div class="gb-box">
+          <h4>📥 Bulk paste / import — questions for this Part</h4>
+          <p class="muted small">One block = 7 lines: question, 4 options, correct number (1–4), explanation. Leave a blank line between blocks. JSON also works.</p>
+          <textarea id="gb-bulk" rows="10" placeholder="Question line&#10;Option 1&#10;Option 2&#10;Option 3&#10;Option 4&#10;2&#10;Explanation line&#10;&#10;Next question…"></textarea>
+          <div class="admin-actions">
+            <button class="btn primary small" type="button" id="gb-bulk-append">➕ Add Pasted Questions</button>
+            <button class="btn ghost small" type="button" id="gb-bulk-replace">↻ Replace This Part</button>
+            <label class="btn ghost small gb-file">📂 File import (.xlsx/.csv/.json/.txt)<input type="file" id="gb-file" accept=".xlsx,.csv,.json,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json,text/plain" hidden></label>
+          </div>
+          <p class="form-msg" id="gb-bulk-msg" role="status"></p>
+        </div>
+
+        <form class="gb-box" id="gb-qform">
+          <h4 id="gb-qform-title">✍️ Add One Question</h4>
+          <label>Question<textarea id="gb-q-question" rows="3" required placeholder="Write the question…"></textarea></label>
+          <div class="gb-options">
+            <label>Option A<input id="gb-q-opt-0" required></label>
+            <label>Option B<input id="gb-q-opt-1" required></label>
+            <label>Option C<input id="gb-q-opt-2" required></label>
+            <label>Option D<input id="gb-q-opt-3" required></label>
+          </div>
+          <div class="form-row">
+            <label>Correct answer<select id="gb-q-answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+            <label>Unit (Part A = 0, B/C = 1–13)<input id="gb-q-unit" type="number" min="0" max="13" placeholder="—"></label>
+          </div>
+          <label>Topic<input id="gb-q-topic" placeholder="e.g. Cell Biology"></label>
+          <label>Explanation<textarea id="gb-q-explanation" rows="2" placeholder="Why this answer is correct…"></textarea></label>
+          <div class="admin-actions">
+            <button class="btn primary small" type="submit" id="gb-q-save">➕ Add Question</button>
+            <button class="btn ghost small" type="button" id="gb-q-cancel" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </div>
+
+      <h4 class="admin-h">Questions in This Part <span class="muted" id="gb-list-count"></span></h4>
+      <div id="gb-question-list"></div>
+
+      <div class="gb-validate" id="gb-validate" aria-live="polite"></div>
+      <div class="admin-actions gb-save-row">
+        <button class="btn primary" type="button" id="gb-save">💾 Save Grand Mock</button>
+        <button class="btn ghost" type="button" id="gb-export">⬇ Export JSON</button>
+        <button class="btn ghost" type="button" id="gb-clear-draft">Clear Draft</button>
+      </div>
+      <p class="form-msg" id="gb-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section class="view" id="view-exam">
+    <div class="exam-head card">
+      <div><h2 id="exam-title">Mock Test</h2><p class="muted" id="exam-meta"></p></div>
+      <div class="exam-head-side">
+        <div class="timer" id="exam-timer" aria-label="Time remaining">00:00</div>
+        <button class="btn primary exam-submit-top" id="exam-submit-top" type="button">✓ Submit Test</button>
+      </div>
+    </div>
+    <div class="exam-sections" id="exam-sections" role="tablist" aria-label="Exam parts"></div>
+    <div class="exam-layout">
+      <div class="card exam-main">
+        <div class="exam-progress"><span id="exam-progress-bar"></span></div>
+        <p class="muted" id="exam-qmeta"></p>
+        <h3 id="exam-question"></h3>
+        <div class="options" id="exam-options"></div>
+        <div class="exam-actions">
+          <button class="btn ghost" id="exam-prev" type="button">← Previous</button>
+          <button class="btn ghost" id="exam-mark" type="button">Mark for review</button>
+          <button class="btn ghost" id="exam-clear" type="button">Clear answer</button>
+          <button class="btn primary" id="exam-next" type="button">Save &amp; Next →</button>
+        </div>
+      </div>
+      <aside class="card palette-card">
+        <h3>Question Palette</h3>
+        <div class="palette" id="exam-palette"></div>
+        <div class="legend">
+          <span><i class="dot answered"></i>Answered</span>
+          <span><i class="dot current"></i>Current</span>
+          <span><i class="dot marked"></i>Marked</span>
+          <span><i class="dot skipped"></i>Not answered</span>
+        </div>
+        <p class="muted" id="exam-summary"></p>
+        <button class="btn primary wide" id="exam-submit" type="button">Submit Test</button>
+        <button class="btn ghost wide" id="exam-quit" type="button">Quit without submitting</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="view" id="view-result">
+    <div class="card result-hero">
+      <p class="eyebrow">Result</p>
+      <h2 id="result-title"></h2>
+      <div class="score-ring" id="result-ring"><strong id="result-score"></strong><span id="result-max"></span></div>
+      <div class="result-stats" id="result-stats"></div>
+      <div id="result-breakdown"></div>
+      <div class="hero-cta center">
+        <button class="btn primary" id="result-again" type="button">Attempt Again</button>
+        <button class="btn ghost" data-nav="more" data-more-target="results" type="button">My Results</button>
+        <button class="btn ghost" data-nav="mock" type="button">More Mocks</button>
+        <button class="btn ghost" id="result-share" type="button">📤 Share Result</button>
+      </div>
+    </div>
+    <div class="section-head"><h2>Answer key &amp; explanations</h2></div>
+    <div id="result-review"></div>
+  </section>
+</main>
+
+<!-- Always-visible submit bar during any exam (full / mini / grand) -->
+<div class="exam-submit-bar" id="exam-submit-bar" hidden role="region" aria-label="Submit test">
+  <span class="exam-bar-summary" id="exam-bar-summary">0 answered</span>
+  <button class="btn ghost exam-bar-quit" id="exam-quit-bar" type="button">Quit</button>
+  <button class="btn primary exam-bar-submit" id="exam-submit-sticky" type="button">✓ Submit Test</button>
+</div>
+
+<div class="modal-backdrop" id="submit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+  <div class="modal card"><h3 id="submit-modal-title">Submit test?</h3><div id="submit-summary"></div>
+  <div class="admin-actions"><button class="btn primary" id="submit-confirm" type="button">Yes, Submit</button>
+  <button class="btn ghost" id="submit-cancel" type="button">Review Answers</button></div></div>
+</div>
+<footer class="footer">
+  <img src="assets/logo.svg" alt="" width="34" height="34">
+  <p><strong>CSIR NET BY SHWETA</strong> · Life Science mock tests · Directed by Shweta Mishra</p>
+  <p class="muted small">Confirm the official pattern and dates with CSIR / NTA.</p>
+  <p class="footer-links"><button type="button" data-nav="more" data-more-target="guide">Exam Guide</button>·<button type="button" data-nav="more" data-more-target="syllabus">Syllabus</button>·<button type="button" data-nav="more" data-more-target="info">Information</button>·<button type="button" data-nav="more" data-more-target="privacy">Privacy</button></p>
+</footer>
+
+<nav class="bottomnav" aria-label="Primary mobile">
+  <button type="button" data-nav="home" class="nav-btn active"><span>⌂</span>Home</button>
+  <button type="button" data-nav="mock" class="nav-btn"><span>▦</span>Mock</button>
+  <button type="button" data-nav="mini" class="nav-btn"><span>▤</span>Mini Mock</button>
+  <button type="button" data-nav="more" class="nav-btn"><span>☰</span>More</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
