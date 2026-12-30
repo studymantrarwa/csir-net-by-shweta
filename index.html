@@ -17,6 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CSIR NET BY SHWETA","url":"https://csir-net-by-shweta.vercel.app/","description":"CSIR NET Life Science mock tests directed by Shweta Mishra"}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
+<script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -33,6 +34,11 @@
     <button type="button" data-nav="mini" class="nav-btn">Mini Mock</button>
     <button type="button" data-nav="more" class="nav-btn">More</button>
   </nav>
+  <div class="admin-top-actions" id="admin-top-actions" hidden>
+    <span class="role-pill">Admin Panel</span>
+    <a class="btn ghost small" href="/">← Student Site</a>
+    <button type="button" class="btn primary small" id="admin-top-logout" hidden>Logout</button>
+  </div>
 </header>
 
 <main id="app">
@@ -66,9 +72,15 @@
       </article>
       <article class="card choice-card">
         <span class="choice-tag">Revision</span>
-        <h3>Mere Bookmarks</h3>
+        <h3>My Bookmarks</h3>
         <p>Questions bookmarked during review will appear here — revise them before the exam.</p>
         <button class="btn ghost" data-nav="more" data-more-target="bookmarks">View Bookmarks</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag grand-tag">Leaderboard</span>
+        <h3>Top Students</h3>
+        <p>See the top ranks — overall and test-wise. Attempt a mock to enter the leaderboard.</p>
+        <button class="btn ghost" data-nav="more" data-more-target="leaderboard">View Leaderboard</button>
       </article>
     </div>
 
@@ -150,6 +162,7 @@
       <div class="more-group"><h3>My Account</h3>
         <button type="button" class="more-item" data-more="account" id="more-account-item"><span class="more-icon" id="more-account-icon">🔐</span><span><strong id="more-account-title">Login / Register</strong><small id="more-account-sub">Save results to your account</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-more="results"><span class="more-icon">🏆</span><span><strong>My Results</strong><small>Score, history and analysis</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="leaderboard"><span class="more-icon">🥇</span><span><strong>Leaderboard</strong><small>Top students and your rank</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-more="daily"><span class="more-icon">📅</span><span><strong>Daily Practice</strong><small>Today's 10 questions</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-more="bookmarks"><span class="more-icon">🔖</span><span><strong>My Bookmarks</strong><small>Saved questions for revision</small></span><span class="more-arrow">›</span></button>
       </div>
@@ -164,7 +177,7 @@
         <button type="button" class="more-item" data-more="privacy"><span class="more-icon">🛡️</span><span><strong>Privacy Policy</strong><small>How your data is stored</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group admin-group" id="admin-group" hidden><h3>Administration</h3>
-        <button type="button" class="more-item" data-more="admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Mock upload · participants · results</small></span><span class="more-arrow">›</span></button>
+        <a class="more-item" href="/admin" id="admin-tab"><span class="more-icon">🛠️</span><span><strong>Admin Panel</strong><small>Open the separate admin page — mock upload · participants · results</small></span><span class="more-arrow">›</span></a>
       </div>
     </div>
 
@@ -214,6 +227,22 @@
       <div class="card">
         <div id="results-analysis"></div>
         <div id="results-list"><p class="muted">No attempts yet. Start a mock test to see your first result.</p></div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="more-panel" id="more-leaderboard">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>🥇 Leaderboard</h2></div>
+      <div class="card">
+        <p class="muted small" id="lb-note">Overall rank is based on the average of your best score % in each test you attempt.</p>
+        <div class="list-tools lb-tools">
+          <select id="lb-test" aria-label="Choose leaderboard">
+            <option value="">🏆 Overall Leaderboard (all tests)</option>
+          </select>
+          <button class="btn ghost small" type="button" id="lb-refresh">↻ Refresh</button>
+        </div>
+        <div id="lb-me"></div>
+        <div id="lb-list"><p class="muted">Loading leaderboard…</p></div>
       </div>
     </div>
 
@@ -299,37 +328,44 @@
     <!-- Admin Panel (admin role only) -->
     <div class="more-panel" id="more-admin">
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Admin Panel</h2></div>
-      <div class="card">
-        <p class="muted" id="admin-summary">Loading…</p>
-        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-          <button type="button" class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
-          <button type="button" class="admin-tab" data-admin-tab="tests">Tests</button>
-          <button type="button" class="admin-tab" data-admin-tab="users">Participants</button>
-          <button type="button" class="admin-tab" data-admin-tab="results">Results</button>
+      <div class="card admin-card">
+        <div class="admin-headband">
+          <div>
+            <strong>🛠️ Admin Panel</strong>
+            <p class="muted" id="admin-summary">Loading…</p>
+          </div>
           <button type="button" class="btn ghost small admin-refresh" id="admin-refresh">↻ Refresh</button>
         </div>
-        <p class="muted small admin-help"><strong>Tests</strong> upload a mock (Excel / new test) · <strong>Participants</strong> name, email, mobile number and attempts · <strong>Results</strong> scores and reviews.</p>
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab active" data-admin-tab="dashboard"><span class="admin-tab-icon">🏠</span><span><strong>Dashboard</strong><small>Overview and numbers</small></span></button>
+          <button type="button" class="admin-tab" data-admin-tab="tests"><span class="admin-tab-icon">📝</span><span><strong>Mock Tests</strong><small>Upload · edit · delete</small></span></button>
+          <button type="button" class="admin-tab" data-admin-tab="users"><span class="admin-tab-icon">👥</span><span><strong>Participants</strong><small>Name · email · mobile</small></span></button>
+          <button type="button" class="admin-tab" data-admin-tab="results"><span class="admin-tab-icon">🏆</span><span><strong>Results</strong><small>Scores and reviews</small></span></button>
+        </div>
 
         <div class="admin-pane active" id="admin-pane-dashboard">
+          <h4 class="admin-h">Quick Actions</h4>
           <div class="admin-quick">
-            <button class="btn primary" type="button" data-admin-goto="excel">📊 Upload Mock from Excel</button>
-            <button class="btn ghost" type="button" data-admin-goto="new">+ New Mock Test</button>
-            <button class="btn ghost" type="button" data-admin-goto="grand">+ Long / Grand Test (145 Q)</button>
-            <button class="btn ghost" type="button" data-admin-goto="participants">👥 View Participants</button>
+            <button class="btn primary admin-quick-btn" type="button" data-admin-goto="excel"><strong>📊 Upload Mock from Excel</strong><small>Questions from an .xlsx / .csv file</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="new"><strong>➕ New Mock Test</strong><small>Type or paste the questions</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="grand"><strong>🏆 Long / Grand Test</strong><small>Full paper — 145 questions</small></button>
+            <button class="btn ghost admin-quick-btn" type="button" data-admin-goto="participants"><strong>👥 View Participants</strong><small>Students, mobile numbers, attempts</small></button>
           </div>
+          <h4 class="admin-h">Platform Numbers</h4>
           <div class="admin-stats" id="admin-stats"><p class="muted">Loading stats…</p></div>
           <details class="admin-fold"><summary>Attempts — last 7 days</summary>
             <div class="admin-bars" id="admin-daily"></div></details>
           <details class="admin-fold" open><summary>Participants in each test (most first)</summary>
             <div id="admin-top-tests"><p class="muted">—</p></div></details>
-          <details class="admin-fold" open><summary>Recent results</summary>
+          <details class="admin-fold"><summary>Recent results</summary>
             <div id="admin-recent-results"><p class="muted">—</p></div></details>
-          <details class="admin-fold" open><summary>Newest participants</summary>
+          <details class="admin-fold"><summary>Newest participants</summary>
             <div id="admin-recent-users"><p class="muted">—</p></div></details>
         </div>
 
         <div class="admin-pane" id="admin-pane-users">
-          <h4 class="admin-h">Participants</h4>
+          <h4 class="admin-h">👥 Participants</h4>
+          <p class="muted small">Every registered student with email, mobile number and attempts. Tap <strong>View</strong> for full detail.</p>
           <p class="muted small" id="admin-participants-count">Loading participants…</p>
           <div class="admin-filters">
             <input type="search" id="admin-user-search" placeholder="Search name, email or mobile number…" aria-label="Search participants">
@@ -342,6 +378,8 @@
         </div>
 
         <div class="admin-pane" id="admin-pane-results">
+          <h4 class="admin-h">🏆 Results</h4>
+          <p class="muted small">Every submitted attempt with score. Tap <strong>Review</strong> to see the student's answers.</p>
           <div class="admin-filters">
             <input type="search" id="admin-result-search" placeholder="Search student, email or test…" aria-label="Search results">
             <select id="admin-result-test" aria-label="Filter by test"><option value="">All tests</option></select>
@@ -356,12 +394,12 @@
         </div>
 
         <div class="admin-pane" id="admin-pane-tests">
-          <h4 class="admin-h">Upload / Add a Mock Test</h4>
+          <h4 class="admin-h">1️⃣ Add a New Mock Test</h4>
+          <p class="muted small">Choose one way: upload questions from Excel below, type a new mock, or build a full 145-question paper.</p>
           <div class="admin-actions">
-            <button class="btn primary" type="button" id="admin-new-test">+ New Mock Test</button>
-            <button class="btn grand-btn" type="button" id="admin-new-grand">+ New Long / Grand Test (145 Q)</button>
+            <button class="btn primary" type="button" id="admin-new-test">➕ New Mock Test (type questions)</button>
+            <button class="btn grand-btn" type="button" id="admin-new-grand">🏆 New Long / Grand Test (145 Q)</button>
           </div>
-          <p class="muted small">Editing a Long/Grand test (145 Q) opens the builder.</p>
 
           <div class="gb-box xl-box" id="xl-import-box">
             <h4>📊 Upload Questions from Excel</h4>
@@ -423,8 +461,9 @@
               <option value="practice">Full Practice</option><option value="mini">Mini Mock</option>
             </select>
           </div>
+          <h4 class="admin-h">2️⃣ Your Mock Tests — Edit / Delete</h4>
+          <p class="muted small">Editing a Long/Grand test (145 Q) opens the builder.</p>
           <p class="muted small" id="admin-tests-count"></p>
-          <h4 class="admin-h">Tests</h4>
           <div id="admin-tests-list"><p class="muted">Loading tests…</p></div>
           <form id="admin-test-form" hidden>
             <h4 class="admin-h" id="admin-form-title">Edit Test</h4>
@@ -461,7 +500,7 @@
         <h4>What stays on your device</h4>
         <p>Without logging in, results stay only on this device.</p>
         <h4>How data is used</h4>
-        <p>Data is used only for your account and results. Personal data is never sold or used for advertising.</p>
+        <p>Data is used only for your account and results. Personal data is never sold or used for advertising. On the Leaderboard, only your name and scores are shown — your email and mobile number are never shown to other students.</p>
         <h4>Sessions</h4>
         <p>After login, a session token stays in your browser; logging out removes it.</p>
         <h4>Your choices</h4>
