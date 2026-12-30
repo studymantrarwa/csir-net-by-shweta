@@ -694,6 +694,24 @@
   <div class="admin-actions"><button class="btn primary" id="submit-confirm" type="button">Yes, Submit</button>
   <button class="btn ghost" id="submit-cancel" type="button">Review Answers</button></div></div>
 </div>
+<div class="modal-backdrop" id="reset-password-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+  <form class="modal card" id="reset-password-form">
+    <h3 id="reset-password-title">Reset Password</h3>
+    <p class="muted" id="reset-password-target"></p>
+    <label>New Password
+      <input type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters">
+    </label>
+    <label>Confirm New Password
+      <input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Type the same password again">
+    </label>
+    <p class="muted small">Use a strong password with letters, numbers and a symbol. After saving, this user will be logged out everywhere and must log in with the new password.</p>
+    <p class="form-msg" id="reset-password-msg" role="status" aria-live="polite"></p>
+    <div class="admin-actions">
+      <button class="btn primary" id="reset-password-submit" type="submit">Set New Password</button>
+      <button class="btn ghost" id="reset-password-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+</div>
 <footer class="footer">
   <img src="assets/logo.svg" alt="" width="34" height="34">
   <p><strong>CSIR NET BY SHWETA</strong> · Life Science mock tests · Directed by Shweta Mishra</p>
@@ -709,6 +727,6 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/app.js?v=20261230g" defer></script>
+<script src="js/app.js?v=20261230h" defer></script>
 </body>
 </html>
