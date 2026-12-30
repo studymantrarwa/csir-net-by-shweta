@@ -86,7 +86,7 @@ async function loadData(){
       fetch("data/grand-mocks.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
       fetch("data/grand-mock-3.json").then(r=>r.ok?r.json():null).catch(()=>null),
       fetch("data/new-mocks-10.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
-      fetch("data/mini-mocks-set2.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch("data/mini-mocks-set2.json?v=20261230g").then(r=>r.ok?r.json():[]).catch(()=>[]),
       fetch("data/long-pyq.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
     ]).then(([g,g3,full,mini2,longPyq])=>[...(Array.isArray(g)?g:(g.tests||[])),...(g3?[g3]:[]),...(Array.isArray(full)?full:[]),...(Array.isArray(mini2)?mini2:[]),...(Array.isArray(longPyq)?longPyq:[])]),
     api("/api/tests",{},20000),
