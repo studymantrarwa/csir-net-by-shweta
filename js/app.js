@@ -774,6 +774,8 @@ document.addEventListener("click",e=>{
   if(go){
     const where=go.dataset.adminGoto;
     if(where==="participants"){showAdminTab("users");return}
+    if(where==="results"){showAdminTab("results");return}
+    if(where==="tests"){showAdminTab("tests");return}
     showAdminTab("tests");
     if(where==="excel")setTimeout(()=>$("#xl-import-box")?.scrollIntoView({behavior:"smooth",block:"start"}),60);
     else if(where==="new"){openAdminForm(null);setTimeout(()=>$("#admin-test-form")?.scrollIntoView({behavior:"smooth",block:"start"}),60)}
@@ -783,7 +785,7 @@ document.addEventListener("click",e=>{
 const errBox=(msg)=>`<p class="form-msg err">${esc(msg)}</p><button class="btn ghost small" type="button" onclick="renderAdmin()">↻ Try Again</button>`;
 const safeRender=fn=>{try{fn()}catch(e){console.error("Admin render error",e)}};
 function adminSetAll(html){
-  ["#admin-stats","#admin-daily","#admin-top-tests","#admin-recent-results","#admin-recent-users",
+  ["#admin-stats","#admin-week","#admin-daily","#admin-top-tests","#admin-recent-results","#admin-student-list",
    "#admin-users-list","#admin-results-list"].forEach(s=>{const el=$(s);if(el)el.innerHTML=html});
 }
 async function renderAdmin(){
@@ -800,6 +802,7 @@ async function renderAdmin(){
     $("#admin-summary").textContent=msg;
     adminSetAll('<p class="form-msg err">'+esc(msg)+'</p>');
     const pc=$("#admin-participants-count");if(pc)pc.textContent=msg;
+    const sc=$("#admin-student-list-count");if(sc)sc.textContent=msg;
     const rc=$("#admin-results-count");if(rc)rc.textContent=msg;
     safeRender(renderAdminTests);
     return;
@@ -811,34 +814,50 @@ async function renderAdmin(){
     api("/api/admin-overview",{},30000),api("/api/admin-users",{},30000),api("/api/admin-results",{},30000)]);
   /* Users — sabse zaroori, alag se */
   if(uR.status==="fulfilled"){adminData.users=uR.value.users||[];safeRender(renderAdminUsers)}
-  else $("#admin-users-list").innerHTML=errBox("Participants could not be loaded: "+uR.reason.message);
+  else{const m=errBox("Students could not be loaded: "+uR.reason.message);
+    $("#admin-users-list").innerHTML=m;$("#admin-student-list").innerHTML=m;
+    const sc=$("#admin-student-list-count");if(sc)sc.textContent="Student list could not be loaded.";}
   if(rR.status==="fulfilled"){adminData.results=rR.value.results||[];adminData.loaded=true;safeRender(renderAdminResults);safeRender(renderAdminTests)}
   else $("#admin-results-list").innerHTML=errBox("Results could not be loaded: "+rR.reason.message);
   if(ovR.status==="fulfilled"){
     const ov=ovR.value;adminData.overview=ov;const s=ov.stats;
-    $("#admin-summary").textContent=`${tests.length} mock tests · ${s.totalParticipants??s.students} participants · ${s.activeParticipants??s.activeStudents} have attempted a test · ${s.submittedAttempts} submitted attempts.`;
-    const cards=[["👥 Total Participants",s.totalParticipants??s.students],
-      ["✍️ Students Who Attempted",s.activeParticipants??s.activeStudents],
-      ["📄 Submitted Attempts",s.submittedAttempts],["📝 Mock Tests Live",tests.length],
-      ["🆕 New Participants (7 days)",s.newUsers7d],["📈 Attempts (7 days)",s.attempts7d],
-      ["🎯 Average Score",s.avgPercent+"%"],["📱 Mobile Numbers Saved",s.participantsWithPhone??0]];
-    $("#admin-stats").innerHTML=cards.map(c=>`<div class="admin-stat"><strong>${esc(c[1])}</strong><span>${esc(c[0])}</span></div>`).join("");
+    const num=n=>Number(n||0).toLocaleString("en-IN");
+    const totalStudents=s.totalParticipants??s.students, attemptedStudents=s.activeParticipants??s.activeStudents;
+    $("#admin-summary").textContent=`${num(totalStudents)} students are registered. ${num(attemptedStudents)} of them have given at least one test. In total, ${num(s.submittedAttempts)} tests have been submitted.`;
+    /* Har box: bada number + saaf naam + ek line me matlab; tap karne par poori list */
+    const statCard=(icon,value,label,meaning,goto)=>`
+      <button type="button" class="admin-stat" data-admin-goto="${goto}">
+        <strong>${esc(value)}</strong>
+        <span class="admin-stat-label">${icon} ${esc(label)}</span>
+        <small>${esc(meaning)}</small>
+      </button>`;
+    $("#admin-stats").innerHTML=[
+      statCard("👥",num(totalStudents),"Total Students","All students registered on the site","participants"),
+      statCard("✍️",num(attemptedStudents),"Students Who Gave a Test","Students who submitted at least one test","participants"),
+      statCard("📄",num(s.submittedAttempts),"Tests Submitted","Total attempts submitted by all students","results"),
+      statCard("📝",num(tests.length),"Mock Tests Live","Tests students can attempt right now","tests"),
+    ].join("");
+    $("#admin-week").innerHTML=[
+      statCard("🆕",num(s.newUsers7d),"New Students","Joined in the last 7 days","participants"),
+      statCard("📈",num(s.attempts7d),"Tests Submitted","Submitted in the last 7 days","results"),
+      statCard("🎯",s.avgPercent+"%","Average Score","Average of all submitted tests","results"),
+      statCard("📱",num(s.participantsWithPhone??0),"Mobile Numbers Saved","Students who gave their mobile number","participants"),
+    ].join("");
     const maxDay=Math.max(1,...ov.dailyAttempts.map(d=>d.count));
+    const dayName=iso=>{const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})};
     $("#admin-daily").innerHTML=ov.dailyAttempts.map(d=>`
-      <div class="admin-bar-row"><span>${esc(d.date.slice(5))}</span>
-      <div class="admin-bar"><i style="width:${d.count/maxDay*100}%"></i></div><strong>${d.count}</strong></div>`).join("");
-    $("#admin-top-tests").innerHTML=ov.topTests.length?ov.topTests.map(t=>`
-      <div class="result-row"><div><strong>${esc(t.title)}</strong><br><span class="muted">👥 ${t.participants??"—"} participant(s) · ${t.attempts} attempt(s) · average ${t.avgPercent}%</span></div></div>`).join("")
-      :'<p class="muted">No attempts yet.</p>';
-    $("#admin-recent-results").innerHTML=ov.recentResults.length?ov.recentResults.map(resultRow).join(""):'<p class="muted">No results yet.</p>';
-    $("#admin-recent-users").innerHTML=ov.recentUsers.length?ov.recentUsers.map(x=>`
-      <div class="result-row"><div><strong>${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
-      <span class="muted">📧 ${esc(x.email)} · ${phoneText(x)} · joined ${fmtDate(x.createdAt)}</span></div>
-      <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View</button></div>`).join("")
-      :'<p class="muted">No participants yet.</p>';
+      <div class="admin-bar-row"><span>${esc(dayName(d.date))}</span>
+      <div class="admin-bar"><i style="width:${d.count/maxDay*100}%"></i></div>
+      <strong>${d.count}</strong><small>${d.count===1?"test":"tests"}</small></div>`).join("");
+    $("#admin-top-tests").innerHTML=ov.topTests.length?ov.topTests.slice(0,5).map((t,i)=>`
+      <div class="result-row"><div><strong>${i+1}. ${esc(t.title)}</strong><br>
+      <span class="muted">👥 ${num(t.participants??0)} students gave this test · ${num(t.attempts)} times submitted · average score ${t.avgPercent}%</span></div></div>`).join("")
+      :'<p class="muted">No student has submitted a test yet. When they do, the most popular tests will show here.</p>';
+    $("#admin-recent-results").innerHTML=ov.recentResults.length?ov.recentResults.slice(0,5).map(resultRow).join("")
+      :'<p class="muted">No results yet. When a student submits a test, the result will show here.</p>';
   }else{
     $("#admin-summary").textContent="Dashboard stats could not be loaded ("+ovR.reason.message+") — check the Participants/Results tabs separately.";
-    ["#admin-stats","#admin-daily","#admin-top-tests","#admin-recent-results","#admin-recent-users"]
+    ["#admin-stats","#admin-week","#admin-daily","#admin-top-tests","#admin-recent-results"]
       .forEach(s=>{const el=$(s);if(el)el.innerHTML=errBox(ovR.reason.message)});
   }
   safeRender(renderAdminTests);
@@ -847,12 +866,90 @@ async function renderAdmin(){
   sel.value=cur;
 }
 function resultRow(x){
-  return `<div class="result-row"><div><strong>${esc(x.title)}</strong><br>
-    <span class="muted">${esc(x.userName||"")} · ${esc(x.userEmail||"")}${x.userPhone?" · 📱 "+esc(x.userPhone):""} · ${fmtDate(x.submittedAt)} · ${x.correct} correct · ${x.wrong} wrong · ${x.skipped} skipped · ${x.percent??pctOf(x)}%</span></div>
-    <span class="score-pill">${x.score} / ${x.max}</span>
-    <button class="btn ghost small" type="button" data-admin-result="${esc(x.id)}">Answer Review</button></div>`;
+  const pct=x.percent??pctOf(x);
+  const initial=esc(((x.userName||"?").trim()[0]||"?").toUpperCase());
+  return `<article class="result-card">
+    <div class="result-card-head">
+      <div class="result-student">
+        <span class="result-avatar" aria-hidden="true">${initial}</span>
+        <div class="result-student-text">
+          <strong>${esc(x.userName||"Student")}</strong>
+          <span>${esc(x.userEmail||"")}${x.userPhone?" · 📱 "+esc(x.userPhone):""}</span>
+        </div>
+      </div>
+      <div class="result-score-box">
+        <span class="result-score-label">Score</span>
+        <strong>${x.score} / ${x.max}</strong>
+        <span class="result-percent">${pct}%</span>
+      </div>
+    </div>
+    <div class="result-test-line">
+      <span class="result-field-label">Test</span>
+      <strong>${esc(x.title)}</strong>
+    </div>
+    <div class="result-meta-grid">
+      <div><span>✅ Correct</span><strong>${x.correct}</strong></div>
+      <div><span>❌ Wrong</span><strong>${x.wrong}</strong></div>
+      <div><span>⏭️ Skipped</span><strong>${x.skipped}</strong></div>
+      <div class="result-date-box"><span>🕐 Submitted</span><strong>${fmtDate(x.submittedAt)}</strong></div>
+    </div>
+    <div class="result-card-foot">
+      <button class="btn ghost small" type="button" data-admin-result="${esc(x.id)}">Answer Review →</button>
+    </div>
+  </article>`;
+}
+/* Har student alag saaf card: naam, email, mobile, kitne test diye */
+function studentCard(x,i,showRoleActions){
+  const initial=esc(((x.name||"?").trim()[0]||"?").toUpperCase());
+  const roleBtn=!showRoleActions?"":x.envAdmin?'<span class="muted small">Permanent admin</span>':
+    x.role==="admin"
+      ?`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="student">Remove Admin</button>`
+      :`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="admin">Make Admin</button>`;
+  return `<article class="result-card student-card">
+    <div class="result-card-head">
+      <div class="result-student">
+        <span class="result-avatar" aria-hidden="true">${initial}</span>
+        <div class="result-student-text">
+          <strong>${i+1}. ${esc(x.name||"Student")}</strong>${x.role==="admin"?' <span class="role-pill">Admin</span>':""}
+          <span>📧 ${esc(x.email||"")}</span>
+          <span>${phoneText(x)}</span>
+        </div>
+      </div>
+      <div class="result-score-box">
+        <span class="result-score-label">Tests Given</span>
+        <strong>${x.attempts??0}</strong>
+      </div>
+    </div>
+    <div class="result-meta-grid">
+      <div><span>▶️ Started</span><strong>${x.started??0}</strong></div>
+      <div><span>🎯 Average Score</span><strong>${x.avgPercent==null?"—":x.avgPercent+"%"}</strong></div>
+      <div><span>🏆 Best Score</span><strong>${x.bestPercent==null?"—":x.bestPercent+"%"}</strong></div>
+      <div class="result-date-box"><span>🕐 Joined</span><strong>${fmtDate(x.createdAt)}</strong></div>
+    </div>
+    <p class="muted small student-last">${x.lastAttemptAt?"Last test: "+esc(x.lastTestTitle||"")+" · "+fmtDate(x.lastAttemptAt):"No test attempted yet."}</p>
+    <div class="result-card-foot student-card-foot">
+      ${roleBtn}
+      <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View Detail</button>
+    </div>
+  </article>`;
+}
+/* Dashboard par poori student list — overview fail ho tab bhi ye dikhti hai */
+function renderDashboardStudents(){
+  const box=$("#admin-student-list"),count=$("#admin-student-list-count");
+  if(!box)return;
+  const students=adminData.users.filter(x=>x.role!=="admin");
+  const attempted=students.filter(x=>x.attempts>0).length;
+  const withPhone=students.filter(x=>x.phone).length;
+  if(count)count.textContent=students.length
+    ?students.length+" student(s) registered · "+attempted+" gave at least one test · "+withPhone+" gave a mobile number"
+    :"No students registered yet.";
+  box.innerHTML=students.length
+    ?students.slice(0,100).map((x,i)=>studentCard(x,i,false)).join("")+
+      (students.length>100?'<p class="muted small">Showing first 100 students. Use Search / Filter Students for the full list.</p>':"")
+    :'<p class="muted">No students yet. When a student registers, their name, email, mobile number and tests given will show here.</p>';
 }
 function renderAdminUsers(){
+  safeRender(renderDashboardStudents);
   const q=($("#admin-user-search").value||"").toLowerCase(),role=$("#admin-user-role").value;
   const rows=adminData.users.filter(x=>(!q||((x.name||"")+" "+(x.email||"")+" "+(x.phone||"")).toLowerCase().includes(q))&&(!role||x.role===role));
   const students=adminData.users.filter(x=>x.role!=="admin").length;
@@ -862,19 +959,8 @@ function renderAdminUsers(){
   if(head)head.textContent=adminData.users.length
     ?`Total participants: ${students} · attempted a test: ${attempted} · mobile number given: ${withPhone} · showing ${rows.length} of ${adminData.users.length}`
     :"No participants yet.";
-  $("#admin-users-list").innerHTML=(rows.length?rows.map((x,i)=>`
-    <div class="result-row"><div><strong>${i+1}. ${esc(x.name)}</strong> ${x.role==="admin"?'<span class="role-pill">Admin</span>':""}<br>
-    <span class="muted">📧 ${esc(x.email)}<br>${phoneText(x)}<br>
-    ${x.attempts} submitted · ${x.started??0} started · avg ${x.avgPercent==null?"—":x.avgPercent+"%"} · best ${x.bestPercent==null?"—":x.bestPercent+"%"} · accuracy ${x.accuracy==null?"—":x.accuracy+"%"}<br>
-    Joined ${fmtDate(x.createdAt)}${x.lastAttemptAt?" · last: "+esc(x.lastTestTitle||"")+" · "+fmtDate(x.lastAttemptAt):" · no test attempted yet"}</span></div>
-    <div class="admin-row-actions">
-      <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View Detail</button>
-      ${x.envAdmin?'<span class="muted small">Permanent admin</span>':
-        x.role==="admin"
-          ?`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="student">Remove Admin</button>`
-          :`<button class="btn ghost small" type="button" data-admin-role="${esc(x.id)}" data-role="admin">Make Admin</button>`}
-    </div></div>`).join("")
-    :'<p class="muted">No participants found. When students register, they will appear here with their name, email and mobile number.</p>');
+  $("#admin-users-list").innerHTML=rows.length?rows.map((x,i)=>studentCard(x,i,true)).join("")
+    :'<p class="muted">No participants found. When students register, they will appear here with their name, email and mobile number.</p>';
 }
 function renderAdminResults(){
   const q=($("#admin-result-search").value||"").toLowerCase(),tid=$("#admin-result-test").value,sort=$("#admin-result-sort").value;
