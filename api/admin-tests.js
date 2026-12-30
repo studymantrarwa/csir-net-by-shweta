@@ -46,11 +46,11 @@ module.exports = handler(["GET", "POST", "PUT", "DELETE"], async (req, res) => {
   // already used, so the new test gets a stable, readable id.
   const wantedId = String(b.id || "").trim();
   if (wantedId && !/^[a-z0-9][a-z0-9-]{2,60}$/.test(wantedId))
-    return send(res, 400, { error: "Test id sirf chhote akshar, number aur hyphen me hona chahiye." });
+    return send(res, 400, { error: "Test id may contain only lowercase letters, numbers and hyphens." });
   if (wantedId && /^(grand-[12]|full-[1-6]|mini-([1-9]|1[0-3]))$/.test(wantedId))
-    return send(res, 409, { error: "Ye id seed test ki hai — naya Grand Mock banane par nayi id milegi, seed edit karne ke liye Edit use karo." });
+    return send(res, 409, { error: "This id belongs to a seed test — creating a new Grand Mock gives a new id; use Edit to change a seed test." });
   if (wantedId && tests.some((t) => t.id === wantedId && !t.deleted))
-    return send(res, 409, { error: "Is id ka test pehle se hai: " + wantedId });
+    return send(res, 409, { error: "A test with this id already exists: " + wantedId });
   const { test, error } = normalizeTest({ ...b, id: wantedId || undefined }, null);
   if (error) return send(res, 400, { error });
   test.createdBy = admin.id;

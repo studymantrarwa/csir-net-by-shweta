@@ -238,11 +238,11 @@ function normalizeTest(b, existing) {
       const marks = g.marks === undefined ? def.marks : Number(g.marks);
       const negative = g.negative === undefined ? def.negative : Number(g.negative);
       if (!Number.isInteger(attempt) || attempt < 1 || attempt > def.total)
-        return { error: "Part " + def.key + " attempt limit 1–" + def.total + " ke beech hona chahiye." };
+        return { error: "Part " + def.key + " attempt limit must be between 1 and " + def.total + "." };
       if (!Number.isFinite(marks) || marks <= 0 || marks > 20)
-        return { error: "Part " + def.key + " marks sahi daalo (0 se zyada)." };
+        return { error: "Part " + def.key + " marks must be greater than 0." };
       if (!Number.isFinite(negative) || negative < 0 || negative > marks)
-        return { error: "Part " + def.key + " negative marking 0 se marks ke beech honi chahiye." };
+        return { error: "Part " + def.key + " negative marking must be between 0 and the marks." };
       grandSections.push({
         key: def.key,
         title: String(g.title || def.title).trim().slice(0, 80) || def.title,
@@ -253,12 +253,12 @@ function normalizeTest(b, existing) {
     for (let i = 0; i < b.questions.length; i++) {
       const k = String(b.questions[i].part || "").trim().toUpperCase();
       if (!counts.hasOwnProperty(k))
-        return { error: "Grand Mock question " + (i + 1) + " ka Part A, B ya C hona chahiye." };
+        return { error: "Grand Mock question " + (i + 1) + " must have Part A, B or C." };
       counts[k]++;
     }
     const bad = GRAND_PARTS.filter((d) => counts[d.key] !== d.total);
     if (bad.length)
-      return { error: "Grand Mock me Part A 20, Part B 50, Part C 75 questions chahiye. Abhi: " +
+      return { error: "Grand Mock needs Part A 20, Part B 50 and Part C 75 questions. Currently: " +
         GRAND_PARTS.map((d) => "Part " + d.key + " " + counts[d.key] + "/" + d.total).join(", ") + "." };
     grandMaxMarks = Math.round(grandSections.reduce((n, s) => n + s.attemptLimit * s.marks, 0) * 100) / 100;
     sections = grandSections;
