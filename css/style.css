@@ -367,3 +367,10 @@ body.exam-active .toast{bottom:100px}
 .xl-table th{background:#eef4fd;color:var(--blue-dark);white-space:nowrap}
 .xl-table tr:last-child td{border-bottom:0}
 @media (max-width:680px){.xl-box{padding:14px}.xl-format span{font-size:12px}}
+
+/* Daily Practice + bookmarks */
+.option.right{border-color:#1a9e6b;background:#e7f8ef}
+.option.chosen-wrong{border-color:#d64545;background:#fdecec}
+.option:disabled{cursor:default;opacity:.92}
+#daily-list .review-card,#bookmarks-list .review-card{margin-bottom:14px}
+#home-resume .choice-card{margin-bottom:6px}
