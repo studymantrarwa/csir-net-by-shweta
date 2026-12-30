@@ -1,0 +1,2649 @@
+{
+  "id": "grand-3",
+  "type": "full",
+  "grand": true,
+  "title": "Grand Mock 3 — Full CSIR NET Pattern (145 Questions)",
+  "description": "Real CSIR NET pattern: Part A 20 General Aptitude (attempt any 15, +2 / -0.5), Part B 50 Subject (attempt any 35, +2 / -0.5), Part C 75 Subject Analytical (attempt any 25, +4 / -1). 200 marks, 3 hours.",
+  "durationMinutes": 180,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "maxMarks": 200,
+  "sections": [
+    {
+      "key": "A",
+      "title": "Part A — General Aptitude",
+      "total": 20,
+      "attemptLimit": 15,
+      "marks": 2,
+      "negative": 0.5
+    },
+    {
+      "key": "B",
+      "title": "Part B — Subject (Core Concepts)",
+      "total": 50,
+      "attemptLimit": 35,
+      "marks": 2,
+      "negative": 0.5
+    },
+    {
+      "key": "C",
+      "title": "Part C — Subject (Analytical / Application)",
+      "total": 75,
+      "attemptLimit": 25,
+      "marks": 4,
+      "negative": 1
+    }
+  ],
+  "questions": [
+    {
+      "answer": 1,
+      "explanation": "72 km/h = 72 x 5/18 = 20 m/s. Time to pass the pole = train length / speed = 240 / 20 = 12 seconds.",
+      "id": "grand-3-a01",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "10 seconds",
+        "12 seconds",
+        "15 seconds",
+        "20 seconds"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A train 240 m long is running at 72 km/h. How long will it take to pass a stationary pole?",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 2,
+      "explanation": "If the original number is x, then 1.25x = 500, so x = 500 / 1.25 = 400.",
+      "id": "grand-3-a02",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "375",
+        "425",
+        "400",
+        "450"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A number increased by 25% becomes 500. The original number is:",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 0,
+      "explanation": "Adding the equations gives 2x = 22, so x = 11 and y = 6. Hence xy = 11 x 6 = 66.",
+      "id": "grand-3-a03",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "66",
+        "60",
+        "72",
+        "85"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "If x + y = 17 and x - y = 5, then the value of xy is:",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 2,
+      "explanation": "Each term is obtained by doubling the previous term and adding 1: 95 x 2 + 1 = 191.",
+      "id": "grand-3-a04",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "143",
+        "167",
+        "191",
+        "207"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "What is the next number in the series 5, 11, 23, 47, 95, ... ?",
+      "topic": "Series",
+      "unit": 0
+    },
+    {
+      "answer": 3,
+      "explanation": "The terms are cubes: 1^3, 2^3, 3^3 and 4^3. The next term is 5^3 = 125.",
+      "id": "grand-3-a05",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "100",
+        "121",
+        "144",
+        "125"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "What is the next number in the series 1, 8, 27, 64, ... ?",
+      "topic": "Series",
+      "unit": 0
+    },
+    {
+      "answer": 0,
+      "explanation": "Shifting each letter two places forward gives Q->S, U->W, I->K and Z->B (wrapping around), so QUIZ becomes SWKB.",
+      "id": "grand-3-a06",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "SWKB",
+        "SWKZ",
+        "QWKB",
+        "SVKB"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "In a code, EXAM is written as GZCO by shifting each letter two places forward. In the same code, QUIZ will be written as:",
+      "topic": "Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 1,
+      "explanation": "The eastward and northward displacements form a right triangle, so the distance is sqrt(8^2 + 6^2) = sqrt(100) = 10 km.",
+      "id": "grand-3-a07",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "12 km",
+        "10 km",
+        "14 km",
+        "7 km"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A cyclist rides 8 km east and then 6 km north. The straight-line distance from the starting point is:",
+      "topic": "Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 3,
+      "explanation": "A is the mother of C's father B, so A is C's paternal grandmother.",
+      "id": "grand-3-a08",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "Maternal grandmother",
+        "Mother",
+        "Aunt",
+        "Paternal grandmother"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A is the mother of B, and B is the father of C. How is A related to C?",
+      "topic": "Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 2,
+      "explanation": "In increasing order the values are 9, 12, 15, 18, 21 mm. The middle (third) value, 15 mm, is the median.",
+      "id": "grand-3-a09",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "12 mm",
+        "18 mm",
+        "15 mm",
+        "21 mm"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "Rainfall recorded on five days was 12 mm, 18 mm, 9 mm, 21 mm and 15 mm. The median daily rainfall is:",
+      "topic": "Data Interpretation",
+      "unit": 0
+    },
+    {
+      "answer": 1,
+      "explanation": "The ratio is 180 : 120, which simplifies on dividing both sides by 60 to 3 : 2.",
+      "id": "grand-3-a10",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "2 : 3",
+        "3 : 2",
+        "4 : 3",
+        "5 : 4"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A company's sales were 120 units in the first quarter and 180 units in the third quarter. The ratio of third-quarter sales to first-quarter sales is:",
+      "topic": "Data Interpretation",
+      "unit": 0
+    },
+    {
+      "answer": 0,
+      "explanation": "The prime faces are 2, 3 and 5, i.e. 3 favourable outcomes out of 6, so the probability is 3/6 = 1/2.",
+      "id": "grand-3-a11",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "1/2",
+        "1/3",
+        "2/3",
+        "5/6"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A fair die is rolled once. The probability of getting a prime number is:",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 2,
+      "explanation": "The work needs 15 x 12 = 180 worker-days. With 9 workers, the time needed is 180 / 9 = 20 days.",
+      "id": "grand-3-a12",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "18 days",
+        "24 days",
+        "20 days",
+        "15 days"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "If 15 workers can build a wall in 12 days, how many days will 9 workers take to build the same wall, working at the same rate?",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 3,
+      "explanation": "Apple, mango and banana are fruits, whereas carrot is a vegetable (a root), so carrot is the odd one out.",
+      "id": "grand-3-a13",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "Apple",
+        "Mango",
+        "Banana",
+        "Carrot"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "Which one is the odd one out: apple, mango, banana, carrot?",
+      "topic": "Verbal Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 1,
+      "explanation": "A thermometer measures temperature, and similarly a barometer measures (atmospheric) pressure.",
+      "id": "grand-3-a14",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "Humidity",
+        "Pressure",
+        "Rainfall",
+        "Wind speed"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "Thermometer : Temperature :: Barometer : ?",
+      "topic": "Verbal Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 0,
+      "explanation": "Small cubes with exactly two painted faces lie at the middle of each edge of the big cube. A cube has 12 edges, so there are 12 such small cubes.",
+      "id": "grand-3-a15",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "12",
+        "8",
+        "16",
+        "6"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A solid cube is painted on all its faces and then cut into 27 equal small cubes. How many small cubes have exactly two faces painted?",
+      "topic": "Spatial Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 2,
+      "explanation": "Reflection in the y-axis changes the sign of the x-coordinate only, so (2, 3) becomes (-2, 3).",
+      "id": "grand-3-a16",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "(2, -3)",
+        "(-2, -3)",
+        "(-2, 3)",
+        "(3, 2)"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "The point (2, 3) is reflected in the y-axis. The coordinates of its image are:",
+      "topic": "Spatial Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 1,
+      "explanation": "The pets that are cats cannot be dogs, since no cats are dogs. Therefore some pets are not dogs.",
+      "id": "grand-3-a17",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "All pets are dogs",
+        "Some pets are not dogs",
+        "No pets are dogs",
+        "All cats are pets"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "Statements: No cats are dogs. Some pets are cats. Which conclusion must be true?",
+      "topic": "Reasoning",
+      "unit": 0
+    },
+    {
+      "answer": 3,
+      "explanation": "Speed in still water is the average of downstream and upstream speeds: (18 + 10) / 2 = 14 km/h.",
+      "id": "grand-3-a18",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "12 km/h",
+        "28 km/h",
+        "16 km/h",
+        "14 km/h"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A boat travels downstream at 18 km/h and upstream at 10 km/h. The speed of the boat in still water is:",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 0,
+      "explanation": "Half the perimeter is 28 cm, so the width is 28 - 18 = 10 cm. Area = 18 x 10 = 180 cm^2.",
+      "id": "grand-3-a19",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "180 cm^2",
+        "160 cm^2",
+        "200 cm^2",
+        "224 cm^2"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "A rectangle has a perimeter of 56 cm and a length of 18 cm. Its area is:",
+      "topic": "Numerical Ability",
+      "unit": 0
+    },
+    {
+      "answer": 3,
+      "explanation": "29 January is exactly 28 days after 1 January, i.e. four complete weeks later, so it falls on the same day, Monday.",
+      "id": "grand-3-a20",
+      "marks": 2,
+      "negative": 0.5,
+      "options": [
+        "Sunday",
+        "Saturday",
+        "Tuesday",
+        "Monday"
+      ],
+      "part": "A",
+      "pattern": "General Aptitude — Part A (original practice)",
+      "question": "If 1 January of a year is a Monday, what day of the week is 29 January of the same year?",
+      "topic": "Reasoning",
+      "unit": 0
+    },
+    {
+      "id": "grand-3-b01",
+      "part": "B",
+      "unit": 1,
+      "topic": "Enzyme kinetics",
+      "question": "A competitive inhibitor of an enzyme typically:",
+      "options": [
+        "Decreases Vmax with no change in Km",
+        "Decreases both Km and Vmax",
+        "Increases Vmax and decreases Km",
+        "Increases apparent Km with no change in Vmax"
+      ],
+      "answer": 3,
+      "explanation": "Competitive inhibitor binds active site and is overcome by high substrate, so Vmax is unchanged but more substrate is needed, raising apparent Km.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b02",
+      "part": "B",
+      "unit": 1,
+      "topic": "Protein structure",
+      "question": "In an alpha-helix, the backbone hydrogen bond is formed between the carbonyl oxygen of residue i and the amide hydrogen of residue:",
+      "options": [
+        "i+1",
+        "i+2",
+        "i+4",
+        "i+7"
+      ],
+      "answer": 2,
+      "explanation": "Alpha-helical H-bonding is i to i+4, giving 3.6 residues per turn.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b03",
+      "part": "B",
+      "unit": 1,
+      "topic": "Lipids",
+      "question": "Phospholipids spontaneously form a bilayer in water mainly because they are:",
+      "options": [
+        "Amphipathic, with hydrophilic heads and hydrophobic tails",
+        "Completely hydrophilic",
+        "Completely hydrophobic",
+        "Charged polymers linked by peptide bonds"
+      ],
+      "answer": 0,
+      "explanation": "Hydrophilic heads face water and hydrophobic tails are sequestered inside, forming a bilayer.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b04",
+      "part": "B",
+      "unit": 1,
+      "topic": "Bioenergetics",
+      "question": "A reaction with a negative change in Gibbs free energy (delta G < 0) under the given conditions is:",
+      "options": [
+        "Endergonic and non-spontaneous",
+        "At equilibrium",
+        "Impossible without an enzyme changing delta G",
+        "Exergonic and thermodynamically spontaneous"
+      ],
+      "answer": 3,
+      "explanation": "Negative delta G indicates an exergonic, spontaneous process; enzymes lower activation energy but do not change delta G.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b05",
+      "part": "B",
+      "unit": 2,
+      "topic": "Membrane structure",
+      "question": "At physiological temperature, cholesterol in an animal cell plasma membrane generally:",
+      "options": [
+        "Increases fluidity by preventing all fatty-acid packing",
+        "Makes the membrane completely impermeable to gases",
+        "Restricts phospholipid movement and reduces fluidity",
+        "Converts the bilayer into a monolayer"
+      ],
+      "answer": 2,
+      "explanation": "Cholesterol's rigid ring restrains phospholipid tails at warm temperatures, reducing fluidity and permeability.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b06",
+      "part": "B",
+      "unit": 2,
+      "topic": "Protein targeting",
+      "question": "Most nuclear-encoded mitochondrial matrix proteins are targeted by:",
+      "options": [
+        "A C-terminal KDEL sequence",
+        "An N-terminal amphipathic targeting sequence that is often cleaved after import",
+        "A mannose-6-phosphate tag",
+        "A GPI anchor added in the Golgi"
+      ],
+      "answer": 1,
+      "explanation": "Mitochondrial presequences are N-terminal amphipathic helices recognized by TOM/TIM and cleaved in the matrix.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b07",
+      "part": "B",
+      "unit": 2,
+      "topic": "Cytoskeleton",
+      "question": "The plus end of a microtubule is the end where:",
+      "options": [
+        "Alpha-tubulin is exposed and growth is slowest",
+        "Actin treadmilling occurs",
+        "Centrioles always remain attached",
+        "Beta-tubulin is exposed and growth is generally faster"
+      ],
+      "answer": 3,
+      "explanation": "Microtubules are polar; beta-tubulin at the plus end supports faster polymerization.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b08",
+      "part": "B",
+      "unit": 2,
+      "topic": "Organelles",
+      "question": "The acidic lumen of lysosomes is maintained mainly by:",
+      "options": [
+        "V-type H+-ATPases pumping protons into the lumen",
+        "Na+/K+-ATPases pumping sodium into the lumen",
+        "Passive diffusion of hydroxide ions",
+        "Photosynthetic proton pumping"
+      ],
+      "answer": 0,
+      "explanation": "V-ATPases use ATP to pump H+ into lysosomes, keeping pH about 4.5-5.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b09",
+      "part": "B",
+      "unit": 3,
+      "topic": "DNA replication",
+      "question": "Okazaki fragments are produced during replication of the:",
+      "options": [
+        "Leading strand only",
+        "Lagging strand, synthesized discontinuously in the 5' to 3' direction",
+        "Template strand in the 3' to 5' direction by polymerase",
+        "mRNA strand during transcription"
+      ],
+      "answer": 1,
+      "explanation": "DNA polymerase synthesizes only 5' to 3', so the lagging strand is made as short Okazaki fragments.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b10",
+      "part": "B",
+      "unit": 3,
+      "topic": "Transcription",
+      "question": "In eukaryotes, most protein-coding genes are transcribed by:",
+      "options": [
+        "RNA polymerase I",
+        "RNA polymerase III",
+        "RNA polymerase II",
+        "DNA polymerase alpha"
+      ],
+      "answer": 2,
+      "explanation": "RNA Pol II transcribes mRNA precursors; Pol I makes rRNA precursor and Pol III makes tRNA and 5S rRNA.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b11",
+      "part": "B",
+      "unit": 3,
+      "topic": "RNA processing",
+      "question": "During pre-mRNA splicing, the lariat structure forms when the 5' end of the intron joins to:",
+      "options": [
+        "The poly-A tail",
+        "The 3' splice site directly without a branch",
+        "A ribosomal RNA",
+        "An adenine at the branch point within the intron"
+      ],
+      "answer": 3,
+      "explanation": "The 2'-OH of branch-point adenine attacks the 5' splice site, forming a lariat intron.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b12",
+      "part": "B",
+      "unit": 3,
+      "topic": "Translation",
+      "question": "In prokaryotes, correct positioning of mRNA on the small ribosomal subunit is aided by base pairing between the Shine-Dalgarno sequence and:",
+      "options": [
+        "The 16S rRNA of the 30S subunit",
+        "The 23S rRNA of the 50S subunit",
+        "The anticodon of initiator tRNA only",
+        "The promoter -10 region"
+      ],
+      "answer": 0,
+      "explanation": "Shine-Dalgarno sequence pairs with complementary sequence near the 3' end of 16S rRNA.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b13",
+      "part": "B",
+      "unit": 4,
+      "topic": "GPCR signaling",
+      "question": "A Gq-coupled receptor, when activated, most directly stimulates phospholipase C to produce:",
+      "options": [
+        "cAMP and activate protein kinase A only",
+        "GTP from GDP on Ras",
+        "IP3 and diacylglycerol (DAG), leading to Ca2+ release and PKC activation",
+        "ATP in the mitochondrial matrix"
+      ],
+      "answer": 2,
+      "explanation": "Gq activates PLC-beta, which cleaves PIP2 into IP3 and DAG; IP3 releases ER Ca2+ and DAG helps activate PKC.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b14",
+      "part": "B",
+      "unit": 4,
+      "topic": "Receptor tyrosine kinases",
+      "question": "After ligand binding, receptor tyrosine kinases commonly signal by:",
+      "options": [
+        "Autophosphorylating tyrosine residues that recruit SH2-domain proteins",
+        "Cleaving GTP to GDP on Ras directly",
+        "Producing cAMP in the extracellular space",
+        "Importing the ligand into the nucleus as a transcription factor"
+      ],
+      "answer": 0,
+      "explanation": "RTK dimerization activates kinase activity; phosphotyrosines dock SH2/PTB proteins.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b15",
+      "part": "B",
+      "unit": 4,
+      "topic": "Apoptosis",
+      "question": "Caspases involved in apoptosis are best described as:",
+      "options": [
+        "Serine kinases that phosphorylate DNA",
+        "Lipases that degrade membrane phospholipids only",
+        "ATPases that pump calcium out of the cell",
+        "Cysteine proteases that cleave substrates after aspartate residues"
+      ],
+      "answer": 3,
+      "explanation": "Caspases are cysteine-dependent aspartate-specific proteases central to apoptosis.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b16",
+      "part": "B",
+      "unit": 4,
+      "topic": "Wnt signaling",
+      "question": "In the absence of Wnt ligand, beta-catenin is mainly:",
+      "options": [
+        "Phosphorylated by the destruction complex and degraded by the proteasome",
+        "Accumulated in the nucleus to activate TCF genes",
+        "Converted into cAMP",
+        "Secreted from the cell"
+      ],
+      "answer": 0,
+      "explanation": "Without Wnt, APC/Axin/GSK3 destruction complex marks beta-catenin for proteasomal degradation.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b17",
+      "part": "B",
+      "unit": 5,
+      "topic": "Fertilisation",
+      "question": "The acrosome reaction in mammalian sperm is primarily required for:",
+      "options": [
+        "Production of ATP in the sperm tail",
+        "Penetration through the zona pellucida of the egg",
+        "Formation of the sperm nucleus",
+        "Blocking polyspermy by cortical granules"
+      ],
+      "answer": 1,
+      "explanation": "Acrosomal enzymes and membrane changes help sperm penetrate the zona pellucida.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b18",
+      "part": "B",
+      "unit": 5,
+      "topic": "Embryonic induction",
+      "question": "Transplantation of the dorsal lip of the blastopore (Spemann organizer) to a ventral site in an amphibian embryo can induce:",
+      "options": [
+        "A complete second body axis",
+        "Only extra yolk formation",
+        "Immediate metamorphosis",
+        "Loss of all mesoderm"
+      ],
+      "answer": 0,
+      "explanation": "Organizer tissue induces host cells to form a secondary axis, demonstrating embryonic induction.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b19",
+      "part": "B",
+      "unit": 5,
+      "topic": "Hox genes",
+      "question": "Collinearity of Hox genes refers to correspondence between:",
+      "options": [
+        "Gene order on the chromosome and their expression along the anterior-posterior body axis",
+        "Protein size and mRNA size",
+        "Number of exons and number of legs",
+        "Chromosome number and cell size"
+      ],
+      "answer": 0,
+      "explanation": "Hox genes are expressed in spatial order matching their chromosomal order along the A-P axis.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b20",
+      "part": "B",
+      "unit": 5,
+      "topic": "Stem cells",
+      "question": "A pluripotent stem cell can give rise to:",
+      "options": [
+        "Only one differentiated cell type",
+        "Only extraembryonic tissues",
+        "Gametes but no somatic cells",
+        "Cell types of all three germ layers"
+      ],
+      "answer": 3,
+      "explanation": "Pluripotent cells form ectoderm, mesoderm and endoderm derivatives; totipotent cells can also form extraembryonic tissues.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b21",
+      "part": "B",
+      "unit": 6,
+      "topic": "Photosynthesis",
+      "question": "The oxygen released during oxygenic photosynthesis comes from:",
+      "options": [
+        "Carbon dioxide",
+        "Water split at photosystem II",
+        "Glucose breakdown",
+        "Nitrate reduction"
+      ],
+      "answer": 1,
+      "explanation": "PSII oxidizes water, releasing O2, protons and electrons.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b22",
+      "part": "B",
+      "unit": 6,
+      "topic": "CAM photosynthesis",
+      "question": "CAM plants reduce water loss in hot, dry habitats mainly by:",
+      "options": [
+        "Fixing CO2 only in roots",
+        "Opening stomata at night to fix CO2 into organic acids stored in vacuoles",
+        "Eliminating Rubisco from leaves",
+        "Producing seeds without flowers"
+      ],
+      "answer": 1,
+      "explanation": "CAM plants open stomata at night, store CO2 as malic acid, and release it for Calvin cycle in daytime with stomata closed.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b23",
+      "part": "B",
+      "unit": 6,
+      "topic": "Plant hormones",
+      "question": "Polar auxin transport in plants depends largely on:",
+      "options": [
+        "PIN efflux carriers localized asymmetrically in cells",
+        "Xylem vessels carrying auxin upward only",
+        "Stomatal opening",
+        "Chlorophyll fluorescence"
+      ],
+      "answer": 0,
+      "explanation": "Asymmetric PIN localization directs cell-to-cell auxin flow.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b24",
+      "part": "B",
+      "unit": 6,
+      "topic": "Water relations",
+      "question": "Stomatal opening occurs when guard cells:",
+      "options": [
+        "Lose K+ and become flaccid",
+        "Accumulate K+ and other solutes, take up water and become turgid",
+        "Lose all chloroplasts",
+        "Produce lignin in their walls"
+      ],
+      "answer": 1,
+      "explanation": "Solute uptake lowers guard-cell water potential, water enters, turgor opens the pore.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b25",
+      "part": "B",
+      "unit": 7,
+      "topic": "Respiration",
+      "question": "Pulmonary surfactant, secreted by type II pneumocytes, functions mainly to:",
+      "options": [
+        "Reduce surface tension in alveoli and prevent their collapse",
+        "Carry oxygen in blood plasma",
+        "Stimulate the diaphragm directly",
+        "Filter dust from inhaled air"
+      ],
+      "answer": 0,
+      "explanation": "Surfactant lowers alveolar surface tension, improving lung compliance and preventing collapse.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b26",
+      "part": "B",
+      "unit": 7,
+      "topic": "Excretion",
+      "question": "Antidiuretic hormone (ADH/vasopressin) increases water reabsorption mainly by:",
+      "options": [
+        "Blocking glucose transport in the proximal tubule",
+        "Increasing aquaporin-2 insertion in collecting duct cells",
+        "Decreasing blood pressure directly in glomeruli",
+        "Stimulating urea synthesis in kidney"
+      ],
+      "answer": 1,
+      "explanation": "ADH promotes AQP2 trafficking to apical membrane of collecting duct, increasing water permeability.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b27",
+      "part": "B",
+      "unit": 7,
+      "topic": "Neurophysiology",
+      "question": "The rapid depolarization phase of a neuronal action potential is mainly due to:",
+      "options": [
+        "Efflux of chloride ions",
+        "Influx of potassium ions",
+        "Influx of sodium ions through voltage-gated Na+ channels",
+        "Active pumping of sodium by Na+/K+-ATPase"
+      ],
+      "answer": 2,
+      "explanation": "Opening voltage-gated Na+ channels causes Na+ influx and membrane depolarization.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b28",
+      "part": "B",
+      "unit": 7,
+      "topic": "Endocrine system",
+      "question": "Insulin secreted by pancreatic beta cells generally:",
+      "options": [
+        "Raises blood glucose by stimulating glycogen breakdown",
+        "Inhibits glucose uptake in muscle",
+        "Stimulates glucagon secretion as its main action",
+        "Lowers blood glucose by promoting glucose uptake and glycogenesis"
+      ],
+      "answer": 3,
+      "explanation": "Insulin promotes storage and uptake of glucose, lowering blood glucose.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b29",
+      "part": "B",
+      "unit": 8,
+      "topic": "Mendelian genetics",
+      "question": "A dihybrid cross between two double heterozygotes (AaBb x AaBb) with independent assortment gives phenotypic ratio:",
+      "options": [
+        "3:1",
+        "1:2:1",
+        "9:3:3:1",
+        "1:1:1:1"
+      ],
+      "answer": 2,
+      "explanation": "Independent assortment of two genes gives 9:3:3:1 in F2 for dominant/recessive traits.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b30",
+      "part": "B",
+      "unit": 8,
+      "topic": "Linkage mapping",
+      "question": "A recombination frequency of 1% between two genes corresponds approximately to a map distance of:",
+      "options": [
+        "1 centimorgan (cM)",
+        "10 centimorgans",
+        "100 centimorgans",
+        "0.01 centimorgan"
+      ],
+      "answer": 0,
+      "explanation": "By definition, 1% recombination = 1 cM.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b31",
+      "part": "B",
+      "unit": 8,
+      "topic": "Sex-linked inheritance",
+      "question": "X-linked recessive disorders usually affect males more often because males are:",
+      "options": [
+        "Diploid for all X-linked genes",
+        "Hemizygous for X-linked genes, so one recessive allele is expressed",
+        "Unable to inherit X chromosomes",
+        "Always homozygous recessive"
+      ],
+      "answer": 1,
+      "explanation": "Males have one X, so a recessive allele on it is not masked.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b32",
+      "part": "B",
+      "unit": 8,
+      "topic": "Population genetics",
+      "question": "If allele frequency q = 0.2 in a Hardy-Weinberg population, expected heterozygote frequency 2pq is:",
+      "options": [
+        "0.04",
+        "0.16",
+        "0.64",
+        "0.32"
+      ],
+      "answer": 3,
+      "explanation": "p=0.8, so 2pq=2 x 0.8 x 0.2=0.32.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b33",
+      "part": "B",
+      "unit": 9,
+      "topic": "Bryophytes",
+      "question": "In bryophytes, the dominant, photosynthetic phase of the life cycle is the:",
+      "options": [
+        "Sporophyte",
+        "Gametophyte",
+        "Seed",
+        "Pollen grain"
+      ],
+      "answer": 1,
+      "explanation": "Bryophyte gametophyte is dominant; sporophyte remains dependent on it.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b34",
+      "part": "B",
+      "unit": 9,
+      "topic": "Gymnosperms",
+      "question": "Gymnosperms differ from angiosperms in that their seeds are:",
+      "options": [
+        "Enclosed in a fruit",
+        "Produced without fertilisation",
+        "Naked, not enclosed within an ovary/fruit",
+        "Always dispersed by water"
+      ],
+      "answer": 2,
+      "explanation": "Gymnosperm ovules/seeds are exposed on cone scales, not enclosed in an ovary.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b35",
+      "part": "B",
+      "unit": 9,
+      "topic": "Animal diversity",
+      "question": "Arthropods are characterized by:",
+      "options": [
+        "A notochord throughout adult life",
+        "Radial symmetry and a water vascular system",
+        "Jointed appendages and a chitinous exoskeleton",
+        "Soft body with a muscular foot only"
+      ],
+      "answer": 2,
+      "explanation": "Arthropoda have segmented bodies, jointed limbs and chitin exoskeleton.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b36",
+      "part": "B",
+      "unit": 9,
+      "topic": "Fungi",
+      "question": "Fungi obtain nutrition mainly by:",
+      "options": [
+        "Photosynthesis using chlorophyll",
+        "Ingesting prey through a mouth",
+        "Fixing nitrogen in root nodules",
+        "Absorptive heterotrophy after extracellular digestion"
+      ],
+      "answer": 3,
+      "explanation": "Fungi secrete enzymes externally and absorb digested nutrients.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b37",
+      "part": "B",
+      "unit": 10,
+      "topic": "Ecosystem productivity",
+      "question": "Net primary productivity (NPP) is equal to:",
+      "options": [
+        "Gross primary productivity minus autotrophic respiration",
+        "Gross primary productivity plus respiration",
+        "Total solar energy incident on Earth",
+        "Energy lost as heat by herbivores only"
+      ],
+      "answer": 0,
+      "explanation": "NPP = GPP - respiration by producers; it is energy available to consumers.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b38",
+      "part": "B",
+      "unit": 10,
+      "topic": "Community ecology",
+      "question": "A keystone species is one whose effect on community structure is:",
+      "options": [
+        "Proportional only to its large biomass",
+        "Disproportionately large relative to its abundance",
+        "Always harmful to all other species",
+        "Limited to primary production"
+      ],
+      "answer": 1,
+      "explanation": "Keystone species maintain diversity/structure despite relatively low abundance.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b39",
+      "part": "B",
+      "unit": 10,
+      "topic": "Ecological succession",
+      "question": "Primary succession begins on a surface that:",
+      "options": [
+        "Has an intact soil seed bank after fire",
+        "Was recently harvested but soil remains",
+        "Has no pre-existing soil or community, such as bare rock",
+        "Is a mature forest"
+      ],
+      "answer": 2,
+      "explanation": "Primary succession starts where no soil/community existed; secondary succession follows disturbance with soil intact.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b40",
+      "part": "B",
+      "unit": 10,
+      "topic": "Species interactions",
+      "question": "Mutualism is an interaction in which:",
+      "options": [
+        "One benefits and the other is harmed (+/-)",
+        "Both are harmed (-/-)",
+        "One benefits and the other is unaffected (+/0)",
+        "Both species benefit (+/+)"
+      ],
+      "answer": 3,
+      "explanation": "Mutualism benefits both partners.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b41",
+      "part": "B",
+      "unit": 11,
+      "topic": "Natural selection",
+      "question": "Directional selection is best illustrated by a population in which:",
+      "options": [
+        "Both extreme phenotypes are favoured over intermediates",
+        "Intermediate phenotype is favoured and variance decreases",
+        "Allele frequencies change only by chance in a tiny population",
+        "One extreme phenotype is favoured, shifting the mean trait value in that direction"
+      ],
+      "answer": 3,
+      "explanation": "Directional selection favours one extreme, moving the population mean over generations.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b42",
+      "part": "B",
+      "unit": 11,
+      "topic": "Speciation",
+      "question": "Allopatric speciation occurs when populations become reproductively isolated mainly due to:",
+      "options": [
+        "Instant polyploidy within the same habitat only",
+        "Choice of different mates in the same pond",
+        "Horizontal gene transfer",
+        "Geographic separation"
+      ],
+      "answer": 3,
+      "explanation": "Geographic barrier prevents gene flow, allowing divergence.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b43",
+      "part": "B",
+      "unit": 11,
+      "topic": "Animal behaviour",
+      "question": "Hamilton's rule predicts altruistic behaviour is favoured when:",
+      "options": [
+        "rB > C, where r is relatedness, B benefit to recipient and C cost to actor",
+        "B is always zero",
+        "C > rB in all cases",
+        "Relatedness is irrelevant"
+      ],
+      "answer": 0,
+      "explanation": "Kin selection favours altruism when relatedness-weighted benefit exceeds cost.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b44",
+      "part": "B",
+      "unit": 11,
+      "topic": "Phylogeny",
+      "question": "Homologous structures in different species indicate:",
+      "options": [
+        "Convergent evolution only",
+        "Common ancestry with possible divergent functions",
+        "Identical DNA sequences",
+        "No evolutionary relationship"
+      ],
+      "answer": 1,
+      "explanation": "Homology reflects shared ancestry, even if functions differ.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b45",
+      "part": "B",
+      "unit": 12,
+      "topic": "PCR",
+      "question": "Taq DNA polymerase is used in PCR because it:",
+      "options": [
+        "Is active only at 4 degrees C",
+        "Cuts DNA at specific restriction sites",
+        "Is thermostable and withstands repeated denaturation steps",
+        "Synthesizes RNA primers"
+      ],
+      "answer": 2,
+      "explanation": "Taq from Thermus aquaticus survives high-temperature denaturation.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b46",
+      "part": "B",
+      "unit": 12,
+      "topic": "Transgenic plants",
+      "question": "Bt cotton is resistant to certain insect pests because it expresses:",
+      "options": [
+        "Human insulin",
+        "Antibiotic resistance in humans",
+        "Chlorophyll from bacteria",
+        "Cry toxin genes from Bacillus thuringiensis"
+      ],
+      "answer": 3,
+      "explanation": "Bt cry genes produce insecticidal crystal proteins active in larval gut.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b47",
+      "part": "B",
+      "unit": 12,
+      "topic": "Monoclonal antibodies",
+      "question": "Hybridoma technology for monoclonal antibodies involves fusion of:",
+      "options": [
+        "Two bacterial cells",
+        "A B lymphocyte with a myeloma cell",
+        "A T cell with a red blood cell",
+        "Plant protoplasts only"
+      ],
+      "answer": 1,
+      "explanation": "Hybridomas combine antibody production of B cells with immortality of myeloma cells.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b48",
+      "part": "B",
+      "unit": 13,
+      "topic": "SDS-PAGE",
+      "question": "In SDS-PAGE, proteins are separated mainly according to:",
+      "options": [
+        "Isoelectric point only",
+        "Native charge only",
+        "Molecular weight/size after SDS gives uniform negative charge density",
+        "DNA sequence"
+      ],
+      "answer": 2,
+      "explanation": "SDS denatures and coats proteins with negative charge proportional to length, so migration reflects size.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b49",
+      "part": "B",
+      "unit": 13,
+      "topic": "Blotting techniques",
+      "question": "Western blotting is used to detect a specific:",
+      "options": [
+        "DNA sequence with a DNA probe",
+        "RNA with an RNA probe",
+        "Protein using an antibody",
+        "Lipid using iodine vapour"
+      ],
+      "answer": 2,
+      "explanation": "Western blot transfers proteins to membrane and detects them with specific antibodies.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-b50",
+      "part": "B",
+      "unit": 13,
+      "topic": "Microscopy",
+      "question": "Confocal microscopy improves image clarity mainly by:",
+      "options": [
+        "Using a pinhole to reject out-of-focus light and enable optical sectioning",
+        "Staining cells with heavy metals for electrons",
+        "Increasing wavelength of light",
+        "Removing the objective lens"
+      ],
+      "answer": 0,
+      "explanation": "Confocal pinhole blocks out-of-focus fluorescence, giving thin optical sections.",
+      "marks": 2,
+      "negative": 0.5,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c01",
+      "part": "C",
+      "unit": 1,
+      "topic": "Enzyme kinetics",
+      "question": "An enzyme has Vmax = 100 µmol/min and Km = 2 mM. A competitive inhibitor raises the apparent Km to 6 mM without changing Vmax. At substrate concentration 2 mM, the initial velocity in presence of inhibitor will be:",
+      "options": [
+        "50 µmol/min",
+        "25 µmol/min",
+        "75 µmol/min",
+        "12.5 µmol/min"
+      ],
+      "answer": 1,
+      "explanation": "v = Vmax[S]/(Km,app+[S]) = 100×2/(6+2)=25 µmol/min. Competitive inhibition increases apparent Km, Vmax unchanged.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c02",
+      "part": "C",
+      "unit": 1,
+      "topic": "Buffers",
+      "question": "An acetate buffer (pKa 4.76) is prepared at pH 5.76. A student claims most of the buffer is in the acid form. The correct ratio of conjugate base to acid, and assessment, is:",
+      "options": [
+        "10:1; student is wrong",
+        "100:1; student is wrong",
+        "1:10; student is correct",
+        "1:1; forms are equal"
+      ],
+      "answer": 0,
+      "explanation": "Henderson-Hasselbalch: log([A-]/[HA])=pH-pKa=1, so [A-]/[HA]=10; base predominates.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c03",
+      "part": "C",
+      "unit": 1,
+      "topic": "Protein purification",
+      "question": "A protein with pI 5.2 is loaded at pH 7.0 onto an anion-exchange column and is retained, eluting when salt concentration is raised. The best explanation is:",
+      "options": [
+        "At pH above pI the protein is net positive and binds the resin",
+        "Salt denatures the protein so it falls off",
+        "The protein has no charge at pH 7.0",
+        "At pH above pI the protein is net negative and binds the positively charged resin"
+      ],
+      "answer": 3,
+      "explanation": "pH>pI gives net negative charge; it binds anion exchanger and salt competes it off.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c04",
+      "part": "C",
+      "unit": 1,
+      "topic": "Bioenergetics",
+      "question": "For a reaction at 298 K, ΔG°' = -5.7 kJ/mol. Using 2.303RT ≈ 5.7 kJ/mol, the equilibrium constant Keq is approximately:",
+      "options": [
+        "1",
+        "100",
+        "10",
+        "0.1"
+      ],
+      "answer": 2,
+      "explanation": "ΔG°'=-2.303RT log Keq, so log Keq=1 and Keq≈10.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c05",
+      "part": "C",
+      "unit": 1,
+      "topic": "Protein structure",
+      "question": "A glycine occupying a tight turn with positive phi angle is replaced by valine and the protein loses stability, though valine is hydrophobic. The most likely reason is:",
+      "options": [
+        "Glycine was forming a disulfide bond",
+        "The bulky beta-branched side chain sterically clashes in a conformation only glycine readily adopts",
+        "Valine cannot form peptide bonds",
+        "Valine introduces a positive charge in the core"
+      ],
+      "answer": 1,
+      "explanation": "Glycine uniquely accesses positive-phi conformations; a bulky beta-branched residue clashes there.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c06",
+      "part": "C",
+      "unit": 1,
+      "topic": "Nucleic acid quantification",
+      "question": "A dsDNA sample diluted 10-fold gives A260 = 0.50. Taking 1 A260 unit = 50 µg/mL for dsDNA, the original concentration is:",
+      "options": [
+        "250 µg/mL",
+        "25 µg/mL",
+        "50 µg/mL",
+        "125 µg/mL"
+      ],
+      "answer": 0,
+      "explanation": "0.50×50=25 µg/mL in diluted sample; ×10 dilution =250 µg/mL original.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c07",
+      "part": "C",
+      "unit": 2,
+      "topic": "Mitochondrial import",
+      "question": "A mitochondrial matrix precursor accumulates in the cytosol when cells are treated with an uncoupler that dissipates the inner-membrane proton gradient, but cytosolic translation continues. This indicates import through TIM23 requires:",
+      "options": [
+        "A signal peptidase in the matrix",
+        "Cholesterol in the inner membrane",
+        "ATP hydrolysis in the intermembrane space only",
+        "The membrane potential across the inner membrane"
+      ],
+      "answer": 3,
+      "explanation": "TIM23 translocation of positively charged presequences is driven by inner membrane potential (Δψ).",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c08",
+      "part": "C",
+      "unit": 2,
+      "topic": "Membrane fluidity",
+      "question": "Bacterial cells shifted from 37°C to 15°C initially show rigid membranes, then restore fluidity over hours. The adaptive change most likely is increased:",
+      "options": [
+        "Peptidoglycan cross-linking",
+        "Saturated fatty acids",
+        "Unsaturated and shorter-chain fatty acids",
+        "Long-chain fatty acids"
+      ],
+      "answer": 2,
+      "explanation": "Cis-unsaturated/shorter chains lower melting point and restore fluidity at low temperature (homeoviscous adaptation).",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c09",
+      "part": "C",
+      "unit": 2,
+      "topic": "Cytoskeleton drugs",
+      "question": "Cells treated with nocodazole lose their mitotic spindle and arrest in mitosis, whereas taxol-treated cells form spindles but also arrest. The shared defect is:",
+      "options": [
+        "Loss of actin filaments",
+        "Loss of microtubule dynamic instability needed for chromosome alignment/segregation",
+        "Failure of DNA replication",
+        "Blocked cytokinesis only"
+      ],
+      "answer": 1,
+      "explanation": "Nocodazole depolymerizes and taxol stabilizes microtubules; both suppress dynamics required for mitosis.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c10",
+      "part": "C",
+      "unit": 2,
+      "topic": "Secretory pathway",
+      "question": "A secretory protein lacking its N-terminal signal peptide is expressed in cells. It is most likely to:",
+      "options": [
+        "Remain in the cytosol and not enter the ER",
+        "Go directly to lysosomes",
+        "Be secreted faster",
+        "Enter the ER lumen normally"
+      ],
+      "answer": 0,
+      "explanation": "Without signal peptide SRP/translocon targeting fails; protein stays cytosolic.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c11",
+      "part": "C",
+      "unit": 2,
+      "topic": "Autophagy",
+      "question": "Bafilomycin A1 inhibits the vacuolar H+-ATPase. In treated cells LC3-II levels rise further. The correct interpretation is:",
+      "options": [
+        "Lysosomes become more acidic",
+        "Autophagosome formation has stopped",
+        "LC3-II rise always means increased autophagic flux",
+        "Autophagosome-lysosome degradation is blocked, so LC3-II accumulates"
+      ],
+      "answer": 3,
+      "explanation": "Blocking lysosomal acidification prevents degradation; LC3-II accumulation here reflects blocked flux, not induction.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c12",
+      "part": "C",
+      "unit": 2,
+      "topic": "Nuclear transport",
+      "question": "A nuclear protein with a mutated bipartite NLS (basic residues changed to alanine) accumulates in the cytoplasm, but a GFP tag alone diffuses into the nucleus. This shows:",
+      "options": [
+        "All proteins enter nucleus by diffusion",
+        "The nuclear pore is closed",
+        "Importin-mediated active import requires the NLS; small GFP can diffuse through pores",
+        "The protein is degraded in nucleus"
+      ],
+      "answer": 2,
+      "explanation": "Large cargo needs NLS-importin transport; small proteins (~<40 kDa) can passively diffuse.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c13",
+      "part": "C",
+      "unit": 3,
+      "topic": "DNA replication",
+      "question": "A temperature-sensitive DNA ligase mutant replicates DNA at permissive temperature but at restrictive temperature accumulates short nascent fragments on the lagging strand. These fragments are:",
+      "options": [
+        "Telomeric repeats",
+        "Okazaki fragments whose nicks are not sealed",
+        "mRNA fragments",
+        "Primers that cannot be removed by primase"
+      ],
+      "answer": 1,
+      "explanation": "Lagging strand Okazaki fragments require ligase to seal nicks between them.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c14",
+      "part": "C",
+      "unit": 3,
+      "topic": "Transcription",
+      "question": "Mutation of the TATA box in a promoter reduces reporter expression 20-fold but does not change the transcription start site position greatly in residual transcripts. The TATA box primarily functions in:",
+      "options": [
+        "Recruitment/positioning of TFIID and pre-initiation complex assembly",
+        "Translation initiation",
+        "Elongation rate",
+        "mRNA splicing"
+      ],
+      "answer": 0,
+      "explanation": "TATA box binds TBP/TFIID, nucleating PIC assembly and positioning Pol II.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c15",
+      "part": "C",
+      "unit": 3,
+      "topic": "RNA splicing",
+      "question": "Mutation of the branch-point adenosine in an intron causes intron retention. The branch-point A normally:",
+      "options": [
+        "Forms the 5' cap",
+        "Codes for a stop codon",
+        "Binds ribosomes",
+        "Attacks the 5' splice site forming a lariat intermediate"
+      ],
+      "answer": 3,
+      "explanation": "Branch-point A 2'-OH attacks 5' splice site, forming 2'-5' lariat.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c16",
+      "part": "C",
+      "unit": 3,
+      "topic": "Translation",
+      "question": "Puromycin added to translating cells causes premature release of nascent chains. Puromycin acts because it:",
+      "options": [
+        "Degrades mRNA",
+        "Inhibits initiation factors only",
+        "Mimics aminoacyl-tRNA, enters A site and accepts the nascent chain, then terminates",
+        "Blocks the E site permanently"
+      ],
+      "answer": 2,
+      "explanation": "Puromycin resembles tyrosyl-tRNA; peptidyl transfer to it releases chain prematurely.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c17",
+      "part": "C",
+      "unit": 3,
+      "topic": "DNA repair",
+      "question": "Tumours with defective MLH1 show length variation at microsatellite repeats between tumour and normal tissue. This microsatellite instability reflects failure of:",
+      "options": [
+        "Base excision repair of oxidation",
+        "Mismatch repair of replication slippage errors",
+        "Nucleotide excision repair",
+        "Homologous recombination only"
+      ],
+      "answer": 1,
+      "explanation": "MLH1 is mismatch repair; unrepaired polymerase slippage alters repeat length.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c18",
+      "part": "C",
+      "unit": 3,
+      "topic": "Chromatin",
+      "question": "An HDAC inhibitor increases histone H3 acetylation at a promoter and gene expression rises. The mechanistic link is:",
+      "options": [
+        "Acetylation neutralizes lysine positive charge, loosening histone-DNA interaction and aiding activator access",
+        "Acetylation adds negative charge to DNA",
+        "HDACs normally methylate DNA",
+        "Acetylation compacts chromatin"
+      ],
+      "answer": 0,
+      "explanation": "Lysine acetylation removes positive charge, decompacting chromatin and creating bromodomain binding sites.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c19",
+      "part": "C",
+      "unit": 4,
+      "topic": "GPCR signalling",
+      "question": "Pertussis toxin ADP-ribosylates Gi alpha and prevents its activation. In a cell where a receptor normally lowers cAMP via Gi, toxin treatment will:",
+      "options": [
+        "Raise calcium via IP3 directly",
+        "Block Gs permanently",
+        "Further lower cAMP",
+        "Prevent the receptor-mediated fall in cAMP"
+      ],
+      "answer": 3,
+      "explanation": "Inactivating Gi uncouples receptor from adenylyl cyclase inhibition, so cAMP does not fall.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c20",
+      "part": "C",
+      "unit": 4,
+      "topic": "MAPK pathway",
+      "question": "Expression of dominant-negative Ras (GDP-locked) in growth-factor stimulated cells blocks ERK phosphorylation but receptor autophosphorylation is normal. This places Ras:",
+      "options": [
+        "In the nucleus as transcription factor",
+        "Upstream of the receptor",
+        "Downstream of receptor and upstream of Raf-MEK-ERK",
+        "Downstream of ERK"
+      ],
+      "answer": 2,
+      "explanation": "Receptor activation intact, ERK blocked: Ras acts between receptor and Raf/MEK/ERK cascade.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c21",
+      "part": "C",
+      "unit": 4,
+      "topic": "Calcium signalling",
+      "question": "Thapsigargin inhibits SERCA, the ER Ca2+ pump. Applied to resting cells it causes a transient cytosolic Ca2+ rise followed by store-operated entry. The initial rise is due to:",
+      "options": [
+        "Ca2+ influx through voltage-gated channels",
+        "Leak of Ca2+ from ER stores that cannot be re-sequestered",
+        "Mitochondrial Ca2+ release only",
+        "IP3 synthesis"
+      ],
+      "answer": 1,
+      "explanation": "Blocking SERCA lets ER leak deplete stores, raising cytosolic Ca2+ and triggering SOCE.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c22",
+      "part": "C",
+      "unit": 4,
+      "topic": "Wnt signalling",
+      "question": "A GSK3 inhibitor stabilizes beta-catenin and activates TCF target genes even without Wnt ligand. This is because GSK3 normally:",
+      "options": [
+        "Phosphorylates beta-catenin in the destruction complex, targeting it for proteasomal degradation",
+        "Synthesizes Wnt",
+        "Degrades TCF",
+        "Exports beta-catenin from nucleus"
+      ],
+      "answer": 0,
+      "explanation": "Without Wnt, Axin/APC/GSK3 phosphorylates beta-catenin for ubiquitin-proteasome degradation.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c23",
+      "part": "C",
+      "unit": 4,
+      "topic": "Apoptosis",
+      "question": "Bcl-2 overexpression protects cells from growth-factor withdrawal but not from direct caspase-3 activation by granzyme. Bcl-2 acts mainly by:",
+      "options": [
+        "Increasing ATP synthesis",
+        "Inhibiting caspase-3 active site",
+        "Repairing DNA damage",
+        "Blocking cytochrome c release from mitochondria, upstream of apoptosome/caspase-9"
+      ],
+      "answer": 3,
+      "explanation": "Anti-apoptotic Bcl-2 guards mitochondrial outer membrane permeabilization, upstream of effector caspases.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c24",
+      "part": "C",
+      "unit": 4,
+      "topic": "Cell cycle checkpoint",
+      "question": "DNA damage stabilizes p53, which induces p21, and cells arrest in G1. p21 causes arrest by:",
+      "options": [
+        "Activating cyclin D-CDK4",
+        "Degrading DNA polymerase",
+        "Inhibiting cyclin-CDK complexes, keeping Rb hypophosphorylated and E2F inactive",
+        "Blocking mitotic spindle"
+      ],
+      "answer": 2,
+      "explanation": "p21 is a CDK inhibitor; Rb stays active, E2F-dependent S-phase genes remain off.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c25",
+      "part": "C",
+      "unit": 5,
+      "topic": "Drosophila patterning",
+      "question": "In Drosophila embryos, anterior structures are lost when bicoid mRNA localization fails, and injection of bicoid mRNA at the posterior creates head structures at both ends. Bicoid acts as a:",
+      "options": [
+        "Segment polarity gene only",
+        "Morphogen gradient specifying anterior fate in a concentration-dependent manner",
+        "Maternal housekeeping enzyme",
+        "Posterior determinant"
+      ],
+      "answer": 1,
+      "explanation": "Bicoid protein forms anterior gradient; high levels specify head/anterior fates.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c26",
+      "part": "C",
+      "unit": 5,
+      "topic": "Hox genes",
+      "question": "A mutation in Antennapedia causes legs to grow where antennae should form. This homeotic transformation demonstrates Hox genes:",
+      "options": [
+        "Specify segment identity along the body axis",
+        "Determine sex",
+        "Control cell division rate only",
+        "Encode ribosomal proteins"
+      ],
+      "answer": 0,
+      "explanation": "Hox genes assign positional identity; ectopic Antp transforms antennal segment to leg identity.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c27",
+      "part": "C",
+      "unit": 5,
+      "topic": "C. elegans lineage",
+      "question": "Laser ablation of a single blastomere in early C. elegans embryo removes a predictable set of descendant cells, with neighbours rarely replacing them. This reflects:",
+      "options": [
+        "Regulative development",
+        "Totipotency of all cells",
+        "Syncytial development",
+        "Mosaic development with largely invariant cell lineage"
+      ],
+      "answer": 3,
+      "explanation": "C. elegans has invariant lineage and mosaic fate determination in many lineages.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c28",
+      "part": "C",
+      "unit": 5,
+      "topic": "Organizer",
+      "question": "Grafting the dorsal lip of the blastopore to the ventral side of a Xenopus gastrula induces a second body axis with host-derived neural tissue. The graft acts by:",
+      "options": [
+        "Blocking gastrulation",
+        "Supplying yolk",
+        "Inducing neighbouring host cells to adopt dorsal/neural fates (organizer activity)",
+        "Providing all cells of the second axis"
+      ],
+      "answer": 2,
+      "explanation": "Spemann organizer induces host tissue; secondary axis is largely host-derived.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c29",
+      "part": "C",
+      "unit": 5,
+      "topic": "Flower development",
+      "question": "In Arabidopsis, loss of B-class MADS-box function converts petals to sepals and stamens to carpels (sepal-sepal-carpel-carpel). This supports the ABC model where B function is required for:",
+      "options": [
+        "Leaf polarity",
+        "Petal and stamen identity",
+        "Sepal and carpel identity only",
+        "Root identity"
+      ],
+      "answer": 1,
+      "explanation": "A=sepal, A+B=petal, B+C=stamen, C=carpel; losing B gives sepal/carpel pattern.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c30",
+      "part": "C",
+      "unit": 5,
+      "topic": "Stem cell niche",
+      "question": "Intestinal stem cells divide and one daughter retaining contact with Paneth-cell niche signals remains a stem cell while the displaced daughter differentiates. Maintenance depends primarily on:",
+      "options": [
+        "Niche signals such as Wnt maintaining stemness in cells that remain in the niche",
+        "Cell-autonomous immortality",
+        "Telomere lengthening in all daughters",
+        "Absence of DNA replication"
+      ],
+      "answer": 0,
+      "explanation": "Niche-derived Wnt etc. maintain stem identity; leaving niche permits differentiation.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c31",
+      "part": "C",
+      "unit": 6,
+      "topic": "Photosynthesis",
+      "question": "Raising O2 from 2% to 21% strongly inhibits net CO2 fixation in a C3 leaf but barely affects a C4 leaf at the same temperature. The difference is mainly due to:",
+      "options": [
+        "C3 plants lacking chloroplasts",
+        "O2 inhibiting ATP synthase in C3 only",
+        "C4 plants lacking Rubisco",
+        "CO2 concentrating mechanism in C4 bundle sheath suppressing Rubisco oxygenation/photorespiration"
+      ],
+      "answer": 3,
+      "explanation": "C4 pump raises CO2 around Rubisco, minimizing photorespiration; C3 Rubisco oxygenation rises with O2.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c32",
+      "part": "C",
+      "unit": 6,
+      "topic": "Stomatal regulation",
+      "question": "ABA applied to leaves causes guard-cell K+ and anion efflux, loss of turgor and stomatal closure. The immediate osmotic basis is:",
+      "options": [
+        "Cuticle thickens",
+        "Water enters guard cells as solutes leave",
+        "Water leaves guard cells following solute efflux, reducing turgor",
+        "Guard cells synthesize starch instantly"
+      ],
+      "answer": 2,
+      "explanation": "Solute efflux lowers guard-cell water potential gradient so water exits and pore closes.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c33",
+      "part": "C",
+      "unit": 6,
+      "topic": "Auxin transport",
+      "question": "A pin1 mutant shows defective polar auxin transport and fails to form normal leaf primordia at the shoot apex. PIN proteins function as:",
+      "options": [
+        "Auxin synthesis enzymes",
+        "Polarly localized auxin efflux carriers directing auxin flow",
+        "Auxin receptors in nucleus",
+        "Cytokinin transporters"
+      ],
+      "answer": 1,
+      "explanation": "PIN efflux carriers localize asymmetrically, creating directional auxin streams and maxima.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c34",
+      "part": "C",
+      "unit": 6,
+      "topic": "Phytochrome",
+      "question": "Lettuce seeds given a red-light pulse germinate; a subsequent far-red pulse reverses this, and a second red pulse restores germination. The photoreceptor behaviour shown is:",
+      "options": [
+        "Reversible Pr/Pfr photoconversion of phytochrome, last exposure determines response",
+        "Photosynthesis-dependent germination",
+        "UV damage repair",
+        "Irreversible photodegradation"
+      ],
+      "answer": 0,
+      "explanation": "Red converts Pr to active Pfr; far-red reverses it — classic phytochrome reversibility.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c35",
+      "part": "C",
+      "unit": 6,
+      "topic": "Nitrogen assimilation",
+      "question": "Plants supplied only with nitrate show induced nitrate reductase activity, which falls when ammonium is added. This regulation reflects:",
+      "options": [
+        "Nitrate reductase being a storage protein",
+        "Ammonium being toxic to all enzymes",
+        "Light independence of nitrate reduction",
+        "Nitrate induction and feedback repression by downstream reduced nitrogen"
+      ],
+      "answer": 3,
+      "explanation": "Nitrate induces its assimilatory enzymes; ammonium/glutamine feedback represses them.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c36",
+      "part": "C",
+      "unit": 6,
+      "topic": "Water relations",
+      "question": "A plant cell has solute potential -0.8 MPa and pressure potential +0.3 MPa, placed in solution of water potential -0.3 MPa. Net water movement will be:",
+      "options": [
+        "Out of the cell, because cell Ψ = -0.5 MPa",
+        "No movement, potentials are equal",
+        "Into the cell, because external Ψ (-0.3) is higher than cell Ψ (-0.5)",
+        "Into cell until pressure potential is zero"
+      ],
+      "answer": 2,
+      "explanation": "Cell Ψ=-0.8+0.3=-0.5 MPa; water moves from higher (-0.3) to lower (-0.5) Ψ, into cell.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c37",
+      "part": "C",
+      "unit": 7,
+      "topic": "Action potential",
+      "question": "Tetrodotoxin blocks voltage-gated Na+ channels. Applied to an axon it will:",
+      "options": [
+        "Hyperpolarize resting potential to -120 mV",
+        "Prevent the rapid depolarizing upstroke and propagation",
+        "Block K+ efflux during repolarization",
+        "Prolong the action potential"
+      ],
+      "answer": 1,
+      "explanation": "Na+ influx drives upstroke; TTX abolishes action potentials.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c38",
+      "part": "C",
+      "unit": 7,
+      "topic": "Renal physiology",
+      "question": "Dehydration raises ADH (vasopressin), aquaporin-2 is inserted into collecting-duct apical membranes, and urine volume falls with high osmolarity. ADH acts by increasing:",
+      "options": [
+        "Water permeability of collecting duct, allowing water reabsorption",
+        "Urea synthesis in liver",
+        "Glomerular filtration rate mainly",
+        "Na+ secretion into tubule"
+      ],
+      "answer": 0,
+      "explanation": "ADH-V2-cAMP inserts AQP2, water is reabsorbed down medullary gradient, urine concentrates.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c39",
+      "part": "C",
+      "unit": 7,
+      "topic": "Haemoglobin",
+      "question": "In vigorously exercising muscle, local pH falls and haemoglobin releases more O2 at a given pO2 than in lungs. This Bohr effect is due to:",
+      "options": [
+        "H+ stabilizing R state, raising affinity",
+        "CO2 blocking haem iron permanently",
+        "Temperature lowering affinity in lungs",
+        "H+ stabilizing the T (deoxy) state, lowering O2 affinity"
+      ],
+      "answer": 3,
+      "explanation": "Protons/CO2 stabilize T state, right-shifting curve and promoting unloading in tissues.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c40",
+      "part": "C",
+      "unit": 7,
+      "topic": "Endocrine feedback",
+      "question": "A patient with high blood glucose but low insulin after a meal, with pancreatic beta-cell destruction, is most consistent with:",
+      "options": [
+        "Glucagon deficiency",
+        "ADH excess",
+        "Type 1 diabetes mellitus from autoimmune beta-cell loss",
+        "Insulinoma"
+      ],
+      "answer": 2,
+      "explanation": "Absolute insulin deficiency from beta-cell loss causes hyperglycaemia despite high glucose stimulus.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c41",
+      "part": "C",
+      "unit": 7,
+      "topic": "Muscle contraction",
+      "question": "After death, muscles stiffen (rigor mortis) and later relax as proteins degrade. Stiffening occurs because without ATP:",
+      "options": [
+        "Sarcoplasmic reticulum pumps Ca2+ faster",
+        "Myosin heads cannot detach from actin",
+        "Troponin cannot bind Ca2+",
+        "Actin depolymerizes instantly"
+      ],
+      "answer": 1,
+      "explanation": "ATP binding detaches myosin from actin; ATP depletion locks cross-bridges.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c42",
+      "part": "C",
+      "unit": 7,
+      "topic": "Cardiovascular",
+      "question": "Increased venous return stretches ventricular muscle and stroke volume rises without change in contractility. This is:",
+      "options": [
+        "Frank-Starling mechanism",
+        "Baroreceptor reflex",
+        "Bohr effect",
+        "Bainbridge reflex only"
+      ],
+      "answer": 0,
+      "explanation": "Greater end-diastolic stretch increases force of contraction and stroke volume.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c43",
+      "part": "C",
+      "unit": 8,
+      "topic": "Linkage",
+      "question": "In a testcross, 120 of 1000 progeny are recombinant for genes A and B. The map distance and linkage conclusion are:",
+      "options": [
+        "12 cM; genes assort independently",
+        "120 cM; genes are on different chromosomes",
+        "1.2 cM; unlinked",
+        "12 cM; genes are linked"
+      ],
+      "answer": 3,
+      "explanation": "Recombination frequency 12% ≈12 cM, well below 50%, so linked.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c44",
+      "part": "C",
+      "unit": 8,
+      "topic": "Hardy-Weinberg",
+      "question": "In a population, recessive phenotype frequency q² = 0.04. Assuming Hardy-Weinberg equilibrium, carrier (heterozygote) frequency is:",
+      "options": [
+        "0.64",
+        "0.16",
+        "0.32",
+        "0.48"
+      ],
+      "answer": 2,
+      "explanation": "q=0.2, p=0.8, 2pq=2×0.8×0.2=0.32.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c45",
+      "part": "C",
+      "unit": 8,
+      "topic": "Epistasis",
+      "question": "Two white-flowered pure lines crossed give purple F1, and F2 ratio is 9 purple : 7 white. This indicates:",
+      "options": [
+        "Dominant epistasis 13:3",
+        "Complementary gene action: functional alleles of both genes needed for pigment",
+        "Lethal genes",
+        "Incomplete dominance"
+      ],
+      "answer": 1,
+      "explanation": "9:7 is complementary epistasis; pigment requires dominant allele at both loci.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c46",
+      "part": "C",
+      "unit": 8,
+      "topic": "Mitochondrial inheritance",
+      "question": "An affected mother passes a trait to all her children, but an affected father passes it to none. The pattern is most consistent with:",
+      "options": [
+        "Mitochondrial inheritance",
+        "Y-linked",
+        "X-linked recessive",
+        "Autosomal dominant"
+      ],
+      "answer": 0,
+      "explanation": "mtDNA is maternally inherited through egg cytoplasm; fathers do not transmit.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c47",
+      "part": "C",
+      "unit": 8,
+      "topic": "Heritability",
+      "question": "For a trait, additive genetic variance VA = 30 and phenotypic variance VP = 100. Narrow-sense heritability h² is:",
+      "options": [
+        "3.0",
+        "0.09",
+        "0.70",
+        "0.30"
+      ],
+      "answer": 3,
+      "explanation": "h²=VA/VP=30/100=0.30.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c48",
+      "part": "C",
+      "unit": 8,
+      "topic": "Nondisjunction",
+      "question": "Meiotic nondisjunction of chromosome 21 in the mother, followed by fertilization by a normal sperm, most directly produces:",
+      "options": [
+        "Monosomy 21 in all cases",
+        "Triploidy",
+        "Trisomy 21 (Down syndrome)",
+        "A balanced translocation"
+      ],
+      "answer": 2,
+      "explanation": "Disomic egg (2 copies chr21) + normal sperm = 3 copies, trisomy 21.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c49",
+      "part": "C",
+      "unit": 9,
+      "topic": "Phylogeny",
+      "question": "A character matrix shows taxa X and Y share a derived trait absent in outgroup and other taxa, while a similar trait in Z evolved independently. Parsimony would group X with Y based on the shared trait as a:",
+      "options": [
+        "Homoplasy",
+        "Synapomorphy",
+        "Autapomorphy of Z",
+        "Symplesiomorphy"
+      ],
+      "answer": 1,
+      "explanation": "Shared derived character (synapomorphy) defines a clade; independent origin in Z is homoplasy.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c50",
+      "part": "C",
+      "unit": 9,
+      "topic": "Archaea",
+      "question": "An organism from a hot acidic spring has ether-linked branched membrane lipids, no peptidoglycan, and eukaryotic-like RNA polymerase. It is most likely:",
+      "options": [
+        "An archaeon",
+        "A green alga",
+        "A cyanobacterium",
+        "A fungus"
+      ],
+      "answer": 0,
+      "explanation": "Ether lipids and eukaryotic-like transcription machinery are archaeal hallmarks.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c51",
+      "part": "C",
+      "unit": 9,
+      "topic": "Plant diversity",
+      "question": "A plant produces seeds not enclosed in a fruit, has naked ovules on cone scales, and lacks vessels in xylem. It belongs to:",
+      "options": [
+        "Angiosperms",
+        "Pteridophytes",
+        "Bryophytes",
+        "Gymnosperms"
+      ],
+      "answer": 3,
+      "explanation": "Naked seeds on cones define gymnosperms; no fruit/ovary wall.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c52",
+      "part": "C",
+      "unit": 9,
+      "topic": "Animal phyla",
+      "question": "An animal has a true coelom, segmented body, closed circulation and nephridia, with a ventral nerve cord. It is most likely an:",
+      "options": [
+        "Mollusc",
+        "Echinoderm",
+        "Annelid",
+        "Arthropod"
+      ],
+      "answer": 2,
+      "explanation": "Segmented coelomate worms with nephridia and ventral cord are annelids.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c53",
+      "part": "C",
+      "unit": 9,
+      "topic": "Fungi",
+      "question": "In a basidiomycete, after plasmogamy cells contain two genetically different haploid nuclei for an extended phase before karyogamy in the basidium. This phase is the:",
+      "options": [
+        "Endosperm",
+        "Dikaryotic (n+n) phase",
+        "Diploid sporophyte",
+        "Haploid gametophyte only"
+      ],
+      "answer": 1,
+      "explanation": "Dikaryon (n+n) is characteristic of many Ascomycota/Basidiomycota life cycles.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c54",
+      "part": "C",
+      "unit": 9,
+      "topic": "Viruses",
+      "question": "A virus with single-stranded RNA that must first be reverse-transcribed into DNA integrated into host genome (e.g., HIV) is classified in Baltimore group:",
+      "options": [
+        "Group VI ssRNA-RT (retrovirus)",
+        "Group I dsDNA",
+        "Group IV +ssRNA",
+        "Group VII dsDNA-RT"
+      ],
+      "answer": 0,
+      "explanation": "Retroviruses are Baltimore VI: ssRNA reverse transcribed to DNA.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c55",
+      "part": "C",
+      "unit": 10,
+      "topic": "Logistic growth",
+      "question": "A population with r = 0.5/year, N = 200, K = 1000 grows logistically. Instantaneous growth dN/dt is:",
+      "options": [
+        "100/year",
+        "500/year",
+        "20/year",
+        "80/year"
+      ],
+      "answer": 3,
+      "explanation": "dN/dt=rN(1-N/K)=0.5×200×0.8=80/year.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c56",
+      "part": "C",
+      "unit": 10,
+      "topic": "Predator-prey",
+      "question": "In a classic predator-prey cycle, predator numbers peak shortly after prey numbers peak, then both crash. The lag occurs because:",
+      "options": [
+        "Carrying capacity is infinite",
+        "Predators reproduce instantly",
+        "Predator population growth responds numerically to increased prey, with a time delay",
+        "Prey evolve immunity each cycle"
+      ],
+      "answer": 2,
+      "explanation": "Numerical response of predators lags behind prey abundance.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c57",
+      "part": "C",
+      "unit": 10,
+      "topic": "Island biogeography",
+      "question": "Two islands at same distance from mainland: the larger island consistently supports more species at equilibrium. MacArthur-Wilson theory attributes this mainly to:",
+      "options": [
+        "Higher immigration to large islands only",
+        "Lower extinction rates on larger islands (larger populations/area)",
+        "Larger islands being younger",
+        "No dispersal limitation"
+      ],
+      "answer": 1,
+      "explanation": "Equilibrium richness balances immigration vs extinction; area lowers extinction.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c58",
+      "part": "C",
+      "unit": 10,
+      "topic": "Nutrient limitation",
+      "question": "Adding nitrogen alone does not increase algal growth in a lake, phosphorus alone doubles it, and N+P gives same as P alone. The limiting nutrient is:",
+      "options": [
+        "Phosphorus",
+        "Both equally co-limiting",
+        "Neither",
+        "Nitrogen"
+      ],
+      "answer": 0,
+      "explanation": "Growth responds only to P addition, so P is limiting (Liebig).",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c59",
+      "part": "C",
+      "unit": 10,
+      "topic": "Diversity index",
+      "question": "A community has two species each comprising 50% of individuals. Shannon diversity H' (natural log) is approximately:",
+      "options": [
+        "2.0",
+        "0",
+        "1.39",
+        "0.69"
+      ],
+      "answer": 3,
+      "explanation": "H'=-Σ p ln p = -(0.5ln0.5+0.5ln0.5)=0.693.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c60",
+      "part": "C",
+      "unit": 10,
+      "topic": "Life history",
+      "question": "A species produces many small offspring, matures early, has high juvenile mortality and short lifespan in unpredictable habitats. This strategy is described as:",
+      "options": [
+        "K-selected",
+        "Semelparous only",
+        "r-selected",
+        "Iteroparous with parental care"
+      ],
+      "answer": 2,
+      "explanation": "r-selection favours rapid reproduction and many offspring in unstable environments.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c61",
+      "part": "C",
+      "unit": 11,
+      "topic": "Selection fitness",
+      "question": "Genotype frequencies are AA 0.36, Aa 0.48, aa 0.16 with fitnesses 1.0, 1.0, 0.8 respectively. Mean fitness w-bar is:",
+      "options": [
+        "0.90",
+        "0.968",
+        "1.0",
+        "0.80"
+      ],
+      "answer": 1,
+      "explanation": "w-bar=0.36+0.48+0.16×0.8=0.36+0.48+0.128=0.968.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c62",
+      "part": "C",
+      "unit": 11,
+      "topic": "Speciation",
+      "question": "Two frog populations in same pond breed in different months and hybrids are never observed despite overlapping range. Isolation is primarily:",
+      "options": [
+        "Temporal (prezygotic)",
+        "Mechanical only",
+        "Geographic",
+        "Hybrid sterility (postzygotic)"
+      ],
+      "answer": 0,
+      "explanation": "Different breeding times prevent mating: temporal prezygotic isolation.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c63",
+      "part": "C",
+      "unit": 11,
+      "topic": "Kin selection",
+      "question": "A helper (relatedness r=0.5 to siblings) incurs cost c=1 to give benefit b=4 to a sibling. By Hamilton's rule, helping is favoured because:",
+      "options": [
+        "rb=0.5 < c",
+        "b<c",
+        "r must equal 1",
+        "rb=2 > c=1"
+      ],
+      "answer": 3,
+      "explanation": "Hamilton: rb>c favours altruism; 0.5×4=2>1.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c64",
+      "part": "C",
+      "unit": 11,
+      "topic": "Sexual selection",
+      "question": "Female widowbirds prefer males with experimentally elongated tails even though long tails impair flight. This supports:",
+      "options": [
+        "Genetic drift",
+        "Kin selection",
+        "Sexual selection via female choice for a costly ornament",
+        "Natural selection for survival only"
+      ],
+      "answer": 2,
+      "explanation": "Female preference drives exaggeration despite survival cost.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c65",
+      "part": "C",
+      "unit": 11,
+      "topic": "Molecular clock",
+      "question": "Two species differ by 4% at neutral sites. If each lineage accumulates 1% divergence per million years, estimated divergence time is:",
+      "options": [
+        "4 million years",
+        "2 million years",
+        "0.5 million years",
+        "1 million years"
+      ],
+      "answer": 1,
+      "explanation": "Total divergence rate 2%/Myr; 4%/2=2 Myr.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c66",
+      "part": "C",
+      "unit": 12,
+      "topic": "Blue-white screening",
+      "question": "E. coli carrying a plasmid with insert disrupting lacZ alpha form white colonies on X-gal/IPTG plates, while empty-vector colonies are blue. White colonies are selected because:",
+      "options": [
+        "Insert inactivates alpha-complementation, so X-gal is not cleaved",
+        "Insert restores beta-galactosidase",
+        "Ampicillin kills blue colonies",
+        "IPTG is toxic to empty vector"
+      ],
+      "answer": 0,
+      "explanation": "Insertional inactivation of lacZα abolishes β-gal activity, colonies stay white.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c67",
+      "part": "C",
+      "unit": 12,
+      "topic": "Bt cotton",
+      "question": "To delay insect resistance to Bt cotton, farmers plant non-Bt refuge areas. Refuge works by:",
+      "options": [
+        "Increasing Bt expression",
+        "Attracting pollinators only",
+        "Killing all insects",
+        "Maintaining susceptible insects that mate with rare resistant survivors, diluting resistance alleles"
+      ],
+      "answer": 3,
+      "explanation": "Refuge preserves susceptible alleles; heterozygote offspring are killed by Bt (high-dose/refuge).",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c68",
+      "part": "C",
+      "unit": 12,
+      "topic": "Hybridoma",
+      "question": "Myeloma cells lacking HGPRT fused with antibody-producing B cells are grown in HAT medium. Only hybridomas survive because:",
+      "options": [
+        "Thymidine is toxic to hybrids",
+        "HAT kills B cells directly",
+        "Aminopterin blocks de novo synthesis; myeloma lacks salvage HGPRT, B cells alone die in culture, hybrids have both immortality and HGPRT",
+        "Myeloma cells produce antibody"
+      ],
+      "answer": 2,
+      "explanation": "HAT selection: aminopterin blocks de novo pathway, HGPRT salvage from B cell rescues hybrid; unfused partners die.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c69",
+      "part": "C",
+      "unit": 12,
+      "topic": "qPCR diagnostics",
+      "question": "Sample A has Ct 20 and sample B Ct 30 for same viral target with ~100% PCR efficiency. Approximate relative viral load is:",
+      "options": [
+        "A has ~10-fold more",
+        "A has ~1000-fold (2^10) more",
+        "B has ~1000-fold more",
+        "Equal loads"
+      ],
+      "answer": 1,
+      "explanation": "Each Ct ≈2-fold; 10 cycles ≈1024-fold difference, lower Ct = more template.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c70",
+      "part": "C",
+      "unit": 12,
+      "topic": "Fermentation",
+      "question": "In a stirred bioreactor, increasing agitation/aeration raises dissolved oxygen but excessive shear reduces viability of animal cells. Scale-up must balance:",
+      "options": [
+        "Oxygen transfer (kLa) against shear damage",
+        "Temperature against pressure only",
+        "Foam against gravity",
+        "pH against colour"
+      ],
+      "answer": 0,
+      "explanation": "Oxygen transfer must meet demand while limiting hydrodynamic shear on sensitive cells.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c71",
+      "part": "C",
+      "unit": 13,
+      "topic": "PCR primer Tm",
+      "question": "A 20-mer primer has 8 A/T and 12 G/C bases. By Wallace rule, approximate Tm is:",
+      "options": [
+        "80°C",
+        "40°C",
+        "52°C",
+        "64°C"
+      ],
+      "answer": 3,
+      "explanation": "Tm=2(A+T)+4(G+C)=16+48=64°C.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c72",
+      "part": "C",
+      "unit": 13,
+      "topic": "Western blot",
+      "question": "A target band appears weaker in treated sample, but loading-control (actin) band is also proportionally weaker. The correct conclusion is:",
+      "options": [
+        "Treatment definitely reduces target expression",
+        "Actin is the target",
+        "Difference may reflect unequal loading; normalize target to loading control before concluding",
+        "Antibody failed"
+      ],
+      "answer": 2,
+      "explanation": "Without normalization to loading control, apparent change could be loading artefact.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c73",
+      "part": "C",
+      "unit": 13,
+      "topic": "Fluorescence microscopy",
+      "question": "Two fluorophores with emission spectra overlapping heavily are used together and signal appears in both channels in single-stain controls. This artefact is:",
+      "options": [
+        "Quenching by DAPI",
+        "Spectral bleed-through / cross-talk",
+        "Autofluorescence only",
+        "Photobleaching"
+      ],
+      "answer": 1,
+      "explanation": "Emission overlap causes bleed-through; need spectral separation/unmixing and controls.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c74",
+      "part": "C",
+      "unit": 13,
+      "topic": "Statistics",
+      "question": "A t-test comparing treated vs control gives p = 0.03 at α = 0.05. The correct interpretation is:",
+      "options": [
+        "Reject null hypothesis; data are unlikely under null, but p alone does not measure effect size or prove biological importance",
+        "Result must be replicated never",
+        "Probability null hypothesis is true is 3%",
+        "Effect is certainly large"
+      ],
+      "answer": 0,
+      "explanation": "p is probability of data as extreme under null; significance ≠ effect magnitude.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    },
+    {
+      "id": "grand-3-c75",
+      "part": "C",
+      "unit": 13,
+      "topic": "Sequencing coverage",
+      "question": "A 30 Mb genome is sequenced with 2 million reads of 150 bp each. Mean coverage depth is:",
+      "options": [
+        "1×",
+        "3×",
+        "100×",
+        "10×"
+      ],
+      "answer": 3,
+      "explanation": "Total bases=2×10^6×150=300 Mb; 300/30=10× coverage.",
+      "marks": 4,
+      "negative": 1,
+      "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+    }
+  ]
+}

@@ -1,0 +1,1484 @@
+[
+ {
+  "id": "mini2-1",
+  "type": "mini",
+  "unit": 1,
+  "title": "Mini Mock 1 (Set 2): Molecules and their Interaction Relevant to Biology",
+  "description": "Unit 1 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-1-q1",
+    "unit": 1,
+    "topic": "Acid–base",
+    "question": "A buffer is most effective when pH is:",
+    "options": [
+     "Within about one unit of its pKa",
+     "Far above its pKa",
+     "Exactly 7 always",
+     "Below 2"
+    ],
+    "answer": 0,
+    "explanation": "Buffering capacity peaks near pKa.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-1-q2",
+    "unit": 1,
+    "topic": "Bioenergetics",
+    "question": "Which nucleotide is the immediate energy currency coupling most cellular work?",
+    "options": [
+     "GTP only",
+     "ATP",
+     "cAMP",
+     "NADH"
+    ],
+    "answer": 1,
+    "explanation": "ATP hydrolysis drives most coupled cellular processes.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-1-q3",
+    "unit": 1,
+    "topic": "Enzyme kinetics",
+    "question": "A competitive inhibitor is added to an enzyme assay at saturating substrate concentration. The expected effect is:",
+    "options": [
+     "Km increases, Vmax unchanged",
+     "Vmax decreases, Km unchanged",
+     "Both Km and Vmax decrease",
+     "Vmax increases, Km unchanged"
+    ],
+    "answer": 0,
+    "explanation": "Competitive inhibition raises apparent Km; enough substrate outcompetes inhibitor, so Vmax is unchanged.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-1-q4",
+    "unit": 1,
+    "topic": "Enzyme kinetics",
+    "question": "In a Lineweaver–Burk plot, the x-intercept equals:",
+    "options": [
+     "-1/Km",
+     "1/Vmax",
+     "Km",
+     "-Vmax"
+    ],
+    "answer": 0,
+    "explanation": "Double-reciprocal plot: x-intercept is -1/Km, y-intercept 1/Vmax.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-1-q5",
+    "unit": 1,
+    "topic": "Membrane biophysics",
+    "question": "Introducing cis-unsaturated fatty acids into a membrane generally:",
+    "options": [
+     "Creates kinks, lowers melting temperature and increases fluidity",
+     "Raises melting temperature and rigidifies it",
+     "Removes the need for proteins",
+     "Makes the bilayer impermeable to gases"
+    ],
+    "answer": 0,
+    "explanation": "Cis double bonds kink acyl chains and prevent tight packing.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-1-q6",
+    "unit": 1,
+    "topic": "Protein folding",
+    "question": "Hsp70 chaperones assist folding primarily by:",
+    "options": [
+     "Covalently modifying amino acids",
+     "ATP-dependent binding and release of exposed hydrophobic segments",
+     "Cutting peptide bonds",
+     "Adding ubiquitin to all proteins"
+    ],
+    "answer": 1,
+    "explanation": "Hsp70 cycles ATP/ADP to bind/release hydrophobic regions, preventing aggregation.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-2",
+  "type": "mini",
+  "unit": 2,
+  "title": "Mini Mock 2 (Set 2): Cellular Organization",
+  "description": "Unit 2 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-2-q1",
+    "unit": 2,
+    "topic": "Apoptosis",
+    "question": "Cytochrome c released from mitochondria activates caspase-9 via:",
+    "options": [
+     "Death receptor DISC",
+     "Granzyme B only",
+     "Apaf-1 apoptosome",
+     "Fas ligand"
+    ],
+    "answer": 2,
+    "explanation": "Cytochrome c + Apaf-1 + ATP form apoptosome activating initiator caspase-9.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-2-q2",
+    "unit": 2,
+    "topic": "Cytoskeleton",
+    "question": "Dynamic instability of microtubules depends on:",
+    "options": [
+     "ATP cap on actin",
+     "Myosin phosphorylation",
+     "GTP cap on tubulin at plus end",
+     "Intermediate filament keratin"
+    ],
+    "answer": 2,
+    "explanation": "Loss of GTP-tubulin cap triggers rapid depolymerisation (catastrophe).",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-2-q3",
+    "unit": 2,
+    "topic": "Cytoskeleton drugs",
+    "question": "Cells treated with nocodazole lose their mitotic spindle and arrest in mitosis, whereas taxol-treated cells form spindles but also arrest. The shared defect is:",
+    "options": [
+     "Loss of actin filaments",
+     "Loss of microtubule dynamic instability needed for chromosome alignment/segregation",
+     "Failure of DNA replication",
+     "Blocked cytokinesis only"
+    ],
+    "answer": 1,
+    "explanation": "Nocodazole depolymerizes and taxol stabilizes microtubules; both suppress dynamics required for mitosis.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-2-q4",
+    "unit": 2,
+    "topic": "Membrane fluidity",
+    "question": "Bacterial cells shifted from 37°C to 15°C initially show rigid membranes, then restore fluidity over hours. The adaptive change most likely is increased:",
+    "options": [
+     "Peptidoglycan cross-linking",
+     "Saturated fatty acids",
+     "Unsaturated and shorter-chain fatty acids",
+     "Long-chain fatty acids"
+    ],
+    "answer": 2,
+    "explanation": "Cis-unsaturated/shorter chains lower melting point and restore fluidity at low temperature (homeoviscous adaptation).",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-2-q5",
+    "unit": 2,
+    "topic": "Mitochondrial import",
+    "question": "A mitochondrial matrix precursor accumulates in the cytosol when cells are treated with an uncoupler that dissipates the inner-membrane proton gradient, but cytosolic translation continues. This indicates import through TIM23 requires:",
+    "options": [
+     "A signal peptidase in the matrix",
+     "Cholesterol in the inner membrane",
+     "ATP hydrolysis in the intermembrane space only",
+     "The membrane potential across the inner membrane"
+    ],
+    "answer": 3,
+    "explanation": "TIM23 translocation of positively charged presequences is driven by inner membrane potential (Δψ).",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-2-q6",
+    "unit": 2,
+    "topic": "Organelles",
+    "question": "The acidic lumen of lysosomes is maintained mainly by:",
+    "options": [
+     "V-type H+-ATPases pumping protons into the lumen",
+     "Na+/K+-ATPases pumping sodium into the lumen",
+     "Passive diffusion of hydroxide ions",
+     "Photosynthetic proton pumping"
+    ],
+    "answer": 0,
+    "explanation": "V-ATPases use ATP to pump H+ into lysosomes, keeping pH about 4.5-5.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-3",
+  "type": "mini",
+  "unit": 3,
+  "title": "Mini Mock 3 (Set 2): Fundamental Processes",
+  "description": "Unit 3 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-3-q1",
+    "unit": 3,
+    "topic": "Chromatin",
+    "question": "An HDAC inhibitor increases histone H3 acetylation at a promoter and gene expression rises. The mechanistic link is:",
+    "options": [
+     "Acetylation neutralizes lysine positive charge, loosening histone-DNA interaction and aiding activator access",
+     "Acetylation adds negative charge to DNA",
+     "HDACs normally methylate DNA",
+     "Acetylation compacts chromatin"
+    ],
+    "answer": 0,
+    "explanation": "Lysine acetylation removes positive charge, decompacting chromatin and creating bromodomain binding sites.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-3-q2",
+    "unit": 3,
+    "topic": "DNA replication",
+    "question": "A DNA polymerase mutant lacking 3' to 5' exonuclease activity will show:",
+    "options": [
+     "No DNA synthesis",
+     "Higher replication error rate due to loss of proofreading",
+     "Inability to use primers",
+     "Only RNA synthesis"
+    ],
+    "answer": 1,
+    "explanation": "3'-5' exonuclease removes misincorporated nucleotides; its loss raises mutation rate.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-3-q3",
+    "unit": 3,
+    "topic": "Gene regulation",
+    "question": "E. coli is grown with both glucose and lactose. Despite lactose being present, lac operon expression remains low mainly because:",
+    "options": [
+     "Lac repressor cannot bind inducer",
+     "Lactose is converted directly into glucose in the periplasm",
+     "RNA polymerase cannot bind any promoter",
+     "cAMP is low, so CAP-dependent activation is weak"
+    ],
+    "answer": 3,
+    "explanation": "Glucose lowers cAMP; without cAMP-CAP, lac promoter activation is poor even when repressor is inactivated.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-3-q4",
+    "unit": 3,
+    "topic": "RNA processing",
+    "question": "During pre-mRNA splicing, the lariat structure forms when the 5' end of the intron joins to:",
+    "options": [
+     "The poly-A tail",
+     "The 3' splice site directly without a branch",
+     "A ribosomal RNA",
+     "An adenine at the branch point within the intron"
+    ],
+    "answer": 3,
+    "explanation": "The 2'-OH of branch-point adenine attacks the 5' splice site, forming a lariat intron.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-3-q5",
+    "unit": 3,
+    "topic": "RNA splicing",
+    "question": "Mutation of the branch-point adenosine in an intron causes intron retention. The branch-point A normally:",
+    "options": [
+     "Forms the 5' cap",
+     "Codes for a stop codon",
+     "Binds ribosomes",
+     "Attacks the 5' splice site forming a lariat intermediate"
+    ],
+    "answer": 3,
+    "explanation": "Branch-point A 2'-OH attacks 5' splice site, forming 2'-5' lariat.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-3-q6",
+    "unit": 3,
+    "topic": "Transcription",
+    "question": "Mutation of the TATA box in a promoter reduces reporter expression 20-fold but does not change the transcription start site position greatly in residual transcripts. The TATA box primarily functions in:",
+    "options": [
+     "Recruitment/positioning of TFIID and pre-initiation complex assembly",
+     "Translation initiation",
+     "Elongation rate",
+     "mRNA splicing"
+    ],
+    "answer": 0,
+    "explanation": "TATA box binds TBP/TFIID, nucleating PIC assembly and positioning Pol II.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-4",
+  "type": "mini",
+  "unit": 4,
+  "title": "Mini Mock 4 (Set 2): Cell Communication and Cell Signaling",
+  "description": "Unit 4 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-4-q1",
+    "unit": 4,
+    "topic": "Apoptosis",
+    "question": "Apoptosis intrinsic pathway is triggered by release of which mitochondrial protein?",
+    "options": [
+     "ATP synthase",
+     "Cardiolipin only",
+     "Hsp60",
+     "Cytochrome c"
+    ],
+    "answer": 3,
+    "explanation": "Cytochrome c forms apoptosome activating caspase-9.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-4-q2",
+    "unit": 4,
+    "topic": "Apoptosis",
+    "question": "In the intrinsic apoptotic pathway, cytochrome c released from mitochondria helps activate:",
+    "options": [
+     "Caspase-8 directly at the death receptor",
+     "Apaf-1 apoptosome and caspase-9",
+     "Complement C3 convertase",
+     "Telomerase"
+    ],
+    "answer": 1,
+    "explanation": "Cytochrome c binds Apaf-1, forming the apoptosome that activates initiator caspase-9.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-4-q3",
+    "unit": 4,
+    "topic": "Cell cycle checkpoint",
+    "question": "DNA damage stabilizes p53, which induces p21, and cells arrest in G1. p21 causes arrest by:",
+    "options": [
+     "Activating cyclin D-CDK4",
+     "Degrading DNA polymerase",
+     "Inhibiting cyclin-CDK complexes, keeping Rb hypophosphorylated and E2F inactive",
+     "Blocking mitotic spindle"
+    ],
+    "answer": 2,
+    "explanation": "p21 is a CDK inhibitor; Rb stays active, E2F-dependent S-phase genes remain off.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-4-q4",
+    "unit": 4,
+    "topic": "GPCR signalling",
+    "question": "Activation of a Gs-coupled receptor most directly leads to:",
+    "options": [
+     "Decrease in cAMP",
+     "Opening of a ligand-gated Na+ channel only",
+     "Phosphorylation of DNA by Gs",
+     "Activation of adenylyl cyclase and rise in cAMP"
+    ],
+    "answer": 3,
+    "explanation": "Gs alpha activates adenylyl cyclase, increasing cAMP and activating PKA.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-4-q5",
+    "unit": 4,
+    "topic": "Insulin signalling",
+    "question": "Insulin binding to its receptor activates intrinsic:",
+    "options": [
+     "Serine/threonine kinase only",
+     "Tyrosine kinase, leading to PI3K-Akt and GLUT4 translocation",
+     "Adenylyl cyclase directly",
+     "Guanylyl cyclase"
+    ],
+    "answer": 1,
+    "explanation": "Insulin receptor is a receptor tyrosine kinase; Akt promotes GLUT4 insertion in muscle/adipose.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-4-q6",
+    "unit": 4,
+    "topic": "MAPK pathway",
+    "question": "Expression of dominant-negative Ras (GDP-locked) in growth-factor stimulated cells blocks ERK phosphorylation but receptor autophosphorylation is normal. This places Ras:",
+    "options": [
+     "In the nucleus as transcription factor",
+     "Upstream of the receptor",
+     "Downstream of receptor and upstream of Raf-MEK-ERK",
+     "Downstream of ERK"
+    ],
+    "answer": 2,
+    "explanation": "Receptor activation intact, ERK blocked: Ras acts between receptor and Raf/MEK/ERK cascade.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-5",
+  "type": "mini",
+  "unit": 5,
+  "title": "Mini Mock 5 (Set 2): Developmental Biology",
+  "description": "Unit 5 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-5-q1",
+    "unit": 5,
+    "topic": "Amphibian development",
+    "question": "Spemann's organizer in Xenopus is located in the:",
+    "options": [
+     "Animal pole",
+     "Dorsal lip of blastopore",
+     "Vegetal pole yolk only",
+     "Neural crest"
+    ],
+    "answer": 1,
+    "explanation": "Dorsal lip tissue can induce a secondary axis when transplanted.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-5-q2",
+    "unit": 5,
+    "topic": "Drosophila development",
+    "question": "In the early Drosophila embryo, Bicoid protein forms a gradient highest at the:",
+    "options": [
+     "Anterior pole",
+     "Posterior pole",
+     "Dorsal side",
+     "Ventral furrow only"
+    ],
+    "answer": 0,
+    "explanation": "bicoid mRNA is localised anteriorly; Bicoid protein diffuses posteriorly forming an anterior-high gradient.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-5-q3",
+    "unit": 5,
+    "topic": "Fertilisation",
+    "question": "The acrosome reaction in mammalian sperm is primarily required for:",
+    "options": [
+     "Production of ATP in the sperm tail",
+     "Penetration through the zona pellucida of the egg",
+     "Formation of the sperm nucleus",
+     "Blocking polyspermy by cortical granules"
+    ],
+    "answer": 1,
+    "explanation": "Acrosomal enzymes and membrane changes help sperm penetrate the zona pellucida.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-5-q4",
+    "unit": 5,
+    "topic": "Hox genes",
+    "question": "A mutation in Antennapedia causes legs to grow where antennae should form. This homeotic transformation demonstrates Hox genes:",
+    "options": [
+     "Specify segment identity along the body axis",
+     "Determine sex",
+     "Control cell division rate only",
+     "Encode ribosomal proteins"
+    ],
+    "answer": 0,
+    "explanation": "Hox genes assign positional identity; ectopic Antp transforms antennal segment to leg identity.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-5-q5",
+    "unit": 5,
+    "topic": "Model organisms",
+    "question": "In C. elegans, the invariant cell lineage was mapped by:",
+    "options": [
+     "Sulston and colleagues",
+     "Morgan",
+     "Spemann",
+     "Mendel"
+    ],
+    "answer": 0,
+    "explanation": "Sulston traced all 959 somatic cells.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-5-q6",
+    "unit": 5,
+    "topic": "Pattern formation",
+    "question": "Loss of maternal bicoid function in Drosophila most directly causes embryos to lack:",
+    "options": [
+     "Posterior abdominal segments only",
+     "Head and thoracic structures",
+     "Dorsal-ventral polarity only",
+     "Germ cells"
+    ],
+    "answer": 1,
+    "explanation": "Bicoid is an anterior morphogen required for head and thorax development.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-6",
+  "type": "mini",
+  "unit": 6,
+  "title": "Mini Mock 6 (Set 2): System Physiology – Plant",
+  "description": "Unit 6 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-6-q1",
+    "unit": 6,
+    "topic": "Auxin transport",
+    "question": "A pin1 mutant shows defective polar auxin transport and fails to form normal leaf primordia at the shoot apex. PIN proteins function as:",
+    "options": [
+     "Auxin synthesis enzymes",
+     "Polarly localized auxin efflux carriers directing auxin flow",
+     "Auxin receptors in nucleus",
+     "Cytokinin transporters"
+    ],
+    "answer": 1,
+    "explanation": "PIN efflux carriers localize asymmetrically, creating directional auxin streams and maxima.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-6-q2",
+    "unit": 6,
+    "topic": "Nitrogen assimilation",
+    "question": "Plants supplied only with nitrate show induced nitrate reductase activity, which falls when ammonium is added. This regulation reflects:",
+    "options": [
+     "Nitrate reductase being a storage protein",
+     "Ammonium being toxic to all enzymes",
+     "Light independence of nitrate reduction",
+     "Nitrate induction and feedback repression by downstream reduced nitrogen"
+    ],
+    "answer": 3,
+    "explanation": "Nitrate induces its assimilatory enzymes; ammonium/glutamine feedback represses them.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-6-q3",
+    "unit": 6,
+    "topic": "Photoperiodism",
+    "question": "Florigen that moves from leaf to shoot apex to induce flowering is mainly:",
+    "options": [
+     "Auxin",
+     "Abscisic acid",
+     "Ethylene",
+     "FT protein"
+    ],
+    "answer": 3,
+    "explanation": "FT protein produced in leaves under inductive photoperiod moves via phloem to apex.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-6-q4",
+    "unit": 6,
+    "topic": "Photosynthesis",
+    "question": "Oxygen evolved in photosynthesis comes from splitting of:",
+    "options": [
+     "Water at PSII manganese cluster",
+     "CO2",
+     "Glucose",
+     "Nitrate"
+    ],
+    "answer": 0,
+    "explanation": "Photolysis of water at oxygen-evolving complex of PSII releases O2.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-6-q5",
+    "unit": 6,
+    "topic": "Phytochrome",
+    "question": "Lettuce seeds given a red-light pulse germinate; a subsequent far-red pulse reverses this, and a second red pulse restores germination. The photoreceptor behaviour shown is:",
+    "options": [
+     "Reversible Pr/Pfr photoconversion of phytochrome, last exposure determines response",
+     "Photosynthesis-dependent germination",
+     "UV damage repair",
+     "Irreversible photodegradation"
+    ],
+    "answer": 0,
+    "explanation": "Red converts Pr to active Pfr; far-red reverses it — classic phytochrome reversibility.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-6-q6",
+    "unit": 6,
+    "topic": "Plant water relations",
+    "question": "Abscisic acid promotes stomatal closure largely by causing guard cells to:",
+    "options": [
+     "Take up K+ and swell",
+     "Increase CO2 fixation",
+     "Synthesise chlorophyll",
+     "Lose K+ and anions, lose water and become flaccid"
+    ],
+    "answer": 3,
+    "explanation": "ABA triggers ion efflux from guard cells; water follows, turgor falls and the pore closes.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-7",
+  "type": "mini",
+  "unit": 7,
+  "title": "Mini Mock 7 (Set 2): System Physiology – Animal",
+  "description": "Unit 7 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-7-q1",
+    "unit": 7,
+    "topic": "Action potential",
+    "question": "Tetrodotoxin blocks voltage-gated Na+ channels. Applied to an axon it will:",
+    "options": [
+     "Hyperpolarize resting potential to -120 mV",
+     "Prevent the rapid depolarizing upstroke and propagation",
+     "Block K+ efflux during repolarization",
+     "Prolong the action potential"
+    ],
+    "answer": 1,
+    "explanation": "Na+ influx drives upstroke; TTX abolishes action potentials.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-7-q2",
+    "unit": 7,
+    "topic": "Endocrine feedback",
+    "question": "A patient with high blood glucose but low insulin after a meal, with pancreatic beta-cell destruction, is most consistent with:",
+    "options": [
+     "Glucagon deficiency",
+     "ADH excess",
+     "Type 1 diabetes mellitus from autoimmune beta-cell loss",
+     "Insulinoma"
+    ],
+    "answer": 2,
+    "explanation": "Absolute insulin deficiency from beta-cell loss causes hyperglycaemia despite high glucose stimulus.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-7-q3",
+    "unit": 7,
+    "topic": "Excretion",
+    "question": "Antidiuretic hormone (ADH/vasopressin) increases water reabsorption mainly by:",
+    "options": [
+     "Blocking glucose transport in the proximal tubule",
+     "Increasing aquaporin-2 insertion in collecting duct cells",
+     "Decreasing blood pressure directly in glomeruli",
+     "Stimulating urea synthesis in kidney"
+    ],
+    "answer": 1,
+    "explanation": "ADH promotes AQP2 trafficking to apical membrane of collecting duct, increasing water permeability.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-7-q4",
+    "unit": 7,
+    "topic": "Immunology",
+    "question": "MHC class II molecules present mainly:",
+    "options": [
+     "Endogenous cytosolic peptides to CD8 T cells",
+     "Lipids to NK cells only",
+     "Exogenous peptides to CD4 T cells",
+     "Free DNA to B cells"
+    ],
+    "answer": 2,
+    "explanation": "Professional APCs present exogenous antigen on MHC II to helper T cells.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-7-q5",
+    "unit": 7,
+    "topic": "Neurophysiology",
+    "question": "Absolute refractory period of an axon is due mainly to:",
+    "options": [
+     "Voltage-gated Na+ channels being inactivated",
+     "K+ channels closing permanently",
+     "Myelin loss",
+     "Synaptic vesicle depletion"
+    ],
+    "answer": 0,
+    "explanation": "Inactivated Na+ channels cannot reopen until membrane repolarises.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-7-q6",
+    "unit": 7,
+    "topic": "Renal physiology",
+    "question": "ADH (vasopressin) increases water reabsorption in collecting duct by inserting:",
+    "options": [
+     "Aquaporin-1 into red cells",
+     "Glucose transporters into glomerulus",
+     "Aquaporin-2 into the apical membrane",
+     "Na+/K+ ATPase into Bowman's capsule"
+    ],
+    "answer": 2,
+    "explanation": "ADH via V2 receptors promotes aquaporin-2 trafficking to the apical membrane.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-8",
+  "type": "mini",
+  "unit": 8,
+  "title": "Mini Mock 8 (Set 2): Inheritance Biology",
+  "description": "Unit 8 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-8-q1",
+    "unit": 8,
+    "topic": "Bacterial genetics",
+    "question": "In bacteria, transfer of DNA via virus is called:",
+    "options": [
+     "Transformation",
+     "Transduction",
+     "Conjugation",
+     "Transfection only"
+    ],
+    "answer": 1,
+    "explanation": "Phage-mediated gene transfer is transduction.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-8-q2",
+    "unit": 8,
+    "topic": "Epistasis",
+    "question": "A dihybrid cross giving 9:3:4 phenotypic ratio indicates:",
+    "options": [
+     "Dominant epistasis",
+     "Complementary genes only",
+     "Recessive epistasis",
+     "Lethal allele"
+    ],
+    "answer": 2,
+    "explanation": "9:3:4 is classic recessive epistasis, where homozygous recessive at one locus masks the other.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-8-q3",
+    "unit": 8,
+    "topic": "Hardy-Weinberg",
+    "question": "In a population, recessive phenotype frequency q² = 0.04. Assuming Hardy-Weinberg equilibrium, carrier (heterozygote) frequency is:",
+    "options": [
+     "0.64",
+     "0.16",
+     "0.32",
+     "0.48"
+    ],
+    "answer": 2,
+    "explanation": "q=0.2, p=0.8, 2pq=2×0.8×0.2=0.32.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-8-q4",
+    "unit": 8,
+    "topic": "Linkage",
+    "question": "A test cross AaBb x aabb gives mostly Aabb and aaBb progeny and few AaBb and aabb progeny. This indicates:",
+    "options": [
+     "The genes assort independently",
+     "Complete dominance is absent",
+     "A and b are on one parental chromosome and a and B on the other, with linkage",
+     "The genes are on different chromosomes but lethal"
+    ],
+    "answer": 2,
+    "explanation": "Parental combinations are in excess; the common classes reveal the parental haplotypes Ab and aB.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-8-q5",
+    "unit": 8,
+    "topic": "Linkage mapping",
+    "question": "Recombination frequency between two genes underestimates true map distance over long intervals because:",
+    "options": [
+     "Double crossovers restore parental combination and go undetected",
+     "Crossovers never occur",
+     "Genes assort independently always",
+     "Mutation reverses recombination"
+    ],
+    "answer": 0,
+    "explanation": "Even-number crossovers can yield parental chromatids, hiding exchanges.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-8-q6",
+    "unit": 8,
+    "topic": "Population genetics",
+    "question": "Hardy–Weinberg equilibrium requires all EXCEPT:",
+    "options": [
+     "Natural selection acting strongly",
+     "Random mating",
+     "No mutation",
+     "Large population"
+    ],
+    "answer": 0,
+    "explanation": "Selection changes allele frequencies, breaking equilibrium.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-9",
+  "type": "mini",
+  "unit": 9,
+  "title": "Mini Mock 9 (Set 2): Diversity of Life Forms",
+  "description": "Unit 9 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-9-q1",
+    "unit": 9,
+    "topic": "Animal development",
+    "question": "Radial, indeterminate cleavage is characteristic of many:",
+    "options": [
+     "Protostomes",
+     "Deuterostomes",
+     "Cnidarians only",
+     "Insects with syncytial cleavage"
+    ],
+    "answer": 1,
+    "explanation": "Deuterostomes typically show radial cleavage and regulative development.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-9-q2",
+    "unit": 9,
+    "topic": "Animal diversity",
+    "question": "Cnidarians possess stinging cells called:",
+    "options": [
+     "Cnidocytes (nematocysts)",
+     "Choanocytes",
+     "Flame cells",
+     "Nephridia"
+    ],
+    "answer": 0,
+    "explanation": "Cnidocytes discharge nematocysts for prey capture.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-9-q3",
+    "unit": 9,
+    "topic": "Archaea",
+    "question": "An organism from a hot acidic spring has ether-linked branched membrane lipids, no peptidoglycan, and eukaryotic-like RNA polymerase. It is most likely:",
+    "options": [
+     "An archaeon",
+     "A green alga",
+     "A cyanobacterium",
+     "A fungus"
+    ],
+    "answer": 0,
+    "explanation": "Ether lipids and eukaryotic-like transcription machinery are archaeal hallmarks.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-9-q4",
+    "unit": 9,
+    "topic": "Fungi",
+    "question": "Clamp connections are characteristic of dikaryotic hyphae in:",
+    "options": [
+     "Zygomycota",
+     "Basidiomycota",
+     "Oomycota",
+     "Myxomycetes"
+    ],
+    "answer": 1,
+    "explanation": "Basidiomycetes maintain dikaryon with clamp connections during conjugate division.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-9-q5",
+    "unit": 9,
+    "topic": "Lichens",
+    "question": "Lichens are symbiotic association of fungi with:",
+    "options": [
+     "Algae or cyanobacteria",
+     "Plant roots",
+     "Bacteria only",
+     "Mosses"
+    ],
+    "answer": 0,
+    "explanation": "Photobiont supplies carbon; fungus provides structure.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-9-q6",
+    "unit": 9,
+    "topic": "Phylogeny",
+    "question": "A character matrix shows taxa X and Y share a derived trait absent in outgroup and other taxa, while a similar trait in Z evolved independently. Parsimony would group X with Y based on the shared trait as a:",
+    "options": [
+     "Homoplasy",
+     "Synapomorphy",
+     "Autapomorphy of Z",
+     "Symplesiomorphy"
+    ],
+    "answer": 1,
+    "explanation": "Shared derived character (synapomorphy) defines a clade; independent origin in Z is homoplasy.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-10",
+  "type": "mini",
+  "unit": 10,
+  "title": "Mini Mock 10 (Set 2): Ecological Principles",
+  "description": "Unit 10 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-10-q1",
+    "unit": 10,
+    "topic": "Biodiversity",
+    "question": "Shannon diversity index increases with both species richness and:",
+    "options": [
+     "Dominance by one species",
+     "Habitat fragmentation",
+     "Body size",
+     "Evenness of abundances"
+    ],
+    "answer": 3,
+    "explanation": "Shannon index incorporates richness and evenness.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-10-q2",
+    "unit": 10,
+    "topic": "Community ecology",
+    "question": "Removal of a keystone predator often leads to:",
+    "options": [
+     "No change in prey",
+     "Prey population explosion and reduced species diversity",
+     "Immediate increase in all species",
+     "Loss of primary production only"
+    ],
+    "answer": 1,
+    "explanation": "Keystone predators suppress dominant prey/competitors and maintain diversity.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-10-q3",
+    "unit": 10,
+    "topic": "Ecosystem",
+    "question": "In a food chain, decomposers are mainly:",
+    "options": [
+     "Herbivores",
+     "Carnivores",
+     "Producers",
+     "Bacteria and fungi"
+    ],
+    "answer": 3,
+    "explanation": "Saprotrophs recycle nutrients.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-10-q4",
+    "unit": 10,
+    "topic": "Life history",
+    "question": "A species produces many small offspring, matures early, has high juvenile mortality and short lifespan in unpredictable habitats. This strategy is described as:",
+    "options": [
+     "K-selected",
+     "Semelparous only",
+     "r-selected",
+     "Iteroparous with parental care"
+    ],
+    "answer": 2,
+    "explanation": "r-selection favours rapid reproduction and many offspring in unstable environments.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-10-q5",
+    "unit": 10,
+    "topic": "Nutrient limitation",
+    "question": "Adding nitrogen alone does not increase algal growth in a lake, phosphorus alone doubles it, and N+P gives same as P alone. The limiting nutrient is:",
+    "options": [
+     "Phosphorus",
+     "Both equally co-limiting",
+     "Neither",
+     "Nitrogen"
+    ],
+    "answer": 0,
+    "explanation": "Growth responds only to P addition, so P is limiting (Liebig).",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-10-q6",
+    "unit": 10,
+    "topic": "Population ecology",
+    "question": "In logistic growth dN/dt = rN(1-N/K), growth rate is maximal when N is:",
+    "options": [
+     "Equal to K",
+     "K/2",
+     "Near zero",
+     "Greater than K"
+    ],
+    "answer": 1,
+    "explanation": "The logistic growth curve has maximum dN/dt at the inflection point N=K/2.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-11",
+  "type": "mini",
+  "unit": 11,
+  "title": "Mini Mock 11 (Set 2): Evolution and Behavior",
+  "description": "Unit 11 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-11-q1",
+    "unit": 11,
+    "topic": "Adaptation",
+    "question": "A harmless fly that closely resembles a wasp in colour and posture is an example of:",
+    "options": [
+     "Mullerian mimicry",
+     "Aposematism by the fly itself",
+     "Batesian mimicry",
+     "Crypsis"
+    ],
+    "answer": 2,
+    "explanation": "In Batesian mimicry a harmless species mimics a harmful or unpalatable model.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-11-q2",
+    "unit": 11,
+    "topic": "Evolution",
+    "question": "Fusiform body shape in sharks and dolphins is an example of:",
+    "options": [
+     "Homologous structures",
+     "Convergent evolution / analogous adaptation",
+     "Genetic drift",
+     "Vestigial organ"
+    ],
+    "answer": 1,
+    "explanation": "Similar selection pressures produced similar shape independently.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-11-q3",
+    "unit": 11,
+    "topic": "Kin selection",
+    "question": "A helper (relatedness r=0.5 to siblings) incurs cost c=1 to give benefit b=4 to a sibling. By Hamilton's rule, helping is favoured because:",
+    "options": [
+     "rb=0.5 < c",
+     "b<c",
+     "r must equal 1",
+     "rb=2 > c=1"
+    ],
+    "answer": 3,
+    "explanation": "Hamilton: rb>c favours altruism; 0.5×4=2>1.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-11-q4",
+    "unit": 11,
+    "topic": "Natural selection",
+    "question": "Directional selection is best illustrated by a population in which:",
+    "options": [
+     "Both extreme phenotypes are favoured over intermediates",
+     "Intermediate phenotype is favoured and variance decreases",
+     "Allele frequencies change only by chance in a tiny population",
+     "One extreme phenotype is favoured, shifting the mean trait value in that direction"
+    ],
+    "answer": 3,
+    "explanation": "Directional selection favours one extreme, moving the population mean over generations.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-11-q5",
+    "unit": 11,
+    "topic": "Selection fitness",
+    "question": "Genotype frequencies are AA 0.36, Aa 0.48, aa 0.16 with fitnesses 1.0, 1.0, 0.8 respectively. Mean fitness w-bar is:",
+    "options": [
+     "0.90",
+     "0.968",
+     "1.0",
+     "0.80"
+    ],
+    "answer": 1,
+    "explanation": "w-bar=0.36+0.48+0.16×0.8=0.36+0.48+0.128=0.968.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-11-q6",
+    "unit": 11,
+    "topic": "Speciation",
+    "question": "Allopatric speciation begins with:",
+    "options": [
+     "Polyploidy in same habitat",
+     "Sexual selection only",
+     "Hybrid vigour",
+     "Geographic isolation preventing gene flow"
+    ],
+    "answer": 3,
+    "explanation": "Physical barrier separates populations, allowing independent divergence.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-12",
+  "type": "mini",
+  "unit": 12,
+  "title": "Mini Mock 12 (Set 2): Applied Biology",
+  "description": "Unit 12 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-12-q1",
+    "unit": 12,
+    "topic": "Antibiotic resistance",
+    "question": "Beta-lactamase confers penicillin resistance by:",
+    "options": [
+     "Pumping penicillin into nucleus",
+     "Making ribosomes resistant",
+     "Blocking DNA gyrase",
+     "Hydrolysing the beta-lactam ring"
+    ],
+    "answer": 3,
+    "explanation": "Enzyme cleaves beta-lactam ring, inactivating antibiotic.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-12-q2",
+    "unit": 12,
+    "topic": "Biotechnology",
+    "question": "Insulin produced by recombinant DNA in E. coli was first marketed as:",
+    "options": [
+     "Humulin",
+     "Humalog only later",
+     "Novolin only",
+     "Glargine"
+    ],
+    "answer": 0,
+    "explanation": "Humulin was first recombinant human insulin.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-12-q3",
+    "unit": 12,
+    "topic": "Fermentation",
+    "question": "In a stirred bioreactor, increasing agitation/aeration raises dissolved oxygen but excessive shear reduces viability of animal cells. Scale-up must balance:",
+    "options": [
+     "Oxygen transfer (kLa) against shear damage",
+     "Temperature against pressure only",
+     "Foam against gravity",
+     "pH against colour"
+    ],
+    "answer": 0,
+    "explanation": "Oxygen transfer must meet demand while limiting hydrodynamic shear on sensitive cells.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-12-q4",
+    "unit": 12,
+    "topic": "Genome editing",
+    "question": "SpCas9 cleavage requires, adjacent to target DNA, a:",
+    "options": [
+     "PAM sequence (NGG)",
+     "TATA box",
+     "Telomere repeat",
+     "Origin of replication"
+    ],
+    "answer": 0,
+    "explanation": "Protospacer adjacent motif NGG is essential for SpCas9 binding/cleavage.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-12-q5",
+    "unit": 12,
+    "topic": "Monoclonal antibodies",
+    "question": "Hybridoma technology for monoclonal antibodies involves fusion of:",
+    "options": [
+     "Two bacterial cells",
+     "A B lymphocyte with a myeloma cell",
+     "A T cell with a red blood cell",
+     "Plant protoplasts only"
+    ],
+    "answer": 1,
+    "explanation": "Hybridomas combine antibody production of B cells with immortality of myeloma cells.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-12-q6",
+    "unit": 12,
+    "topic": "Plant biotechnology",
+    "question": "The nptII selectable marker confers resistance to:",
+    "options": [
+     "Glyphosate",
+     "Ampicillin in plants only",
+     "Kanamycin",
+     "Basta"
+    ],
+    "answer": 2,
+    "explanation": "nptII encodes neomycin phosphotransferase II, conferring kanamycin resistance.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ },
+ {
+  "id": "mini2-13",
+  "type": "mini",
+  "unit": 13,
+  "title": "Mini Mock 13 (Set 2): Methods in Biology",
+  "description": "Unit 13 ka dusra chapter-wise mini mock — naye questions, explanation ke saath.",
+  "durationMinutes": 12,
+  "marksPerQuestion": 2,
+  "negativeMarking": 0.5,
+  "questions": [
+   {
+    "id": "mini2-13-q1",
+    "unit": 13,
+    "topic": "Blotting techniques",
+    "question": "Western blotting is used to detect a specific:",
+    "options": [
+     "DNA sequence with a DNA probe",
+     "RNA with an RNA probe",
+     "Protein using an antibody",
+     "Lipid using iodine vapour"
+    ],
+    "answer": 2,
+    "explanation": "Western blot transfers proteins to membrane and detects them with specific antibodies.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-13-q2",
+    "unit": 13,
+    "topic": "Electrophoresis",
+    "question": "Which stain is used for DNA in agarose gels commonly?",
+    "options": [
+     "Coomassie blue",
+     "Ethidium bromide / safer dyes like GelRed",
+     "Silver stain for DNA only",
+     "Gram stain"
+    ],
+    "answer": 1,
+    "explanation": "Intercalating dyes fluoresce under UV/blue light.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-13-q3",
+    "unit": 13,
+    "topic": "Immunological methods",
+    "question": "In sandwich ELISA, antigen is captured by:",
+    "options": [
+     "Enzyme alone",
+     "Plastic well directly only",
+     "Immobilised capture antibody, then detected by second antibody",
+     "Complement"
+    ],
+    "answer": 2,
+    "explanation": "Two antibodies bind different epitopes; enzyme-linked detection gives signal.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-13-q4",
+    "unit": 13,
+    "topic": "Molecular methods",
+    "question": "To detect a specific RNA transcript in a tissue extract, the appropriate blot technique is:",
+    "options": [
+     "Southern blot",
+     "Western blot",
+     "Northern blot",
+     "Southwestern blot"
+    ],
+    "answer": 2,
+    "explanation": "Northern blotting separates RNA and detects a specific transcript with a labelled probe.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-13-q5",
+    "unit": 13,
+    "topic": "PCR primer Tm",
+    "question": "A 20-mer primer has 8 A/T and 12 G/C bases. By Wallace rule, approximate Tm is:",
+    "options": [
+     "80°C",
+     "40°C",
+     "52°C",
+     "64°C"
+    ],
+    "answer": 3,
+    "explanation": "Tm=2(A+T)+4(G+C)=16+48=64°C.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   },
+   {
+    "id": "mini2-13-q6",
+    "unit": 13,
+    "topic": "Sequencing coverage",
+    "question": "A 30 Mb genome is sequenced with 2 million reads of 150 bp each. Mean coverage depth is:",
+    "options": [
+     "1×",
+     "3×",
+     "100×",
+     "10×"
+    ],
+    "answer": 3,
+    "explanation": "Total bases=2×10^6×150=300 Mb; 300/30=10× coverage.",
+    "marks": 2,
+    "negative": 0.5,
+    "pattern": "Previous-year pattern (concept-based, CSIR NET Life Science style)"
+   }
+  ]
+ }
+]
