@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
 <script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
-<link rel="stylesheet" href="css/style.css?v=20261230e">
+<link rel="stylesheet" href="css/style.css?v=20261230f">
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -349,6 +349,12 @@
           <p class="muted small">Tap any box to see its full list.</p>
           <div class="admin-stats admin-stats-main" id="admin-stats"><p class="muted">Loading numbers…</p></div>
 
+          <h4 class="admin-h">👥 Student List</h4>
+          <p class="muted small">Every registered student — name, email, mobile number and how many tests they have given.</p>
+          <p class="muted small" id="admin-student-list-count">Loading students…</p>
+          <div id="admin-student-list"><p class="muted">Loading students…</p></div>
+          <div class="admin-actions"><button class="btn ghost small" type="button" data-admin-goto="participants">Search / Filter Students →</button></div>
+
           <h4 class="admin-h">🗓️ Last 7 Days</h4>
           <p class="muted small">What happened in the last one week.</p>
           <div class="admin-stats" id="admin-week"><p class="muted">Loading…</p></div>
@@ -363,11 +369,6 @@
           <p class="muted small">The last tests students submitted.</p>
           <div id="admin-recent-results"><p class="muted">Loading…</p></div>
           <div class="admin-actions"><button class="btn ghost small" type="button" data-admin-goto="results">See All Results →</button></div>
-
-          <h4 class="admin-h">🆕 Newest Students</h4>
-          <p class="muted small">Students who registered most recently.</p>
-          <div id="admin-recent-users"><p class="muted">Loading…</p></div>
-          <div class="admin-actions"><button class="btn ghost small" type="button" data-admin-goto="participants">See All Participants →</button></div>
 
           <h4 class="admin-h">⚡ Quick Actions</h4>
           <div class="admin-quick">
@@ -708,6 +709,6 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/app.js?v=20261230e" defer></script>
+<script src="js/app.js?v=20261230f" defer></script>
 </body>
 </html>
