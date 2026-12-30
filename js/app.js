@@ -929,6 +929,7 @@ function studentCard(x,i,showRoleActions){
     <p class="muted small student-last">${x.lastAttemptAt?"Last test: "+esc(x.lastTestTitle||"")+" · "+fmtDate(x.lastAttemptAt):"No test attempted yet."}</p>
     <div class="result-card-foot student-card-foot">
       ${roleBtn}
+      <button class="btn ghost small" type="button" data-admin-reset="${esc(x.id)}">Reset Password</button>
       <button class="btn ghost small" type="button" data-admin-user="${esc(x.id)}">View Detail</button>
     </div>
   </article>`;
@@ -1061,7 +1062,45 @@ $("#admin-cancel").onclick=()=>{$("#admin-test-form").hidden=true;adminEditing=n
 ["admin-user-search","admin-user-role"].forEach(id=>$("#"+id).addEventListener("input",renderAdminUsers));
 ["admin-result-search","admin-result-test","admin-result-sort"].forEach(id=>$("#"+id).addEventListener("input",renderAdminResults));
 ["admin-test-search","admin-test-filter"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener("input",renderAdminTests)});
+/* Admin: kisi user ka naya password set karo (Participants / Student List se).
+   Password sirf server par hash hokar save hota hai; us user ke purane
+   session band ho jate hain. Apna password badlo to khud bhi logout. */
+let resetTarget=null;
+function closeResetPassword(){
+  const f=$("#reset-password-form");if(f)f.reset();
+  const m=$("#reset-password-msg");if(m){m.textContent="";m.className="form-msg"}
+  $("#reset-password-modal").hidden=true;resetTarget=null;
+}
+function openResetPassword(user){
+  resetTarget=user;
+  $("#reset-password-target").textContent="Set a new password for "+(user.name||"this user")+" ("+(user.email||"")+"):";
+  const m=$("#reset-password-msg");m.textContent="";m.className="form-msg";
+  $("#reset-password-modal").hidden=false;
+  $("#reset-password-form").newPassword.focus();
+}
+$("#reset-password-cancel").onclick=closeResetPassword;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#reset-password-modal").hidden)closeResetPassword()});
+$("#reset-password-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!resetTarget)return;
+  const f=e.target,msg=$("#reset-password-msg"),btn=$("#reset-password-submit");
+  const newPassword=f.newPassword.value.trim(),confirmPassword=f.confirmPassword.value.trim();
+  if(newPassword.length<8){msg.className="form-msg err";msg.textContent="New password must be at least 8 characters.";return}
+  if(newPassword!==confirmPassword){msg.className="form-msg err";msg.textContent="New password and confirm password do not match.";return}
+  const target=resetTarget;
+  msg.className="form-msg";msg.textContent="Saving new password…";btn.disabled=true;
+  try{
+    const d=await api("/api/admin-users",{method:"POST",body:JSON.stringify({action:"reset-password",userId:target.id,newPassword,confirmPassword})},30000);
+    closeResetPassword();
+    if(d.selfReset){doLogout();toast("Your password has been changed. Please log in again with the new password.")}
+    else toast("Password changed for "+(target.email||target.name||"user")+". They must log in with the new password.");
+  }catch(err){msg.className="form-msg err";msg.textContent=err.message}
+  finally{btn.disabled=false}
+});
 document.addEventListener("click",async e=>{
+  const rp=e.target.closest("[data-admin-reset]");
+  if(rp){const u=adminData.users.find(x=>x.id===rp.dataset.adminReset);
+    if(u)openResetPassword(u);else toast("User details are still loading — please try again in a moment.");return}
   const uv=e.target.closest("[data-admin-user]");if(uv){showAdminUser(uv.dataset.adminUser);return}
   const rv=e.target.closest("[data-admin-result]");if(rv){showAdminResult(rv.dataset.adminResult);return}
   const ed=e.target.closest("[data-admin-edit]");
