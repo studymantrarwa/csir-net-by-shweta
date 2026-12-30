@@ -75,7 +75,12 @@ document.addEventListener("click",e=>{
 async function loadData(){
   const [seedR,grandR,serverR]=await Promise.allSettled([
     fetch("data/tests.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),
-    fetch("data/grand-mocks.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
+    Promise.all([
+      fetch("data/grand-mocks.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch("data/grand-mock-3.json").then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch("data/new-mocks-10.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch("data/mini-mocks-set2.json").then(r=>r.ok?r.json():[]).catch(()=>[]),
+    ]).then(([g,g3,full,mini2])=>[...(Array.isArray(g)?g:(g.tests||[])),...(g3?[g3]:[]),...(Array.isArray(full)?full:[]),...(Array.isArray(mini2)?mini2:[])]),
     api("/api/tests",{},20000),
   ]);
   if(seedR.status==="fulfilled")seed=seedR.value;
