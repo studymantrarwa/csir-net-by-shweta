@@ -693,7 +693,7 @@ function applyAdminGate(force){
   $("#account-heading").textContent="Admin Login";
   $("#auth-status").textContent=state==="student"
     ?"You are logged in as "+(user.name||user.email||"a student")+", and this account does not have admin access. Log out below, then log in with an admin account."
-    :"Log in with an admin account to open the Admin Panel — mock upload, Excel upload, participants and results.";
+    :"Log in with an admin account to open the Admin Panel. If the admin account is not created yet, tap Register above and create it with the admin email — it becomes admin automatically.";
   if(changed){setAuthMode("login");openMorePage("account",false)}
 }
 function doLogout(){
@@ -724,7 +724,7 @@ $("#auth-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=new FormData(e.target),msg=$("#auth-msg"),btn=$("#auth-submit");
   const payload={name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),email:String(f.get("email")||"").trim(),password:String(f.get("password")||"")};
-  const mode=ADMIN_ROUTE?"login":authMode;
+  const mode=authMode; /* /admin par bhi Register chalega — admin account na bana ho to wahi se ban jayega */
   if(mode==="register"&&!payload.name){msg.className="form-msg err";msg.textContent="Please enter your full name.";return}
   if(payload.password.length<6){msg.className="form-msg err";msg.textContent="Password must be at least 6 characters.";return}
   msg.className="form-msg";msg.textContent=mode==="register"?"Creating your account…":"Logging in…";btn.disabled=true;
@@ -795,7 +795,7 @@ async function renderAdmin(){
     :"Not logged in.";
   if(!isAdmin()){
     const msg=me&&localStorage.getItem(LS.token)
-      ?"This account ("+(me.email||"")+") does not have admin access, so no data is shown. Log out, then log in with an admin account (studymantrarwa@gmail.com or shweta@csirnetbyshweta.in)."
+      ?"This account ("+(me.email||"")+") does not have admin access, so no data is shown. Log out, then log in with an admin account (studymantrarwa@gmail.com, shweta@csirnetbyshweta.in or amanmisha2001@gmail.com)."
       :"Please log in with an admin account to see participants, results and tests here.";
     $("#admin-summary").textContent=msg;
     adminSetAll('<p class="form-msg err">'+esc(msg)+'</p>');
