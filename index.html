@@ -41,7 +41,7 @@
     <div class="hero">
       <p class="eyebrow">CSIR NET · Life Science</p>
       <h1>CSIR NET Life Science<br>Mock Tests</h1>
-      <p class="lead">Real exam pattern par practice — Grand Mock, full mocks aur 13 units ke chapter-wise mini mocks. Har jawab ke saath explanation.</p>
+      <p class="lead">Real exam pattern par practice — Long Tests, PYQ-pattern sets, Grand Mock, full mocks aur 13 units ke mini mocks. Har jawab ke saath explanation.</p>
       <p class="directed">Directed by <strong>Shweta Mishra</strong></p>
       <div class="hero-cta">
         <button class="btn primary" data-nav="mock">Mock Test Shuru Karo</button>
@@ -56,7 +56,19 @@
     </div>
 
     <div class="section-head"><h2>Apna test chuno</h2></div>
-    <div class="steps">
+    <div class="steps choice-grid">
+      <article class="card choice-card">
+        <span class="choice-tag long-tag">Full-Length · 3 Hours</span>
+        <h3>Long Tests</h3>
+        <p>145 questions · 200 marks · Part A + B + C. Poora lamba paper, asal exam jaisa mahaul.</p>
+        <button class="btn primary" data-nav="mock" data-mock-filter="long">Long Tests Dekho</button>
+      </article>
+      <article class="card choice-card">
+        <span class="choice-tag pyq-tag">PYQ Pattern</span>
+        <h3>PYQ Pattern Sets</h3>
+        <p>Unit-group wise 50-question sets, pichhle saalon ke pattern par. Official paper nahi — imaandaar practice.</p>
+        <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">PYQ Sets Dekho</button>
+      </article>
       <article class="card choice-card">
         <span class="choice-tag grand-tag">Real Pattern</span>
         <h3>Grand Mock</h3>
@@ -95,9 +107,9 @@
 
   <!-- MOCK -->
   <section class="view" id="view-mock">
-    <div class="section-head"><p class="eyebrow">Real exam pattern</p><h2>Mock Tests</h2><p>Grand Mock: Part A 20 · Part B 50 · Part C 75 = 145 questions, 200 marks, 3 hours. Neeche practice full mocks bhi hain.</p></div>
+    <div class="section-head"><p class="eyebrow">Arranged practice</p><h2>Mock Tests</h2><p>Sab arranged hai — pehle <strong>Long Tests</strong> (145 Q · 200 marks · 3 hours), phir <strong>PYQ Pattern Sets</strong> (50 Q · unit-group wise), phir Grand Mock aur practice full mocks.</p></div>
     <div class="list-tools"><input type="search" id="mock-search" placeholder="🔍 Mock test search karo…" aria-label="Search mock tests">
-    <select id="mock-filter" aria-label="Filter mock tests"><option value="">Sab tests</option><option value="grand">Sirf Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Jo diye hain</option><option value="pending">Jo baki hain</option></select></div>
+    <select id="mock-filter" aria-label="Filter mock tests"><option value="">Sab tests (arranged)</option><option value="long">Long Tests (145 Q · 3 Hours)</option><option value="pyq">PYQ Pattern Sets</option><option value="grand">Grand Mock (Real Pattern)</option><option value="practice">Practice Full Mocks</option><option value="attempted">Jo diye hain</option><option value="pending">Jo baki hain</option></select></div>
     <div class="tests-grid" id="full-tests"><p class="muted">Loading mock tests…</p></div>
   </section>
 
@@ -128,6 +140,8 @@
       </div>
       <div class="more-group"><h3>Study</h3>
         <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Every unit with its mini mock</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-nav="mock" data-mock-filter="long"><span class="more-icon">⏱️</span><span><strong>Long Tests</strong><small>145 questions · 200 marks · 3 hours</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Pattern Sets</strong><small>Unit-group wise previous-year-pattern practice</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern, marking &amp; strategy</small></span><span class="more-arrow">›</span></button>
       </div>
       <div class="more-group"><h3>About</h3>
@@ -210,6 +224,7 @@
         <h4>How to use these mocks</h4>
         <ul>
           <li>Use <strong>Mini Mocks</strong> unit-by-unit while studying; aim for 10+/12 before moving on.</li>
+          <li>Use <strong>Long Tests</strong> (145 Q, 3 hours) asal exam ki stamina ke liye, aur <strong>PYQ Pattern Sets</strong> unit-group wise pichhle saalon ke pattern ki practice ke liye — ye official PYQ papers nahi hain.</li>
           <li>Use <strong>Full Mocks</strong> weekly under strict time — no pausing, palette first, guess only when you can eliminate two options (negative marking punishes blind guessing).</li>
           <li>After every attempt, read every explanation — including questions you got right by luck — and note the topic for revision.</li>
           <li>Track your trend in <strong>My Results</strong>; a rising score at the same accuracy means speed is improving.</li>
@@ -228,8 +243,8 @@
         <p><strong>CSIR NET BY SHWETA</strong> is a practice platform for the CSIR NET Life Science examination: full mock tests, chapter-wise mini mocks for all 13 units, timed exam interface with question palette and negative marking, and explained results.</p>
         <p>Directed by <strong>Shweta Mishra</strong>.</p>
         <ul>
-          <li>Grand Mocks in exact CSIR NET pattern — Part A/B/C, 145 questions, 200 marks, 3 hours.</li><li>Full practice mocks covering Units 1–13.</li>
-          <li>13 mini mock tests — one for every unit of the syllabus.</li>
+          <li>Long Tests aur Grand Mocks in exact CSIR NET pattern — Part A/B/C, 145 questions, 200 marks, 3 hours.</li><li>PYQ Pattern Sets — unit-group wise previous-year-pattern practice (official PYQ papers nahi).</li><li>Full practice mocks covering Units 1–13.</li>
+          <li>26 mini mock tests — har unit ke 2 sets.</li>
           <li>Previous-year-pattern questions with explanations for every answer.</li>
           <li>My Results history with score, accuracy and full answer review.</li>
         </ul>
@@ -245,23 +260,24 @@
         <h3>Admin Panel</h3>
         <p class="muted" id="admin-summary">Loading admin data…</p>
         <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-          <button type="button" class="admin-tab active" data-admin-tab="dashboard">📊 Dashboard</button>
-          <button type="button" class="admin-tab" data-admin-tab="users">👥 All Users</button>
-          <button type="button" class="admin-tab" data-admin-tab="results">🏆 All Results</button>
-          <button type="button" class="admin-tab" data-admin-tab="tests">📝 Tests</button>
-          <button type="button" class="btn ghost small" id="admin-refresh">↻ Refresh</button>
+          <button type="button" class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
+          <button type="button" class="admin-tab" data-admin-tab="tests">Tests</button>
+          <button type="button" class="admin-tab" data-admin-tab="users">Users</button>
+          <button type="button" class="admin-tab" data-admin-tab="results">Results</button>
+          <button type="button" class="btn ghost small admin-refresh" id="admin-refresh">↻ Refresh</button>
         </div>
+        <p class="muted small admin-help">Roz ka kaam: <strong>Tests</strong> me test add/edit/delete karo · <strong>Users</strong> me student dekho · <strong>Results</strong> me score aur answer review dekho.</p>
 
         <div class="admin-pane active" id="admin-pane-dashboard">
           <div class="admin-stats" id="admin-stats"><p class="muted">Loading stats…</p></div>
-          <h4 class="admin-h">Attempts — last 7 days</h4>
-          <div class="admin-bars" id="admin-daily"></div>
-          <h4 class="admin-h">Most attempted tests</h4>
-          <div id="admin-top-tests"><p class="muted">—</p></div>
-          <h4 class="admin-h">Recent results</h4>
-          <div id="admin-recent-results"><p class="muted">—</p></div>
-          <h4 class="admin-h">Newest users</h4>
-          <div id="admin-recent-users"><p class="muted">—</p></div>
+          <details class="admin-fold"><summary>Attempts — last 7 days</summary>
+            <div class="admin-bars" id="admin-daily"></div></details>
+          <details class="admin-fold"><summary>Most attempted tests</summary>
+            <div id="admin-top-tests"><p class="muted">—</p></div></details>
+          <details class="admin-fold" open><summary>Recent results</summary>
+            <div id="admin-recent-results"><p class="muted">—</p></div></details>
+          <details class="admin-fold"><summary>Newest users</summary>
+            <div id="admin-recent-users"><p class="muted">—</p></div></details>
         </div>
 
         <div class="admin-pane" id="admin-pane-users">
@@ -292,10 +308,19 @@
         <div class="admin-pane" id="admin-pane-tests">
           <div class="admin-actions">
             <button class="btn primary" type="button" id="admin-new-test">+ New Mock Test</button>
-            <button class="btn grand-btn" type="button" id="admin-new-grand">🏆 + New Grand Mock (145 Q)</button>
+            <button class="btn grand-btn" type="button" id="admin-new-grand">+ New Long / Grand Test (145 Q)</button>
           </div>
-          <p class="muted small">Grand Mock = real CSIR NET pattern — Part A 20 (attempt 15) · Part B 50 (attempt 35) · Part C 75 (attempt 25) · 200 marks · 3 hours. Grand Mock ke Edit par bhi yahi builder khulega.</p>
-          <h4 class="admin-h">Mock Tests — edit / update / delete</h4>
+          <p class="muted small">Long Test aur Grand Mock (145 Q) Edit par builder khulega. Baaki test yahin form se edit honge. Delete karne par test students ko nahi dikhega.</p>
+          <div class="admin-filters admin-test-tools">
+            <input type="search" id="admin-test-search" placeholder="Test search karo…" aria-label="Search tests">
+            <select id="admin-test-filter" aria-label="Filter tests by type">
+              <option value="">Sab types</option><option value="long">Long Tests</option>
+              <option value="pyq">PYQ Pattern</option><option value="grand">Grand Mock</option>
+              <option value="practice">Full Practice</option><option value="mini">Mini Mock</option>
+            </select>
+          </div>
+          <p class="muted small" id="admin-tests-count"></p>
+          <h4 class="admin-h">Tests — arranged, edit / delete</h4>
           <div id="admin-tests-list"><p class="muted">Loading tests…</p></div>
           <form id="admin-test-form" hidden>
             <h4 class="admin-h" id="admin-form-title">Edit Test</h4>
@@ -304,6 +329,7 @@
             <label>Description<input name="description" placeholder="Short description"></label>
             <div class="form-row">
               <label>Type<select name="type"><option value="full">Mock</option><option value="mini">Mini Mock</option></select></label>
+              <label>Category<select name="category"><option value="practice">Full Practice</option><option value="long">Long Test</option><option value="pyq">PYQ Pattern</option><option value="mini">Mini Mock</option></select></label>
               <label>Unit (1–13, blank for full)<input name="unit" type="number" min="1" max="13" placeholder="—"></label>
               <label>Duration (minutes)<input name="duration" type="number" min="1" max="180" value="15" required></label>
             </div>
