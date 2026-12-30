@@ -311,6 +311,59 @@
             <button class="btn grand-btn" type="button" id="admin-new-grand">+ New Long / Grand Test (145 Q)</button>
           </div>
           <p class="muted small">Long Test aur Grand Mock (145 Q) Edit par builder khulega. Baaki test yahin form se edit honge. Delete karne par test students ko nahi dikhega.</p>
+
+          <div class="gb-box xl-box" id="xl-import-box">
+            <h4>📊 Excel se Questions Upload karo</h4>
+            <p class="muted small"><strong>3 aasan step:</strong> 1) Sample format download karke usi me questions bharo &nbsp;·&nbsp; 2) Naya test banao ya maujooda test chuno &nbsp;·&nbsp; 3) File chuno, preview dekho, Import dabao. Galat row skip hogi aur uska karan dikhega — sahi rows import ho jayengi.</p>
+            <div class="xl-format" aria-label="Excel column format">
+              <span><strong>Question</strong> *</span><span><strong>Option A</strong> *</span><span><strong>Option B</strong> *</span><span><strong>Option C</strong> *</span><span><strong>Option D</strong> *</span><span><strong>Correct Answer</strong> * (A/B/C/D ya 1–4)</span><span>Explanation</span><span>Unit (0–13)</span><span>Part (A/B/C)</span><span>Topic</span><span>Marks</span><span>Negative</span>
+            </div>
+            <p class="muted small">Pehli row me ye column naam rakho (sample me taiyaar milenge). <strong>* wale column zaroori hain.</strong> Unit 0 = Part A / General Aptitude, 1–13 = syllabus unit. Part sirf Long/Grand/PYQ pattern ke liye bharo. File: <strong>.xlsx</strong> ya <strong>.csv</strong>, ek baar me 1000 questions tak.</p>
+            <div class="admin-actions">
+              <button class="btn ghost small" type="button" id="xl-sample-xlsx">⬇ Sample Excel (.xlsx) download</button>
+              <button class="btn ghost small" type="button" id="xl-sample-csv">⬇ Sample CSV download</button>
+            </div>
+            <div class="form-row xl-row">
+              <label>Questions kahan jodein?
+                <select id="xl-target">
+                  <option value="__new__">➕ Naya test banao</option>
+                </select>
+              </label>
+              <label id="xl-mode-wrap" hidden>Maujooda test me kya karein?
+                <select id="xl-mode">
+                  <option value="append">Purane questions ke aage jodo (Append)</option>
+                  <option value="replace">Purane hata kar sirf ye rakho (Replace)</option>
+                </select>
+              </label>
+            </div>
+            <div id="xl-new-fields">
+              <div class="form-row xl-row">
+                <label>Naye test ka title<input id="xl-title" placeholder="e.g. Full Mock 17 — Life Science Practice"></label>
+                <label>Category
+                  <select id="xl-category">
+                    <option value="practice">Full Practice Mock</option>
+                    <option value="pyq">PYQ Pattern Set</option>
+                    <option value="mini">Mini Mock</option>
+                    <option value="grand">Grand Mock (Part A 20 + B 50 + C 75 = 145)</option>
+                    <option value="long">Long Test (Part A 20 + B 50 + C 75 = 145)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row xl-row">
+                <label>Duration (minutes)<input id="xl-duration" type="number" min="1" max="180" value="60"></label>
+                <label>Unit — sirf Mini Mock ke liye (1–13)<input id="xl-unit" type="number" min="1" max="13" placeholder="—"></label>
+              </div>
+            </div>
+            <p class="muted small" id="xl-target-note"></p>
+            <div class="admin-actions">
+              <label class="btn primary small gb-file">📂 Excel / CSV file chuno<input type="file" id="xl-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label>
+              <button class="btn grand-btn small" type="button" id="xl-import" disabled>✓ Preview wale questions Import karo</button>
+              <button class="btn ghost small" type="button" id="xl-clear" hidden>Preview saaf karo</button>
+            </div>
+            <p class="form-msg" id="xl-msg" role="status"></p>
+            <div id="xl-preview" aria-live="polite"></div>
+          </div>
+
           <div class="admin-filters admin-test-tools">
             <input type="search" id="admin-test-search" placeholder="Test search karo…" aria-label="Search tests">
             <select id="admin-test-filter" aria-label="Filter tests by type">
@@ -425,7 +478,7 @@
           <div class="admin-actions">
             <button class="btn primary small" type="button" id="gb-bulk-append">➕ Paste wale jodo</button>
             <button class="btn ghost small" type="button" id="gb-bulk-replace">↻ Is Part ko replace karo</button>
-            <label class="btn ghost small gb-file">📂 File import (.json/.txt)<input type="file" id="gb-file" accept=".json,.txt,application/json,text/plain" hidden></label>
+            <label class="btn ghost small gb-file">📂 File import (.xlsx/.csv/.json/.txt)<input type="file" id="gb-file" accept=".xlsx,.csv,.json,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json,text/plain" hidden></label>
           </div>
           <p class="form-msg" id="gb-bulk-msg" role="status"></p>
         </div>
