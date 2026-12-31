@@ -659,6 +659,84 @@ body{background:#fff}
 .lab-viva .lab-controls{justify-content:flex-start}
 .lab-viva .btn.danger{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
 .form-msg.ok{color:#15803d}
+/* --- Real-lab bench: shelf, bottles, pouring, reactions (31 Dec) --- */
+.lab-stage{position:relative;background:
+  linear-gradient(180deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/100% 34px,
+  linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 100%,
+  linear-gradient(180deg,#16406f 0,#0e2c52 74%,#3b2a1a 74.2%,#5a4028 100%)}
+.lab-bench-rel{position:relative}
+.lab-shelf{margin:0 0 16px;text-align:left}
+.lab-shelf-tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#e0f2fe;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:8px}
+.lab-shelf-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:0 4px}
+.lab-shelf-plank{display:block;height:9px;border-radius:4px;background:linear-gradient(180deg,#a9743f,#7c4f24);box-shadow:0 5px 9px rgba(0,0,0,.4);margin-top:2px}
+.lab-bottle{display:inline-flex;flex-direction:column;align-items:center;width:86px}
+.lab-bottle-cap{width:26px;height:13px;border-radius:4px 4px 2px 2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.lab-bottle-neck{width:20px;height:11px;background:rgba(226,242,255,.5);border-left:2px solid rgba(219,234,254,.8);border-right:2px solid rgba(219,234,254,.8)}
+.lab-bottle-body{position:relative;width:76px;height:86px;border:2.5px solid rgba(219,234,254,.9);border-radius:13px 13px 10px 10px;background:rgba(226,242,255,.16);overflow:hidden;box-shadow:inset 5px 0 8px rgba(255,255,255,.35)}
+.lab-bottle-liquid{position:absolute;left:0;right:0;bottom:0;height:62%}
+.lab-bottle-label{position:absolute;left:5px;right:5px;top:20px;background:#fffdf5;border:1px solid #d6c48a;border-radius:5px;padding:3px 2px;text-align:center;line-height:1.15}
+.lab-bottle-label strong{display:block;font-size:10px;letter-spacing:-.2px;color:#1e293b;overflow-wrap:anywhere}
+.lab-bottle-label small{display:block;font-size:8.8px;color:#64748b;font-weight:700}
+.lab-equation{margin:16px auto 2px;max-width:640px;background:rgba(2,20,40,.55);border:1px solid rgba(125,211,252,.4);color:#e0f2fe;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13.5px;text-align:center;line-height:1.55}
+.lab-pour{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;animation:lab-pour-fade 1.35s ease forwards}
+.lab-pour-bottle{display:inline-block;position:relative;width:44px;height:58px;border:2.5px solid rgba(219,234,254,.95);border-radius:10px;background:linear-gradient(180deg,transparent 30%,var(--liq) 31%);transform:rotate(128deg);transform-origin:80% 20%;animation:lab-tilt .45s ease}
+.lab-pour-bottle i{position:absolute;top:-13px;left:14px;width:15px;height:12px;border-radius:3px;background:#334155}
+.lab-pour-bottle em{position:absolute;left:3px;right:3px;top:20px;background:#fffdf5;border-radius:4px;font-style:normal;font-size:8.5px;font-weight:800;color:#1e293b;padding:2px 0}
+.lab-pour-stream{display:block;width:5px;height:74px;margin:-8px auto 0;border-radius:99px;animation:lab-stream-grow .5s ease .18s both}
+.lab-pour-drops i{display:inline-block;width:7px;height:10px;margin:2px 3px 0;border-radius:50% 50% 60% 60%;background:#7dd3fc;animation:lab-splash .55s ease .55s both}
+@keyframes lab-tilt{from{transform:rotate(0)}to{transform:rotate(128deg)}}
+@keyframes lab-stream-grow{from{transform:scaleY(0);transform-origin:top}to{transform:scaleY(1);transform-origin:top}}
+@keyframes lab-splash{0%{transform:translateY(-8px) scale(.6);opacity:0}55%{opacity:1}100%{transform:translateY(7px) scale(1.25);opacity:0}}
+@keyframes lab-pour-fade{0%,78%{opacity:1}100%{opacity:0}}
+.lab-stream{animation:lab-stream-grow .35s ease both;transform-origin:top}
+.lab-swirl{animation:lab-swirl-move .8s ease-in-out}
+@keyframes lab-swirl-move{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.4deg)}60%{transform:rotate(2.2deg)}}
+.lab-vortex{animation:lab-vortex-move .8s ease-in-out}
+@keyframes lab-vortex-move{from{transform:translateX(-7px);opacity:.25}to{transform:translateX(7px);opacity:1}}
+.lab-bubble{animation:lab-bubble-rise 1.7s ease-in infinite}
+@keyframes lab-bubble-rise{0%{transform:translateY(9px);opacity:0}30%{opacity:1}100%{transform:translateY(-17px);opacity:0}}
+.lab-steam{animation:lab-steam-rise 1.9s ease-in-out infinite}
+@keyframes lab-steam-rise{0%{transform:translateY(7px);opacity:0}40%{opacity:.9}100%{transform:translateY(-9px);opacity:0}}
+.lab-spark{animation:lab-spark-fly 1.15s ease-out infinite}
+@keyframes lab-spark-fly{0%{transform:translateY(8px);opacity:0}35%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+.lab-flame-inner{transform-origin:100px 138px;animation:lab-flicker .8s ease-in-out infinite}
+.lab-tube-wrap{position:relative;display:inline-block;height:96px}
+.lab-strip{position:absolute;left:50%;top:0;width:13px;height:58px;margin-left:-6.5px;border-radius:3px;background:linear-gradient(180deg,#fff 34%,var(--strip) 35%);border:1px solid #cbd5e1;z-index:2;transition:background .5s;transform:translateY(-16px)}
+.lab-strip.dipped{animation:lab-dip .8s ease forwards}
+@keyframes lab-dip{0%{transform:translateY(-26px)}55%{transform:translateY(20px)}100%{transform:translateY(9px)}}
+.lab-tube-wrap .lab-tube{display:block;margin-top:22px}
+.lab-amoeba{transform-origin:100px 105px;animation:lab-amoeba-move 3.4s ease-in-out infinite}
+@keyframes lab-amoeba-move{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.045,.965) rotate(1.6deg)}}
+.lab-paramecium{animation:lab-para-move 3s ease-in-out infinite}
+@keyframes lab-para-move{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-4px)}}
+.lab-cilia{animation:lab-cilia-beat .55s ease-in-out infinite alternate}
+@keyframes lab-cilia-beat{from{opacity:.45}to{opacity:1}}
+.lab-vacuole{transform-origin:center;animation:lab-vacuole-pulse 1.9s ease-in-out infinite}
+@keyframes lab-vacuole-pulse{0%,100%{transform:scale(.82)}55%{transform:scale(1.12)}}
+.lab-tentacle{transform-origin:100px 72px;animation:lab-tentacle-sway 2.5s ease-in-out infinite alternate}
+@keyframes lab-tentacle-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.lab-specimen-art{animation:lab-jar-float 3.6s ease-in-out infinite}
+@keyframes lab-jar-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.lab-fish{transform-origin:105px 104px;animation:lab-fish-swim 2.6s ease-in-out infinite}
+@keyframes lab-fish-swim{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+.lab-plant{width:210px;max-width:80vw;height:auto}
+.lab-slide-bench{background:rgba(240,249,255,.13);border:2px solid rgba(186,230,253,.35);border-radius:18px;padding:16px 10px}
+.lab-dropper{display:block;width:15px;height:34px;margin:0 auto -4px;position:relative;opacity:.92}
+.lab-dropper:before{content:"";position:absolute;top:0;left:2px;width:11px;height:11px;border-radius:50%;background:#334155}
+.lab-dropper i{position:absolute;top:10px;left:5.5px;width:4px;height:24px;background:linear-gradient(180deg,#e0f2fe,#7dd3fc);border-radius:99px}
+.lab-dropper.dropping:after{content:"";position:absolute;left:4.5px;top:34px;width:6px;height:9px;border-radius:50% 50% 60% 60%;background:#bae6fd;animation:lab-splash .7s ease both}
+.lab-well-drop{position:relative;overflow:hidden}
+.lab-well-drop.empty{background:#f8fafc}
+.lab-well-drop.blood{background:radial-gradient(circle at 42% 38%,#ef4444,#b91c1c 72%)}
+.lab-well-drop.smooth{background:radial-gradient(circle at 42% 38%,#f87171,#dc2626 75%)}
+.lab-well-drop.clumped{background:radial-gradient(circle at 42% 38%,#fecaca,#fca5a5 78%)}
+.lab-well-drop i{position:absolute;width:9px;height:9px;border-radius:50%;background:#991b1b;box-shadow:2px 2px 0 #7f1d1d;animation:lab-clump-form .65s ease both}
+.lab-well-drop i.even{width:5px;height:5px;background:#fecaca;box-shadow:none;animation:none}
+@keyframes lab-clump-form{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.lab-rbc-swell{animation:lab-rbc-pulse 1.8s ease-in-out infinite}
+@keyframes lab-rbc-pulse{0%,100%{opacity:.92}50%{opacity:1}}
+.lab-water-arrow{stroke-dasharray:7 6;animation:lab-water-flow 1s linear infinite}
+@keyframes lab-water-flow{to{stroke-dashoffset:-13}}
 @media(max-width:680px){
   .lab-grid{grid-template-columns:1fr}
   .lab-hero{flex-direction:column}
@@ -668,5 +746,7 @@ body{background:#fff}
   .lab-sample{width:calc(50% - 10px)}
   .lab-well{width:calc(33.3% - 12px);padding:12px 6px}
   .lab-well-drop{width:52px;height:52px}
+  .lab-bottle{width:70px}.lab-bottle-body{width:64px;height:76px}.lab-bottle-label strong{font-size:9px}.lab-shelf-row{gap:8px}
+  .lab-equation{font-size:12.5px}
 }
-@media (prefers-reduced-motion:reduce){.lab-flame,.lab-drop{animation:none}}
+@media (prefers-reduced-motion:reduce){.lab-stage *{animation:none!important}}
