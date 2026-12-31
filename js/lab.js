@@ -586,7 +586,7 @@ const ANAT_INFO={
   fn:"Digestion is completed here and nutrients are absorbed into blood; the large intestine absorbs water.",
   how:["Chyme from the stomach enters the duodenum; bile and pancreatic juice digest fats, proteins and starch.","Enzymes of the intestinal wall finish digestion into glucose, amino acids, fatty acids and glycerol.","Millions of villi and microvilli absorb nutrients into blood capillaries and lacteals.","Peristalsis — wave-like muscle contractions — pushes food forward.","The large intestine absorbs water and salts; remaining waste forms faeces."],
   inside:[["Duodenum","bile + pancreatic juice act here"],["Villi","finger-like absorbers"],["Microvilli","brush border, huge surface"],["Lacteal","absorbs fats into lymph"],["Large intestine","water absorption"],["Appendix","vestigial, immune role"]],
-  fact:"CSIR point: small intestine is ~6 m long; villi increase surface area about 600 times for absorption."},
+  fact:"CSIR point: small intestine is ~6 m long; villi and microvilli increase the absorbing surface area many times."},
  vessels:{name:"Blood Vessels",system:"Circulatory System",color:"#2563eb",
   fn:"The transport network — arteries carry blood away from the heart, veins return it, capillaries exchange materials with cells.",
   how:["Arteries have thick muscular walls to bear high pressure from the heartbeat.","Arterioles divide into capillaries — one cell thick — where O₂, food and wastes exchange.","Veins collect blood back; valves inside stop backflow against gravity.","The aorta is the largest artery; the vena cava is the largest vein.","Blood pressure is measured as systolic/diastolic, normally about 120/80 mmHg."],
@@ -605,20 +605,35 @@ const ANAT_INFO={
  bones:{name:"Skeleton & Bones",system:"Skeletal System",color:"#e7dcc0",
   fn:"Support, protection, movement, mineral storage and blood-cell production. 206 bones in an adult.",
   how:["The skull protects the brain; the rib cage protects heart and lungs; vertebrae protect the spinal cord.","Bones act as levers — muscles pull on them at joints to produce movement.","Bone marrow inside long bones makes RBCs, WBCs and platelets.","Bones store calcium and phosphorus, releasing them when blood levels fall.","Cartilage at joint ends reduces friction; ligaments join bone to bone."],
-  inside:[["Skull","protects brain, 22 bones"],["Vertebral column","33 vertebrae, protects cord"],["Rib cage","12 pairs of ribs"],["Pelvis","supports trunk, protects organs"],["Femur","longest, strongest bone"],["Bone marrow","makes blood cells"]],
-  fact:"CSIR point: a baby has ~300 bones; many fuse to 206 in adults. The stapes in the ear is the smallest bone."}
+  inside:[["Skull","protects brain, 22 bones"],["Vertebral column","26 bones — 24 vertebrae + sacrum + coccyx"],["Rib cage","12 pairs of ribs"],["Pelvis","supports trunk, protects organs"],["Femur","longest, strongest bone"],["Bone marrow","makes blood cells"]],
+  fact:"CSIR point: a baby has about 300 bones; many fuse to 206 in adults. The stapes in the ear is the smallest bone."}
 };
 /* ===== Human dummy body: smooth continuous 3D mesh (no robot segments) =====
-   Body is built as lathe/tube surfaces with real human proportions:
-   head-neck-shoulders-torso-hips one continuous surface, tapered arms/legs,
-   hands with fingers, feet with toes. Organs are drawn in their real shape,
-   real colour, real place and relative size, like an anatomy dummy. */
-let ANAT=null,ANAT_RAF=0;
-function anatReset(){ANAT={yaw:0.32,pitch:0.05,zoom:1,layer:0,layerT:0,sel:null,detail:null,auto:false,focus:null,zoomT:1,hits:[]}}
+   Real human proportions (head : body ≈ 1 : 7.5), one continuous
+   head-neck-shoulders-torso-hips surface, tapered arms/legs, hands with
+   fingers, feet with toes. Organs in real shape, colour, place and relative
+   size, like an anatomy dummy. Rendering is optimised for phones: unique
+   vertices transformed once, back faces culled, faces batched by shade. */
+let ANAT=null,ANAT_RAF=0,ANAT_ORG_RAF=0;
+function anatReset(){ANAT={yaw:0.32,pitch:0.05,yawT:null,pitchT:null,zoom:1,zoomT:1,
+ layer:0,layerT:0,sel:null,detail:null,auto:false,focus:null,hits:[],
+ velYaw:0,velPitch:0,dragging:false,rafOn:false,lastT:0,lastDraw:0,organPaused:false,dirty:true}}
+const anatClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const anatSmooth=t=>{t=anatClamp(t,0,1);return t*t*(3-2*t)};
+const ANAT_SHADE_CACHE=new Map();
+function anatShade(hex,amt){
+ const key=hex+"|"+amt;let out=ANAT_SHADE_CACHE.get(key);
+ if(out)return out;
+ const n=parseInt(hex.slice(1),16);
+ const r=anatClamp((n>>16)+amt,0,255),g=anatClamp(((n>>8)&255)+amt,0,255),b=anatClamp((n&255)+amt,0,255);
+ out="#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+ if(ANAT_SHADE_CACHE.size>600)ANAT_SHADE_CACHE.clear();
+ ANAT_SHADE_CACHE.set(key,out);return out;
+}
 function anatProject(p,w,h){
  const cy=Math.cos(ANAT.yaw),sy=Math.sin(ANAT.yaw),cp=Math.cos(ANAT.pitch),sp=Math.sin(ANAT.pitch);
- let x=p.x*cy+p.z*sy, z=-p.x*sy+p.z*cy, y=p.y;
- let y2=y*cp-z*sp, z2=y*sp+z*cp;
+ const x=p.x*cy+p.z*sy, z=-p.x*sy+p.z*cy;
+ const y2=p.y*cp-z*sp, z2=p.y*sp+z*cp;
  const persp=640/(640-z2), base=Math.min(w,h)/368*ANAT.zoom*persp;
  let fx=0,fy=0;
  if(ANAT.focus){fx=-ANAT.focus.x*Math.min(w,h)/368*ANAT.zoom;fy=ANAT.focus.y*Math.min(w,h)/368*ANAT.zoom}
@@ -626,19 +641,11 @@ function anatProject(p,w,h){
    rx:Math.sqrt((p.rx*cy)*(p.rx*cy)+(p.rz*sy)*(p.rz*sy))*base,
    ry:Math.sqrt((p.ry*cp)*(p.ry*cp)+(p.rz*sp)*(p.rz*sp))*base};
 }
-function anatShade(hex,amt){
- const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
- r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
- return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
-}
-const anatClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const anatSmooth=t=>{t=anatClamp(t,0,1);return t*t*(3-2*t)};
-/* --- mesh builders --- */
+/* --- mesh builders (phone-light density, smooth shading hides facets) --- */
 function anatLathe(profile,seg){
- /* profile: [y, radiusX, radiusZ, zCentre, flatness] top -> bottom, one smooth surface */
  const rings=[];
  for(let i=0;i<profile.length-1;i++){
-  const a=profile[i],b=profile[i+1],steps=Math.max(2,Math.round(Math.abs(a[0]-b[0])/2.2));
+  const a=profile[i],b=profile[i+1],steps=Math.max(2,Math.round(Math.abs(a[0]-b[0])/2.8));
   for(let s2=0;s2<steps;s2++){
    const t=anatSmooth(s2/steps);
    rings.push([a[0]+(b[0]-a[0])*(s2/steps),
@@ -664,12 +671,10 @@ function anatLathe(profile,seg){
  return faces;
 }
 function anatTube(points,seg,depthScale){
- /* points: [x,y,z,radius] — smooth tapered limb along a curve */
  const curve=[];
  const P=i=>points[anatClamp(i,0,points.length-1)];
  for(let i=0;i<points.length-1;i++){
-  const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
-  const steps=7;
+  const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2),steps=5;
   for(let s2=0;s2<steps;s2++){
    const t=s2/steps,t2=t*t,t3=t2*t;
    const cr=k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);
@@ -681,8 +686,7 @@ function anatTube(points,seg,depthScale){
   const n=curve[Math.min(curve.length-1,i+1)],pv=curve[Math.max(0,i-1)];
   let tx=n[0]-pv[0],ty=n[1]-pv[1],tz=n[2]-pv[2];
   const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
-  let sx=-ty,sy=tx,sz=0; /* side = tangent x front */
-  let sl=Math.hypot(sx,sy,sz);
+  let sx=-ty,sy=tx,sz=0,sl=Math.hypot(sx,sy,sz);
   if(sl<0.2){sx=1;sy=0;sz=0;sl=1}
   sx/=sl;sy/=sl;sz/=sl;
   const ux=sy*tz-sz*ty,uy=sz*tx-sx*tz,uz=sx*ty-sy*tx;
@@ -700,7 +704,6 @@ function anatTube(points,seg,depthScale){
   const j2=(j+1)%seg;
   faces.push([ringPts[i][j],ringPts[i][j2],ringPts[i+1][j2],ringPts[i+1][j]]);
  }
- /* rounded caps */
  [0,ringPts.length-1].forEach(ri=>{
   const c=curve[ri],n2=curve[ri===0?1:curve.length-2];
   let tx=c[0]-n2[0],ty=c[1]-n2[1],tz=c[2]-n2[2];
@@ -711,7 +714,7 @@ function anatTube(points,seg,depthScale){
  return faces;
 }
 function anatEllipsoid(cx,cy,cz,rx,ry,rz,seg){
- const faces=[],rings=9;
+ const faces=[],rings=7;
  const pt=(i,j)=>{
   const ph=i/rings*Math.PI,th=j/seg*Math.PI*2;
   return [cx+rx*Math.sin(ph)*Math.cos(th),cy+ry*Math.cos(ph),cz+rz*Math.sin(ph)*Math.sin(th)];
@@ -724,52 +727,78 @@ function anatEllipsoid(cx,cy,cz,rx,ry,rz,seg){
 }
 function anatBodyGeometry(){
  const parts=[];
- /* head -> neck -> shoulders -> torso -> hips: ONE continuous dummy surface */
+ /* head -> neck -> shoulders -> torso -> hips: ONE continuous dummy surface.
+    y: crown 182, chin ~132, shoulder 111, navel 52, hip 22, knee -70, ankle -150 */
  const central=[
-  [181,1.5,1.5,0,1],[177,11,12,0,1],[171,18.5,20,0,1],[163,21.5,22.5,0,1],
-  [155,22,23,0.5,1],[147,20.5,21.5,1,1],[141,17,18.5,1,1],[135,12.5,13.5,0.5,1],
-  [129,11.5,12,0,1],[121,11.5,12,0,1],[115,19,14,-0.5,0.9],[109,33,17.5,-0.5,0.82],
-  [101,39,20.5,0,0.78],[91,42.5,22.5,0.5,0.78],[79,40.5,22,0.5,0.8],
-  [67,35.5,20,0,0.82],[55,33.5,19,0.5,0.84],[45,36.5,20.5,0,0.84],
-  [33,38.5,21.5,-0.5,0.85],[21,36.5,20.5,-0.5,0.86],[9,31,18.5,0,0.88],
-  [-1,23,15.5,0,0.9],[-9,13,11.5,0,1]
+  [182,1.5,1.5,0,1],[178,12,13,0,1],[172,19.5,21,0,1],[164,22.5,23.5,0,1],
+  [156,23,24,0.5,1],[148,21.5,22.5,1,1],[142,18.5,19.5,1,1],[136,14,15,0.5,1],
+  [131,12,12.5,0,1],[124,12.5,13,0,1],[118,22,15,-0.5,0.9],[111,36,18.5,-0.5,0.82],
+  [102,41,21,0,0.78],[92,43,22.5,0.5,0.78],[80,40,21.5,0.5,0.8],
+  [68,35,19.5,0,0.82],[56,34,19,0.5,0.84],[46,37,20.5,0,0.84],
+  [34,39,21.5,-0.5,0.85],[22,38,21,-0.5,0.86],[10,34,19.5,0,0.88],
+  [0,27,17,0,0.9],[-8,19,14,0,0.95],[-14,11,10,0,1]
  ];
  parts.push({kind:"central",faces:anatLathe(central,36)});
  [-1,1].forEach(s=>{
-  /* arm: deltoid -> upper arm -> elbow -> forearm -> wrist, one tapered tube */
   parts.push({kind:"arm",faces:anatTube([
-   [s*29,106,0,14.5],[s*42,90,0.5,13.5],[s*50,66,1.5,11],[s*53,48,3,9],
-   [s*55,28,5,10],[s*57,10,6.5,7],[s*57.5,0,7.5,6]
-  ],20,0.92)});
-  parts.push({kind:"deltoid",faces:anatEllipsoid(s*40,97,0,15,19,14,18)});
-  parts.push({kind:"hip",faces:anatEllipsoid(s*19,8,0,17,22,16,18)});
-  /* hand: flattened palm + four fingers + thumb */
-  parts.push({kind:"hand",faces:anatEllipsoid(s*58,-9,8,7.5,11,3.6,16)});
-  [-4.8,-1.7,1.5,4.5].forEach((off,i)=>{
+   [s*31,107,0,16],[s*44,91,0.5,15],[s*51,67,1.5,12.5],[s*54,48,3,10.5],
+   [s*56,28,5,11.5],[s*57.5,10,6.5,7.5],[s*58,0,7.5,6.5]
+  ],18,0.92)});
+  parts.push({kind:"deltoid",faces:anatEllipsoid(s*41,98,0,16,20,15,14)});
+  parts.push({kind:"hip",faces:anatEllipsoid(s*18,6,0,18,24,17,14)});
+  parts.push({kind:"hand",faces:anatEllipsoid(s*58,-9,8,8.5,12,3.8,12)});
+  [-5.2,-1.8,1.6,4.8].forEach((off,i)=>{
    const len=[13,15,14,11][i];
    parts.push({kind:"finger",faces:anatTube([
-    [s*58+off,-16,8.5,2.1],[s*58+off*1.06,-16-len*0.55,9,1.9],[s*58+off*1.1,-16-len,9.5,1.55]
-   ],10,0.9)});
+    [s*58+off,-17,8.5,2.2],[s*58+off*1.06,-17-len*0.55,9,2],[s*58+off*1.1,-17-len,9.5,1.6]
+   ],8,0.9)});
   });
   parts.push({kind:"finger",faces:anatTube([
-   [s*52.5,-8,10,2.4],[s*49.5,-15,11.5,2.1],[s*48,-21,12,1.7]
-  ],10,0.9)});
-  /* leg: thigh -> knee -> calf -> ankle, one tapered tube */
+   [s*52,-8,10,2.5],[s*49,-15,11.5,2.2],[s*47.5,-21,12,1.8]
+  ],8,0.9)});
   parts.push({kind:"leg",faces:anatTube([
-   [s*17,20,0,17.5],[s*18.5,-12,0,16.5],[s*19.5,-44,0.5,14],[s*20,-70,1,10.5],
-   [s*20,-96,-1,12],[s*20,-122,-0.5,9],[s*20,-148,0,6.8],[s*20,-156,2,6]
-  ],22,0.94)});
-  /* foot + toes */
-  parts.push({kind:"foot",faces:anatEllipsoid(s*20,-160,9,8.6,7.2,19,18)});
-  [-5.5,-2.8,0,2.8,5.2].forEach((off,i)=>{
-   parts.push({kind:"toe",faces:anatEllipsoid(s*20+off,-163.5,26.5-(i===0?1.5:0),2.5-(i>2?0.5:0),2.6,3.4,10)});
+   [s*17,22,0,19.5],[s*18,-12,0,18.5],[s*19,-44,0.5,16],[s*19.5,-70,1,12.5],
+   [s*19.5,-96,-1,14],[s*19.5,-122,-0.5,9.5],[s*19.5,-148,0,7.2],[s*19.5,-156,2,6.4]
+  ],20,0.94)});
+  parts.push({kind:"foot",faces:anatEllipsoid(s*19.5,-160,10,9.5,7.5,20.5,14)});
+  [-6,-3,0,3,5.6].forEach((off,i)=>{
+   parts.push({kind:"toe",faces:anatEllipsoid(s*19.5+off,-163.5,28-(i===0?1.5:0),2.7-(i>2?0.5:0),2.8,3.6,8)});
   });
-  /* ear */
-  parts.push({kind:"ear",faces:anatEllipsoid(s*21.5,151,0,3.2,6.5,5,12)});
+  parts.push({kind:"ear",faces:anatEllipsoid(s*22,152,0,3.2,6.5,5,10)});
  });
  return parts;
 }
 const ANAT_BODY=anatBodyGeometry();
+/* Flattened mesh: unique vertices + outward normals, built once. */
+const ANAT_MESH=(()=>{
+ const vMap=new Map(),verts=[],faces=[],vNorm=[];
+ ANAT_BODY.forEach(part=>{
+  const pc=[0,0,0];let pn=0;
+  part.faces.forEach(f=>f.forEach(pt=>{pc[0]+=pt[0];pc[1]+=pt[1];pc[2]+=pt[2];pn++}));
+  pc[0]/=pn;pc[1]/=pn;pc[2]/=pn;
+  part.faces.forEach(f=>{
+   const idx=f.map(p=>{
+    let i=vMap.get(p);
+    if(i===undefined){i=verts.length;vMap.set(p,i);verts.push(p)}
+    return i;
+   });
+   const a=f[0],b=f[1],c=f[2];
+   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+   const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+   const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+   const cx=(a[0]+b[0]+c[0])/3,cy2=(a[1]+b[1]+c[1])/3,cz=(a[2]+b[2]+c[2])/3;
+   if(nx*(cx-pc[0])+nz*cz<0){nx=-nx;ny=-ny;nz=-nz}
+   idx.forEach(ii=>{
+    if(!vNorm[ii])vNorm[ii]=[0,0,0];
+    vNorm[ii][0]+=nx;vNorm[ii][1]+=ny;vNorm[ii][2]+=nz;
+   });
+   faces.push({i:idx,kind:part.kind,nx,ny,nz});
+  });
+ });
+ vNorm.forEach(n=>{const l=Math.hypot(n[0],n[1],n[2])||1;n[0]/=l;n[1]/=l;n[2]/=l});
+ return {verts,faces,vNorm};
+})();
 /* tap zones (part, x,y,z, rx,ry, layerMin, layerMax) */
 const ANAT_HIT_ZONES=[
  ["skin",0,155,10,24,27,0,0.7],["skin",0,72,10,44,52,0,0.7],["skin",0,8,8,38,30,0,0.7],
@@ -777,63 +806,90 @@ const ANAT_HIT_ZONES=[
  ["skin",-20,-76,4,18,80,0,0.7],["skin",20,-76,4,18,80,0,0.7],
  ["muscles",0,76,10,43,52,0.7,1.7],["muscles",-54,52,4,15,50,0.7,1.7],["muscles",54,52,4,15,50,0.7,1.7],
  ["muscles",-20,-76,4,17,78,0.7,1.7],["muscles",20,-76,4,17,78,0.7,1.7],
- ["brain",0,160,4,21,20,1.6,2.6],["eyes",-9,152,20,7,7,0,2.6],["eyes",9,152,20,7,7,0,2.6],
- ["lungs",-22,93,4,19,30,1.6,2.6],["lungs",22,93,4,19,30,1.6,2.6],
- ["heart",6,82,12,16,20,1.6,2.6],["liver",-14,57,8,27,15,1.6,2.6],
- ["stomach",19,54,9,15,17,1.6,2.6],["kidneys",-24,34,-8,10,16,1.6,2.6],["kidneys",24,34,-8,10,16,1.6,2.6],
- ["intestines",0,14,10,30,30,1.6,2.6],["vessels",0,66,12,10,44,1.6,2.6],
+ ["brain",0,160,4,21,20,1.6,2.6],["eyes",-9,150,20,7,7,0,2.6],["eyes",9,150,20,7,7,0,2.6],
+ ["lungs",-22,90,4,20,28,1.6,2.6],["lungs",22,90,4,20,28,1.6,2.6],
+ ["heart",6,80,12,16,19,1.6,2.6],["liver",-14,54,8,27,15,1.6,2.6],
+ ["stomach",20,50,9,15,17,1.6,2.6],["kidneys",-27,32,-8,11,16,1.6,2.6],["kidneys",27,32,-8,11,16,1.6,2.6],
+ ["intestines",0,10,10,29,27,1.6,2.6],["vessels",0,64,12,9,42,1.6,2.6],
  ["bones",0,152,4,24,28,2.5,3.1],["bones",0,82,4,42,48,2.5,3.1],
  ["bones",-54,52,2,13,50,2.5,3.1],["bones",54,52,2,13,50,2.5,3.1],
  ["bones",-20,-76,2,15,78,2.5,3.1],["bones",20,-76,2,15,78,2.5,3.1]
 ];
-/* organ focus centres for tap-zoom */
-const ANAT_FOCUS={brain:[0,158],eyes:[0,152],heart:[6,84],lungs:[0,94],liver:[-14,57],
- stomach:[19,54],kidneys:[0,34],intestines:[0,14],vessels:[0,72],muscles:[0,60],skin:[0,70],bones:[0,70]};
+const ANAT_FOCUS={brain:[0,158],eyes:[0,150],heart:[6,80],lungs:[0,90],liver:[-14,54],
+ stomach:[20,50],kidneys:[0,32],intestines:[0,10],vessels:[0,68],muscles:[0,60],skin:[0,70],bones:[0,70]};
 function anatDrawMesh(ctx,w,h,alpha,material,expand){
  if(alpha<=0.01)return;
  const cy=Math.cos(ANAT.yaw),sy=Math.sin(ANAT.yaw),cp=Math.cos(ANAT.pitch),sp=Math.sin(ANAT.pitch);
- const rot=p=>{
-  const x=p[0]*expand,y=p[1],z=p[2]*expand;
-  const x1=x*cy+z*sy,z1=-x*sy+z*cy;
-  return [x1,y*cp-z1*sp,y*sp+z1*cp];
- };
  const base=Math.min(w,h)/368*ANAT.zoom;
  let fx=0,fy=0;
  if(ANAT.focus){fx=-ANAT.focus.x*base;fy=ANAT.focus.y*base}
- const faces=[];
- ANAT_BODY.forEach(part=>{
-  part.faces.forEach(f=>{
-   const rp=f.map(rot);
-   const depth=rp.reduce((a,p)=>a+p[2],0)/rp.length;
-   /* face normal for soft dummy shading */
-   const a=rp[0],b=rp[1],c=rp[2];
-   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
-   const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
-   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
-   const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
-   if(nz<0){nx=-nx;ny=-ny;nz=-nz}
-   faces.push({rp,depth,nx,ny,nz,kind:part.kind});
-  });
- });
- faces.sort((a,b)=>a.depth-b.depth);
- const persp=z=>640/(640-z);
- faces.forEach(f=>{
-  const light=anatClamp(0.34+0.72*Math.max(0,-0.42*f.nx+0.55*f.ny+0.72*f.nz),0,1.18);
+ const verts=ANAT_MESH.verts,nv=verts.length;
+ const sx=new Float32Array(nv),syy=new Float32Array(nv),dep=new Float32Array(nv);
+ for(let i=0;i<nv;i++){
+  const p=verts[i],x=p[0]*expand,y=p[1],z=p[2]*expand;
+  const x1=x*cy+z*sy,z1=-x*sy+z*cy;
+  const y2=y*cp-z1*sp,z2=y*sp+z1*cp;
+  const persp=640/(640-z2);
+  sx[i]=w/2+fx+x1*base*persp;
+  syy[i]=h/2+6+fy-y2*base*persp;
+  dep[i]=z2;
+ }
+ const visible=[];
+ const faces=ANAT_MESH.faces;
+ for(let fi=0;fi<faces.length;fi++){
+  const f=faces[fi];
+  const nx1=f.nx*cy+f.nz*sy,nz1=-f.nx*sy+f.nz*cy;
+  const ny2=f.ny*cp-nz1*sp,nz2=f.ny*sp+nz1*cp;
+  if(nz2<-0.32)continue; /* back face — phone par aadha kaam yahin bachta hai */
+  let d=0,lx=0,ly=0,lz=0;
+  for(let k=0;k<f.i.length;k++){
+   d+=dep[f.i[k]];
+   const vn=ANAT_MESH.vNorm[f.i[k]];
+   const vx1=vn[0]*cy+vn[2]*sy,vz1=-vn[0]*sy+vn[2]*cy;
+   lx+=vx1;ly+=vn[1]*cp-vz1*sp;lz+=vn[1]*sp+vz1*cp;
+  }
+  const inv=1/f.i.length;lx*=inv;ly*=inv;lz*=inv;
+  const light=anatClamp(0.36+0.7*Math.max(0,-0.42*lx+0.55*ly+0.72*lz),0,1.16);
   let col=material.base;
   if(material.kind==="muscle")col=f.kind==="central"?"#b42318":(f.kind==="arm"||f.kind==="leg")?"#c22e1f":"#a11d14";
-  const amt=Math.round((light-0.72)*118);
-  ctx.save();ctx.globalAlpha=alpha;
-  ctx.beginPath();
-  f.rp.forEach((p,i)=>{
-   const pp=persp(p[2]),sx=w/2+fx+p[0]*base*pp,sy2=h/2+6+fy-p[1]*base*pp;
-   i?ctx.lineTo(sx,sy2):ctx.moveTo(sx,sy2);
+  const amt=Math.round((light-0.72)*112/7)*7;
+  visible.push({f,d:d/f.i.length,col:anatShade(col,amt)});
+ }
+ visible.sort((a,b)=>a.d-b.d);
+ ctx.save();ctx.globalAlpha=alpha;ctx.lineJoin="round";
+ const bands=8,per=Math.ceil(visible.length/bands);
+ for(let b0=0;b0<visible.length;b0+=per){
+  const buckets=new Map();
+  const end=Math.min(visible.length,b0+per);
+  for(let vi=b0;vi<end;vi++){
+   const v=visible[vi];
+   let arr=buckets.get(v.col);if(!arr){arr=[];buckets.set(v.col,arr)}
+   arr.push(v.f);
+  }
+  buckets.forEach((arr,col)=>{
+   ctx.beginPath();
+   for(let ai=0;ai<arr.length;ai++){
+    const idx=arr[ai].i;
+    /* sab subpath ek hi ghumav me — warna overlap par khali jagah ban jati hai */
+    let area=0;
+    for(let k=0;k<idx.length;k++){
+     const a=idx[k],b=idx[(k+1)%idx.length];
+     area+=sx[a]*syy[b]-sx[b]*syy[a];
+    }
+    if(area>=0){
+     ctx.moveTo(sx[idx[0]],syy[idx[0]]);
+     for(let k=1;k<idx.length;k++)ctx.lineTo(sx[idx[k]],syy[idx[k]]);
+    }else{
+     ctx.moveTo(sx[idx[0]],syy[idx[0]]);
+     for(let k=idx.length-1;k>=1;k--)ctx.lineTo(sx[idx[k]],syy[idx[k]]);
+    }
+    ctx.closePath();
+   }
+   ctx.fillStyle=col;ctx.fill();
+   if(!material.noStroke){ctx.strokeStyle=col;ctx.lineWidth=0.7;ctx.stroke()}
   });
-  ctx.closePath();
-  ctx.fillStyle=anatShade(col,amt);
-  ctx.fill();
-  if(!material.noStroke){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1.15;ctx.lineJoin="round";ctx.stroke()}
-  ctx.restore();
- });
+ }
+ ctx.restore();
 }
 function anatPath(ctx,w,h,pts,z,close){
  const pr=pts.map(p=>anatProject({x:p[0],y:p[1],z:p[2]??z,rx:1,ry:1,rz:1},w,h));
@@ -862,7 +918,6 @@ function anatOrgan(ctx,w,h,pts,z,color,alpha,opts){
  ctx.fillStyle=g;ctx.fill();
  ctx.strokeStyle=anatShade(color,-72);ctx.lineWidth=Math.max(1.1,1.7*pr[0].base);
  ctx.globalAlpha=alpha*0.75;ctx.stroke();ctx.globalAlpha=alpha;
- /* wet-organ shine */
  ctx.save();ctx.clip();
  ctx.beginPath();
  ctx.ellipse(x0+(x1-x0)*0.34,y0+(y1-y0)*0.28,Math.max(3,(x1-x0)*0.2),Math.max(2,(y1-y0)*0.13),-0.5,0,7);
@@ -881,98 +936,99 @@ function anatLine(ctx,w,h,pts,z,color,width,alpha){
  ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
  ctx.restore();return pr;
 }
+const ANAT_LABEL_W=new Map();
 function anatDrawOrgans(ctx,w,h,alpha,tt,sel){
  if(alpha<=0.01)return;
  const front=Math.cos(ANAT.yaw);
  const A=a=>alpha*a;
  const dim=p=>sel&&sel!==p?0.42:1;
- /* Har organ ka apna saaf alag rang — turant pehchan ke liye */
+ /* Har organ ka apna saaf alag rang — turant pehchan ke liye.
+    Jagah asal anatomy ke hisaab se: liver shareer ke dahine (dekhne par baayein),
+    stomach/spleen baayein (dekhne par dahine), dil ka apex baayein taraf. */
  const COL={brain:"#e8a2b4",eyes:"#38bdf8",lungs:"#f26d7d",heart:"#d90429",liver:"#8a3b12",
   gall:"#2e9e4f",stomach:"#f97316",spleen:"#7c3aed",pancreas:"#e9c46a",kidneys:"#93335f",
   colon:"#d65d8f",small:"#f2a0b5",bladder:"#f4c20d",aorta:"#e01e26",vein:"#2563eb",trachea:"#e8c39a"};
- /* kidneys at the back, peeking out at both sides of the waist */
+ /* kidneys: peeche, kamar ke dono taraf, pasliyon ke neeche — kinare se dikhte hue */
  [-1,1].forEach(s=>{
-  const bean=[[s*20,50],[s*31,52],[s*37,43],[s*36,29],[s*30,18],[s*21,19],[s*17,29],[s*21,35],[s*17,43]];
+  const bean=[[s*22,48],[s*33,50],[s*39,41],[s*38,27],[s*32,16],[s*23,17],[s*19,27],[s*23,33],[s*19,41]];
   anatOrgan(ctx,w,h,bean,-10,COL.kidneys,A(dim("kidneys")),{sel:sel==="kidneys"});
-  anatOrgan(ctx,w,h,[[s*24,44],[s*31,42],[s*31,27],[s*25,24],[s*22,34]],-5,"#b04a78",A(dim("kidneys")*0.9),{});
-  anatLine(ctx,w,h,[[s*21,32,-6],[s*14,10,-4],[s*7,-8,-2]],-6,"#e0aa5e",2.4,A(0.9*dim("kidneys")));
+  anatOrgan(ctx,w,h,[[s*26,42],[s*33,40],[s*33,25],[s*27,22],[s*24,32]],-5,"#b04a78",A(dim("kidneys")*0.9),{});
+  anatLine(ctx,w,h,[[s*23,30,-6],[s*15,8,-4],[s*7,-8,-2]],-6,"#e0aa5e",2.4,A(0.9*dim("kidneys")));
  });
- /* brain inside the skull: two hemispheres + cerebellum */
+ /* brain: khopdi ke andar, do hemisphere + cerebellum, aankhon se upar */
  const brainA=A(dim("brain"));
- anatOrgan(ctx,w,h,[[-18,160],[-17,171],[-8,178],[0,178.5],[0,154],[-9,150],[-16,153]],1,COL.brain,brainA,{sel:sel==="brain"});
- anatOrgan(ctx,w,h,[[18,160],[17,171],[8,178],[0,178.5],[0,154],[9,150],[16,153]],1,"#efaebe",brainA,{sel:sel==="brain"});
- anatOrgan(ctx,w,h,[[-12,151],[-5,146],[5,146],[12,151],[9,142],[0,140.5],[-9,142]],-5,"#d98aa5",brainA*0.95,{});
+ anatOrgan(ctx,w,h,[[-17,162],[-16,172],[-8,178],[0,178.5],[0,157],[-9,153],[-15,155]],1,COL.brain,brainA,{sel:sel==="brain"});
+ anatOrgan(ctx,w,h,[[17,162],[16,172],[8,178],[0,178.5],[0,157],[9,153],[15,155]],1,"#efaebe",brainA,{sel:sel==="brain"});
+ anatOrgan(ctx,w,h,[[-11,153],[-5,148],[5,148],[11,153],[8,144],[0,142.5],[-8,144]],-5,"#d98aa5",brainA*0.95,{});
  ctx.save();ctx.globalAlpha=brainA*0.6;ctx.strokeStyle="#b45f7d";ctx.lineWidth=1.4;ctx.lineCap="round";
- [[-14,169,-7,165,-13,159],[-6,175,-2,169,-7,162],[13,169,7,165,13,159],[6,175,2,169,7,162],
-  [-15,157,-9,154,-14,151],[15,157,9,154,14,151]].forEach(c=>{
+ [[-13,170,-7,166,-12,160],[-6,176,-2,170,-7,163],[13,170,7,166,12,160],[6,176,2,170,7,163],
+  [-14,159,-9,156,-13,153],[14,159,9,156,13,153]].forEach(c=>{
    anatPath(ctx,w,h,[[c[0],c[1]],[c[2],c[3]],[c[4],c[5]]],15,false);ctx.stroke()});
  ctx.restore();
- /* spinal cord */
  anatLine(ctx,w,h,[[0,142,-4],[0,110,-8],[0,70,-10],[0,30,-10]],-8,"#f2d38a",4.4,A(0.9));
- /* eyeballs — small, below the brain */
+ /* eyeballs: brain ke neeche-saamne, chhote aur sahi jagah */
  [-1,1].forEach(s=>{
-  const e=anatProject({x:s*8.5,y:150,z:19,rx:4.2,ry:4.2,rz:3.6},w,h);
+  const e=anatProject({x:s*8.5,y:150,z:19,rx:4,ry:4,rz:3.4},w,h);
   ctx.save();ctx.globalAlpha=A(dim("eyes"));
   ctx.beginPath();ctx.ellipse(e.sx,e.sy,e.rx,e.ry,0,0,7);ctx.fillStyle="#f8fafc";ctx.fill();
   ctx.strokeStyle="rgba(0,0,0,.3)";ctx.stroke();
-  const ir=anatProject({x:s*8.5,y:150,z:22.6,rx:1.9,ry:1.9,rz:1},w,h);
+  const ir=anatProject({x:s*8.5,y:150,z:22.4,rx:1.8,ry:1.8,rz:1},w,h);
   ctx.beginPath();ctx.ellipse(ir.sx,ir.sy,Math.max(1.1,ir.rx),Math.max(1.1,ir.ry),0,0,7);
   ctx.fillStyle=COL.eyes;ctx.fill();
   ctx.beginPath();ctx.arc(ir.sx,ir.sy,Math.max(.6,ir.rx*.45),0,7);ctx.fillStyle="#111";ctx.fill();
   ctx.restore();
   anatLine(ctx,w,h,[[s*8.5,150,15],[s*4,146,4],[0,144,-2]],8,"#f2d38a",2,A(dim("eyes")));
  });
- /* trachea + bronchi into the lungs */
- anatLine(ctx,w,h,[[0,138,8],[0,118,9],[0,106,9]],9,COL.trachea,7,A(0.95));
- for(let i=0;i<5;i++)anatLine(ctx,w,h,[[-3.4,132-i*6,13],[3.4,132-i*6,13]],13,"rgba(146,90,40,.6)",1.5,A(0.8));
- anatLine(ctx,w,h,[[0,106,9],[-14,98,7],[-22,88,5]],7,COL.trachea,4.4,A(0.9));
- anatLine(ctx,w,h,[[0,106,9],[14,98,7],[22,88,5]],7,COL.trachea,4.4,A(0.9));
- /* lungs: tall, apex at collarbone, wide base on diaphragm, breathing */
+ /* trachea + bronchi */
+ anatLine(ctx,w,h,[[0,136,8],[0,116,9],[0,104,9]],9,COL.trachea,7,A(0.95));
+ for(let i=0;i<5;i++)anatLine(ctx,w,h,[[-3.4,130-i*6,13],[3.4,130-i*6,13]],13,"rgba(146,90,40,.6)",1.5,A(0.8));
+ anatLine(ctx,w,h,[[0,104,9],[-14,96,7],[-22,86,5]],7,COL.trachea,4.4,A(0.9));
+ anatLine(ctx,w,h,[[0,104,9],[14,96,7],[22,86,5]],7,COL.trachea,4.4,A(0.9));
+ /* lungs: apex clavicle ke paas, chauda base diaphragm par, saans ke saath */
  const br=1+0.03*Math.sin(tt*1.7);
  [-1,1].forEach(s=>{
   const cx=s*23;
-  const lung=[[s*6,110],[s*13,121],[s*27,122],[s*38,112],[s*42,92],[s*41,72],[s*33,63],[s*18,62],[s*9,70],[s*8,88],[s*11,100]]
+  const lung=[[s*6,104],[s*13,114],[s*28,114],[s*39,104],[s*42,86],[s*41,68],[s*33,60],[s*18,59],[s*9,67],[s*8,84],[s*11,96]]
    .map(p=>[cx+(p[0]-cx)*br,p[1]]);
   anatOrgan(ctx,w,h,lung,1,s<0?COL.lungs:"#e85d70",A(dim("lungs")),{sel:sel==="lungs"});
-  anatLine(ctx,w,h,[[s*40,94,13],[s*25,87,14],[s*11,83,13]],13,"rgba(130,25,40,.55)",1.8,A(dim("lungs")));
-  if(s<0)anatLine(ctx,w,h,[[s*41,77,13],[s*26,72,14],[s*12,70,13]],13,"rgba(130,25,40,.55)",1.8,A(dim("lungs")));
-  else anatLine(ctx,w,h,[[s*12,76,13],[s*20,68,13],[s*28,64,12]],13,"rgba(130,25,40,.45)",1.6,A(dim("lungs")));
+  anatLine(ctx,w,h,[[s*40,88,13],[s*25,82,14],[s*11,79,13]],13,"rgba(130,25,40,.55)",1.8,A(dim("lungs")));
+  if(s<0)anatLine(ctx,w,h,[[s*41,72,13],[s*26,67,14],[s*12,66,13]],13,"rgba(130,25,40,.55)",1.8,A(dim("lungs")));
+  else anatLine(ctx,w,h,[[s*12,72,13],[s*20,64,13],[s*28,61,12]],13,"rgba(130,25,40,.45)",1.6,A(dim("lungs")));
  });
- /* diaphragm */
- anatOrgan(ctx,w,h,[[-40,67],[-20,59],[0,57],[20,59],[40,67],[31,54],[0,50],[-31,54]],-1,"#c25e33",A(0.92),{});
- /* great vessels: aorta arch + vena cava + neck vessels */
- anatLine(ctx,w,h,[[1,98,10],[1,110,8],[-5,116,6],[-9,108,4],[-8,96,3]],8,COL.aorta,6.4,A(dim("vessels")));
- anatLine(ctx,w,h,[[-4,110,7],[-5,126,8],[-6,142,9]],8,COL.aorta,3.6,A(dim("vessels")));
- anatLine(ctx,w,h,[[6,110,7],[7,126,8],[8,142,9]],8,COL.vein,3.6,A(dim("vessels")));
- anatLine(ctx,w,h,[[-3,64,8],[-3,30,6],[-3,-4,4],[-12,-22,2],[-18,-44,1]],7,COL.aorta,5.4,A(dim("vessels")));
- anatLine(ctx,w,h,[[6,64,7],[6,30,5],[6,-4,3],[14,-22,2],[19,-44,1]],6,COL.vein,5,A(dim("vessels")));
- /* heart: big, between the lungs, apex pointing to subject's left, beating */
+ /* diaphragm: gumbad-daar, lungs ke neeche */
+ anatOrgan(ctx,w,h,[[-40,63],[-20,57],[0,55],[20,57],[40,63],[32,54],[0,51],[-32,54]],-1,"#a34a28",A(0.85),{});
+ /* great vessels */
+ anatLine(ctx,w,h,[[1,94,10],[1,106,8],[-5,112,6],[-9,104,4],[-8,92,3]],8,COL.aorta,6.4,A(dim("vessels")));
+ anatLine(ctx,w,h,[[-4,106,7],[-5,124,8],[-6,140,9]],8,COL.aorta,3.6,A(dim("vessels")));
+ anatLine(ctx,w,h,[[6,106,7],[7,124,8],[8,140,9]],8,COL.vein,3.6,A(dim("vessels")));
+ anatLine(ctx,w,h,[[-3,60,8],[-3,28,6],[-3,-4,4],[-11,-20,2],[-17,-42,1]],7,COL.aorta,5,A(dim("vessels")));
+ anatLine(ctx,w,h,[[6,60,7],[6,28,5],[6,-4,3],[13,-20,2],[18,-42,1]],6,COL.vein,4.6,A(dim("vessels")));
+ /* heart: lungs ke beech, sternum ke peeche, apex shareer ke baayein (dekhne par dahine) */
  const beat=1+0.07*Math.pow(Math.max(0,Math.sin(tt*4.6)),3);
- const heart=[[-7,100],[2,105],[12,102],[18,92],[17,76],[10,63],[1,67],[-7,78],[-10,90]]
-  .map(p=>[4+(p[0]-4)*beat,84+(p[1]-84)*beat]);
+ const heart=[[-8,94],[1,100],[12,97],[19,87],[18,71],[11,58],[2,62],[-7,73],[-11,85]]
+  .map(p=>[4+(p[0]-4)*beat,80+(p[1]-80)*beat]);
  anatOrgan(ctx,w,h,heart,11,COL.heart,A(dim("heart")),{sel:sel==="heart"});
- anatOrgan(ctx,w,h,[[-6,99],[2,103],[9,100],[7,92],[-3,91]],15,"#e5383b",A(dim("heart")*0.95),{});
- anatLine(ctx,w,h,[[-3,95,19],[3,82,20],[7,68,18]],19,"rgba(255,190,170,.55)",2,A(dim("heart")));
- anatLine(ctx,w,h,[[13,94,18],[7,81,20],[2,70,18]],18,"rgba(100,5,20,.6)",1.8,A(dim("heart")));
- /* liver: large brown wedge, viewer-left, under the diaphragm */
- anatOrgan(ctx,w,h,[[-40,63],[-26,67],[-4,65],[12,59],[11,48],[-4,43],[-26,44],[-39,52]],7,COL.liver,A(dim("liver")),{sel:sel==="liver"});
- anatLine(ctx,w,h,[[-14,64,15],[-13,54,16],[-12,46,15]],15,"rgba(60,25,5,.55)",1.8,A(dim("liver")));
- /* gall bladder: green pear under the liver */
- anatOrgan(ctx,w,h,[[-19,49],[-13,50],[-12,41],[-15,37],[-19,41]],12,COL.gall,A(dim("liver")),{});
- /* stomach: orange J-shape, viewer-right */
- anatOrgan(ctx,w,h,[[11,65],[22,67],[30,60],[29,47],[22,36],[14,38],[16,49],[12,57]],8,COL.stomach,A(dim("stomach")),{sel:sel==="stomach"});
- anatLine(ctx,w,h,[[17,62,15],[23,55,15],[21,43,15]],15,"rgba(150,60,10,.5)",1.8,A(dim("stomach")));
- /* spleen (purple) + pancreas (cream) */
- anatOrgan(ctx,w,h,[[32,61],[38,59],[38,48],[33,44],[30,52]],2,COL.spleen,A(0.95),{});
- anatOrgan(ctx,w,h,[[-6,43],[9,45],[20,41],[9,36],[-6,37]],5,COL.pancreas,A(0.95),{});
- /* large intestine: thick frame tube around the small intestine */
- const colonPath=[[-24,42],[-29,30],[-30,10],[-29,-8],[-22,-15],[-10,-16],[2,-13],[14,-15],[24,-12],[29,-2],[29,16],[27,32],[18,41],[4,44],[-12,44],[-22,43]];
+ anatOrgan(ctx,w,h,[[-7,93],[1,98],[9,95],[7,87],[-3,86]],15,"#e5383b",A(dim("heart")*0.95),{});
+ anatLine(ctx,w,h,[[-3,90,19],[3,78,20],[8,64,18]],19,"rgba(255,190,170,.55)",2,A(dim("heart")));
+ anatLine(ctx,w,h,[[14,89,18],[8,77,20],[3,66,18]],18,"rgba(100,5,20,.6)",1.8,A(dim("heart")));
+ /* liver: bada, dahina lobe bada (dekhne par baayein), diaphragm ke thik neeche */
+ anatOrgan(ctx,w,h,[[-41,59],[-27,63],[-4,61],[14,55],[13,41],[-4,36],[-27,37],[-40,46]],8,COL.liver,A(dim("liver")),{sel:sel==="liver"});
+ anatLine(ctx,w,h,[[-14,61,15],[-13,51,16],[-12,42,15]],15,"rgba(60,25,5,.55)",1.8,A(dim("liver")));
+ anatOrgan(ctx,w,h,[[-20,45],[-13,46],[-12,37],[-15,33],[-20,37]],12,COL.gall,A(dim("liver")),{});
+ /* stomach: J-aakar, baayein upar-pet (dekhne par dahine), liver ke bagal me */
+ anatOrgan(ctx,w,h,[[13,61],[25,63],[33,55],[32,40],[23,29],[14,31],[17,44],[14,53]],10,COL.stomach,A(dim("stomach")),{sel:sel==="stomach"});
+ anatLine(ctx,w,h,[[18,59,15],[25,51,15],[22,38,15]],15,"rgba(150,60,10,.5)",1.8,A(dim("stomach")));
+ /* spleen (baayein, stomach ke peeche) + pancreas (stomach ke peeche, aada) */
+ anatOrgan(ctx,w,h,[[33,58],[39,56],[39,45],[34,41],[31,49]],2,COL.spleen,A(0.95),{});
+ anatOrgan(ctx,w,h,[[-6,40],[9,42],[21,38],[9,33],[-6,34]],5,COL.pancreas,A(0.95),{});
+ /* large intestine: asal frame — ascending (dekhne par baayein) upar,
+    transverse aada, descending (dekhne par dahine) neeche, sigmoid beech me */
+ const colonPath=[[-22,-6],[-26,4],[-27,20],[-26,34],[-18,39],[-4,40],[10,39],[22,36],[27,28],[27,12],[26,-2],[20,-9],[10,-8],[2,-12]];
  ctx.save();ctx.globalAlpha=A(dim("intestines"));
  const cpr=anatPath(ctx,w,h,colonPath,8,false);
  ctx.strokeStyle=COL.colon;ctx.lineWidth=Math.max(5,11*cpr[0].base);
  ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
  ctx.strokeStyle="rgba(255,255,255,.30)";ctx.lineWidth=Math.max(1.6,3.4*cpr[0].base);ctx.stroke();
- /* haustra segment rings */
  ctx.strokeStyle="rgba(140,40,75,.55)";ctx.lineWidth=Math.max(1.2,2*cpr[0].base);
  for(let i=1;i<cpr.length;i++){
   const p=cpr[i];ctx.beginPath();ctx.moveTo(p.sx-4*cpr[0].base,p.sy);ctx.lineTo(p.sx+4*cpr[0].base,p.sy);ctx.stroke();
@@ -983,33 +1039,36 @@ function anatDrawOrgans(ctx,w,h,alpha,tt,sel){
   anatPath(ctx,w,h,colonPath,8,false);
   ctx.strokeStyle="#38bdf8";ctx.lineWidth=2.6;ctx.setLineDash([6,4]);ctx.stroke();ctx.restore();
  }
- /* small intestine: coiled tube loops inside the frame */
+ /* small intestine: frame ke andar ghumavdaar coil */
  ctx.save();ctx.globalAlpha=A(dim("intestines"));
  for(let r=0;r<4;r++){
-  const y=32-r*11.5,pts=[];
-  for(let i=0;i<=10;i++)pts.push([-19+i*3.8,y+Math.sin(i*1.7+r)*4.2]);
+  const y=30-r*11,pts=[];
+  for(let i=0;i<=12;i++)pts.push([-18+i*3,y+Math.sin(i*1.55+r*1.3)*4.4]);
   const pr=anatPath(ctx,w,h,pts,12,false);
   ctx.strokeStyle=COL.small;ctx.lineWidth=Math.max(4.4,9*pr[0].base);
   ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
   ctx.strokeStyle="rgba(255,255,255,.38)";ctx.lineWidth=Math.max(1.4,2.8*pr[0].base);ctx.stroke();
  }
  ctx.restore();
- /* urinary bladder */
- anatOrgan(ctx,w,h,[[-9,-9],[9,-9],[11,-19],[0,-26],[-11,-19]],7,COL.bladder,A(0.95),{});
- /* naam ke label — anatomy app andaaz, sirf saamne se */
+ /* urinary bladder: pelvis me, chhota */
+ anatOrgan(ctx,w,h,[[-8,-10],[8,-10],[10,-19],[0,-25],[-10,-19]],7,COL.bladder,A(0.95),{});
+ /* naam ke label — sirf saamne se, sahi organ par line */
  if(front>0.45&&alpha>0.75){
-  const labs=[["Brain",0,166,26,1],["Lungs",-24,104,-30,0],["Heart",6,84,30,1],
-   ["Liver",-22,55,-32,0],["Stomach",24,52,32,1],["Kidney",-30,34,-34,0],["Intestines",0,8,34,1]];
+  const labs=[["Brain",0,166,1],["Lungs",-24,98,0],["Heart",6,80,1],
+   ["Liver",-24,52,0],["Stomach",24,48,1],["Kidney",-31,32,0],["Intestines",0,6,1]];
   ctx.save();ctx.font="700 11px system-ui,sans-serif";
+  const labId={Brain:"brain",Lungs:"lungs",Heart:"heart",Liver:"liver",Stomach:"stomach",Kidney:"kidneys",Intestines:"intestines"};
   labs.forEach(L2=>{
+   if(sel&&labId[L2[0]]===sel)return;
    const pt=anatProject({x:L2[1],y:L2[2],z:16,rx:1,ry:1,rz:1},w,h);
-   const tw=ctx.measureText(L2[0]).width+14;
-   let lx=L2[4]?pt.sx+34:pt.sx-34-tw;
+   let tw=ANAT_LABEL_W.get(L2[0]);
+   if(!tw){tw=ctx.measureText(L2[0]).width+14;ANAT_LABEL_W.set(L2[0],tw)}
+   let lx=L2[3]?pt.sx+34:pt.sx-34-tw;
    lx=Math.max(4,Math.min(w-tw-4,lx));
    const ly=Math.max(14,Math.min(h-20,pt.sy-9));
    ctx.globalAlpha=alpha*0.92;
    ctx.strokeStyle="rgba(186,230,253,.85)";ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.moveTo(pt.sx,pt.sy);ctx.lineTo(L2[4]?lx:lx+tw,ly+9);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(pt.sx,pt.sy);ctx.lineTo(L2[3]?lx:lx+tw,ly+9);ctx.stroke();
    ctx.beginPath();ctx.arc(pt.sx,pt.sy,2.6,0,7);ctx.fillStyle="#bae6fd";ctx.fill();
    ctx.fillStyle="rgba(8,47,73,.88)";
    ctx.beginPath();ctx.roundRect(lx,ly,tw,19,7);ctx.fill();
@@ -1022,81 +1081,93 @@ function anatDrawBones(ctx,w,h,alpha,sel){
  if(alpha<=0.01)return;
  const bone="#ece1c8";
  const dim=sel&&sel!=="bones"?0.5:1,A=a=>alpha*a*dim;
- /* skull */
- anatOrgan(ctx,w,h,[[-20,156],[-19,170],[-10,178],[0,179],[10,178],[19,170],[20,156],[15,144],[8,140],[-8,140],[-15,144]],2,bone,A(1),{sel:sel==="bones"});
+ /* skull: cranium + chehre ki haddi + jabda */
+ anatOrgan(ctx,w,h,[[-19,158],[-18,170],[-10,178],[0,179],[10,178],[18,170],[19,158],[16,146],[9,141],[-9,141],[-16,146]],2,bone,A(1),{sel:sel==="bones"});
  [-1,1].forEach(s=>{
-  const e=anatProject({x:s*8.5,y:154,z:18,rx:5.4,ry:6,rz:3},w,h);
+  const e=anatProject({x:s*8.5,y:155,z:18,rx:4.8,ry:5.4,rz:3},w,h);
   ctx.save();ctx.globalAlpha=A(0.95);
   ctx.beginPath();ctx.ellipse(e.sx,e.sy,e.rx,e.ry,0,0,7);ctx.fillStyle="#3a3226";ctx.fill();ctx.restore();
+  anatLine(ctx,w,h,[[s*16,150,12],[s*19,144,8],[s*15,139,10]],10,bone,3.4,A(1)); /* cheek bone */
  });
- const nose=anatProject({x:0,y:146,z:19,rx:3,ry:5,rz:2},w,h);
+ const nose=anatProject({x:0,y:147,z:19,rx:2.8,ry:4.6,rz:2},w,h);
  ctx.save();ctx.globalAlpha=A(0.95);ctx.beginPath();
  ctx.moveTo(nose.sx,nose.sy-nose.ry);ctx.lineTo(nose.sx+nose.rx,nose.sy+nose.ry);ctx.lineTo(nose.sx-nose.rx,nose.sy+nose.ry);
  ctx.closePath();ctx.fillStyle="#3a3226";ctx.fill();ctx.restore();
- /* mandible + teeth */
- anatOrgan(ctx,w,h,[[-13,141],[-13,132],[-6,128],[6,128],[13,132],[13,141],[7,138],[-7,138]],8,bone,A(1),{});
+ anatOrgan(ctx,w,h,[[-13,141],[-13,131],[-6,127],[6,127],[13,131],[13,141],[7,138],[-7,138]],8,bone,A(1),{});
  for(let i=-3;i<=3;i++)anatLine(ctx,w,h,[[i*2.6,139,17],[i*2.6,135,17]],17,"#fffdf4",1.7,A(0.95));
- /* spine */
- for(let i=0;i<11;i++){
-  const y=124-i*11;
-  anatOrgan(ctx,w,h,[[-6,y+4],[6,y+4],[7,y-3],[0,y-5],[-7,y-3]],-9,bone,A(0.98),{});
+ /* spine: kasheruka ek ke upar ek, peeche */
+ for(let i=0;i<12;i++){
+  const y=122-i*10.5;
+  anatOrgan(ctx,w,h,[[-6.5,y+4],[6.5,y+4],[7.5,y-3],[0,y-5],[-7.5,y-3]],-9,bone,A(0.98),{});
  }
- /* clavicles + sternum + ribs */
+ /* clavicle + sternum + pasliyaan (neeche ki ore jhuki hui) */
  [-1,1].forEach(s=>{
-  anatLine(ctx,w,h,[[s*3,112,13],[s*20,114,11],[s*38,108,5]],10,bone,4.4,A(1));
-  anatOrgan(ctx,w,h,[[s*16,108],[s*34,104],[s*36,86],[s*24,78],[s*15,90]],-13,bone,A(0.75),{}); /* scapula */
+  anatLine(ctx,w,h,[[s*3,110,13],[s*20,112,11],[s*38,106,5]],10,bone,4.4,A(1));
+  anatOrgan(ctx,w,h,[[s*16,106],[s*34,102],[s*36,84],[s*24,76],[s*15,88]],-13,bone,A(0.75),{});
   for(let i=0;i<7;i++){
-   const y=106-i*7.4,rx=34-i*0.7,rz=20-i*0.5,pts=[];
+   const y=104-i*7.2,rx=35-i*0.8,rz=20-i*0.5,pts=[];
    for(let a2=0;a2<=10;a2++){
-    const th=(a2/10)*Math.PI; /* back -> side -> front */
-    pts.push([s*rx*Math.sin(th),y-Math.sin(th)*3.5,-rz*Math.cos(th)+2]);
+    const th=(a2/10)*Math.PI;
+    pts.push([s*rx*Math.sin(th),y-Math.sin(th)*5,-rz*Math.cos(th)+2]);
    }
    anatLine(ctx,w,h,pts,0,bone,3.6,A(0.98));
   }
+  /* costal margin */
+  anatLine(ctx,w,h,[[s*34,62,8],[s*24,54,13],[s*8,52,15]],12,bone,3.2,A(0.9));
  });
- anatLine(ctx,w,h,[[0,110,17],[0,84,18],[0,66,15]],16,bone,6,A(1));
- /* pelvis */
- anatOrgan(ctx,w,h,[[-34,26],[-20,32],[-6,24],[0,14],[6,24],[20,32],[34,26],[30,6],[16,-4],[6,2],[0,-4],[-6,2],[-16,-4],[-30,6]],1,bone,A(1),{sel:sel==="bones"});
- /* limb bones with rounded ends, radius+ulna, tibia+fibula, hand/foot bones */
+ anatLine(ctx,w,h,[[0,108,17],[0,84,18],[0,64,15]],16,bone,6,A(1));
+ /* pelvis: iliac wings + sacrum + obturator foramen */
+ anatOrgan(ctx,w,h,[[-35,28],[-21,34],[-7,26],[0,17],[7,26],[21,34],[35,28],[31,7],[17,-5],[6,1],[0,-5],[-6,1],[-17,-5],[-31,7]],1,bone,A(1),{sel:sel==="bones"});
+ anatOrgan(ctx,w,h,[[-7,26],[7,26],[5,8],[0,2],[-5,8]],-4,"#ddd0ae",A(1),{});
  [-1,1].forEach(s=>{
-  anatLine(ctx,w,h,[[s*42,100,0],[s*50,70,2],[s*53,50,3]],2,bone,7,A(1));      /* humerus */
-  anatLine(ctx,w,h,[[s*51,48,4],[s*54,28,6],[s*56,10,7]],5,bone,4.2,A(1));     /* radius */
-  anatLine(ctx,w,h,[[s*55,48,2],[s*57,28,4],[s*58,10,6]],4,bone,3.6,A(1));     /* ulna */
+  const ob=anatProject({x:s*15,y:4,z:13,rx:6,ry:7.5,rz:2},w,h);
+  ctx.save();ctx.globalAlpha=A(0.9);
+  ctx.beginPath();ctx.ellipse(ob.sx,ob.sy,ob.rx,ob.ry,s*0.3,0,7);ctx.fillStyle="#20344d";ctx.fill();ctx.restore();
+ });
+ /* limb bones */
+ [-1,1].forEach(s=>{
+  anatLine(ctx,w,h,[[s*42,100,0],[s*50,70,2],[s*53,50,3]],2,bone,7,A(1));
+  anatLine(ctx,w,h,[[s*51,48,4],[s*54,28,6],[s*56,10,7]],5,bone,4.2,A(1));
+  anatLine(ctx,w,h,[[s*55,48,2],[s*57,28,4],[s*58,10,6]],4,bone,3.6,A(1));
   [-4.5,-1.5,1.5,4.2].forEach((off,i)=>{
    const len=[15,17,16,13][i];
    anatLine(ctx,w,h,[[s*58+off,-2,8],[s*58+off,-12,8.5],[s*58+off*1.05,-12-len,9]],8,bone,2.6,A(1));
   });
-  anatLine(ctx,w,h,[[s*53,-4,9],[s*49,-14,11],[s*47,-22,12]],10,bone,2.8,A(1)); /* thumb */
-  anatLine(ctx,w,h,[[s*18,14,0],[s*19,-30,0],[s*20,-68,1]],1,bone,9,A(1));      /* femur */
-  const pat=anatProject({x:s*20,y:-72,z:9,rx:5.5,ry:6.5,rz:3},w,h);
+  anatLine(ctx,w,h,[[s*53,-4,9],[s*49,-14,11],[s*47,-22,12]],10,bone,2.8,A(1));
+  /* femur ghutne ki ore andar jhuka hua */
+  anatLine(ctx,w,h,[[s*20,12,0],[s*19,-30,0],[s*18,-68,1]],1,bone,9,A(1));
+  const pat=anatProject({x:s*18,y:-72,z:9,rx:5.5,ry:6.5,rz:3},w,h);
   ctx.save();ctx.globalAlpha=A(1);ctx.beginPath();ctx.ellipse(pat.sx,pat.sy,pat.rx,pat.ry,0,0,7);
   ctx.fillStyle=bone;ctx.fill();ctx.restore();
-  anatLine(ctx,w,h,[[s*19,-76,1],[s*19,-112,0],[s*19,-144,0]],1,bone,6.4,A(1)); /* tibia */
-  anatLine(ctx,w,h,[[s*25,-80,-1],[s*24,-114,-1],[s*24,-142,0]],0,bone,3.4,A(1));/* fibula */
-  anatLine(ctx,w,h,[[s*20,-150,0],[s*20,-160,10],[s*20,-163,24]],8,bone,5,A(1));  /* foot */
+  anatLine(ctx,w,h,[[s*17,-76,1],[s*17,-112,0],[s*17,-144,0]],1,bone,6.4,A(1));
+  anatLine(ctx,w,h,[[s*23,-80,-1],[s*22,-114,-1],[s*22,-142,0]],0,bone,3.4,A(1));
+  anatLine(ctx,w,h,[[s*18,-150,0],[s*18,-160,10],[s*18,-163,24]],8,bone,5,A(1));
   [-5,-2.5,0,2.5,4.8].forEach(off=>
-   anatLine(ctx,w,h,[[s*20+off,-162,22],[s*20+off,-164,29]],24,bone,2.2,A(1)));
+   anatLine(ctx,w,h,[[s*18+off,-162,22],[s*18+off,-164,29]],24,bone,2.2,A(1)));
  });
 }
 function anatDrawFace(ctx,w,h,alpha){
  if(alpha<=0.01)return;
  const front=Math.cos(ANAT.yaw);
- /* hair cap following the head */
- const hc=anatProject({x:0,y:163,z:-3,rx:22.5,ry:20,rz:22},w,h);
+ /* baal: sir ke upar-peeche, maathe par halki hairline — aankhon tak nahi */
+ const hc=anatProject({x:0,y:164,z:-3,rx:23,ry:20.5,rz:22},w,h);
  ctx.save();ctx.globalAlpha=alpha;
- const hairline=front>0?0.30:0.58; /* back view: hair covers more */
  const g=ctx.createRadialGradient(hc.sx-hc.rx*0.35,hc.sy-hc.ry*0.5,4,hc.sx,hc.sy,hc.ry*1.15);
  g.addColorStop(0,"#4a3226");g.addColorStop(0.6,"#33231a");g.addColorStop(1,"#1f150f");
  ctx.beginPath();
- ctx.ellipse(hc.sx,hc.sy,hc.rx*1.02,hc.ry*1.02,0,Math.PI*0.98,Math.PI*2.02);
- ctx.quadraticCurveTo(hc.sx,hc.sy+hc.ry*(front>0?0.28:0.75),hc.sx-hc.rx*1.02,hc.sy);
+ ctx.ellipse(hc.sx,hc.sy,hc.rx*1.03,hc.ry*1.03,0,Math.PI*0.96,Math.PI*2.04);
+ if(front>0){
+  ctx.quadraticCurveTo(hc.sx+hc.rx*0.55,hc.sy-hc.ry*0.42,hc.sx,hc.sy-hc.ry*0.52);
+  ctx.quadraticCurveTo(hc.sx-hc.rx*0.55,hc.sy-hc.ry*0.42,hc.sx-hc.rx*1.03,hc.sy);
+ }else{
+  ctx.quadraticCurveTo(hc.sx,hc.sy+hc.ry*0.85,hc.sx-hc.rx*1.03,hc.sy);
+ }
  ctx.closePath();ctx.fillStyle=g;ctx.fill();
  ctx.restore();
  if(front<0.22)return;
  const fa=alpha*anatClamp((front-0.22)/0.5,0,1);
- /* eyes with brows */
  [-1,1].forEach(s=>{
-  const e=anatProject({x:s*8.5,y:153,z:21.5,rx:4.8,ry:3.1,rz:2},w,h);
+  const e=anatProject({x:s*8.5,y:152,z:21.5,rx:4.8,ry:3.1,rz:2},w,h);
   ctx.save();ctx.globalAlpha=fa;
   ctx.beginPath();ctx.ellipse(e.sx,e.sy,e.rx,e.ry,0,0,7);ctx.fillStyle="#fffaf2";ctx.fill();
   ctx.beginPath();ctx.arc(e.sx,e.sy,Math.max(1.5,e.rx*0.42),0,7);ctx.fillStyle="#4a2c14";ctx.fill();
@@ -1105,14 +1176,13 @@ function anatDrawFace(ctx,w,h,alpha){
   ctx.strokeStyle="rgba(70,40,25,.75)";ctx.lineWidth=Math.max(1.2,1.7*e.base);ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(e.sx-e.rx,e.sy-e.ry*0.4);
   ctx.quadraticCurveTo(e.sx,e.sy-e.ry*1.35,e.sx+e.rx,e.sy-e.ry*0.4);ctx.stroke();
-  const b=anatProject({x:s*8.5,y:159.5,z:21,rx:5.6,ry:1.6,rz:1},w,h);
-  ctx.strokeStyle="#33231a";ctx.lineWidth=Math.max(1.5,2.2*b.base);
+  const b=anatProject({x:s*8.5,y:158.5,z:21,rx:5.6,ry:1.6,rz:1},w,h);
+  ctx.strokeStyle="rgba(51,35,26,.85)";ctx.lineWidth=Math.max(1.2,1.7*b.base);
   ctx.beginPath();ctx.moveTo(b.sx-b.rx,b.sy+b.ry);
   ctx.quadraticCurveTo(b.sx,b.sy-b.ry*1.6,b.sx+b.rx,b.sy+b.ry*0.6);ctx.stroke();
   ctx.restore();
  });
- /* nose + lips */
- const np=anatProject({x:0,y:146,z:23,rx:3.4,ry:6.5,rz:2},w,h);
+ const np=anatProject({x:0,y:145,z:23,rx:3.4,ry:6.5,rz:2},w,h);
  ctx.save();ctx.globalAlpha=fa*0.9;
  ctx.beginPath();ctx.ellipse(np.sx,np.sy,np.rx,np.ry,0,0,7);
  const ng=ctx.createRadialGradient(np.sx-np.rx*0.3,np.sy-np.ry*0.4,1,np.sx,np.sy,np.ry);
@@ -1120,7 +1190,7 @@ function anatDrawFace(ctx,w,h,alpha){
  ctx.fillStyle=ng;ctx.fill();
  ctx.fillStyle="rgba(120,65,40,.65)";
  [-1,1].forEach(s=>{ctx.beginPath();ctx.ellipse(np.sx+s*np.rx*0.55,np.sy+np.ry*0.78,np.rx*0.24,np.ry*0.13,0,0,7);ctx.fill()});
- const mp=anatProject({x:0,y:137.5,z:20.5,rx:7.6,ry:2.9,rz:1.5},w,h);
+ const mp=anatProject({x:0,y:136.5,z:20.5,rx:7.6,ry:2.9,rz:1.5},w,h);
  ctx.beginPath();
  ctx.moveTo(mp.sx-mp.rx,mp.sy);
  ctx.quadraticCurveTo(mp.sx-mp.rx*0.35,mp.sy-mp.ry*1.25,mp.sx,mp.sy-mp.ry*0.45);
@@ -1136,40 +1206,60 @@ function anatDrawMuscleDetail(ctx,w,h,alpha){
  if(alpha<=0.01)return;
  const front=Math.cos(ANAT.yaw),a=alpha*Math.abs(front);
  if(a<=0.02)return;
- ctx.save();ctx.globalAlpha=a*0.38;ctx.lineCap="round";
- const line=(pts,z,wd)=>{const pr=anatPath(ctx,w,h,pts,z,false);
+ ctx.save();ctx.lineCap="round";
+ const fill=(pts,z,col,al)=>{
+  ctx.globalAlpha=a*al;anatPath(ctx,w,h,pts,z,true);ctx.fillStyle=col;ctx.fill();
+ };
+ const line=(pts,z,wd)=>{
+  ctx.globalAlpha=a*0.4;const pr=anatPath(ctx,w,h,pts,z,false);
   ctx.strokeStyle=front>0?"rgba(90,10,8,.8)":"rgba(70,8,6,.8)";
-  ctx.lineWidth=Math.max(1,wd*pr[0].base);ctx.stroke()};
+  ctx.lineWidth=Math.max(1,wd*pr[0].base);ctx.stroke();
+ };
  if(front>0){
   [-1,1].forEach(s=>{
-   line([[s*4,98],[s*20,100],[s*34,92],[s*30,82],[s*12,80],[s*4,86]],20,2);       /* pectoral */
-   line([[s*44,96],[s*52,78],[s*50,58]],11,2);                                     /* deltoid/biceps */
-   line([[s*10,66],[s*24,60],[s*26,40]],17,1.8);                                   /* obliques */
-   line([[s*8,-16],[s*16,-44],[s*15,-66]],15,2);                                   /* quadriceps */
+   fill([[s*3,102],[s*22,104],[s*36,96],[s*34,84],[s*16,80],[s*4,86]],19,"#d13a2a",0.85); /* pectoralis */
+   fill([[s*38,104],[s*50,96],[s*52,80],[s*44,72],[s*37,86]],10,"#d13a2a",0.8);          /* deltoid */
+   fill([[s*46,76],[s*54,66],[s*53,50],[s*46,52]],10,"#c22e1f",0.85);                    /* biceps */
+   fill([[s*6,74],[s*15,74],[s*15,62],[s*6,62]],19,"#d13a2a",0.8);                       /* abs */
+   fill([[s*6,60],[s*15,60],[s*15,48],[s*6,48]],19,"#d13a2a",0.8);
+   fill([[s*6,46],[s*15,46],[s*14,34],[s*6,34]],18,"#c22e1f",0.8);
+   fill([[s*8,-8],[s*24,-14],[s*22,-48],[s*14,-68],[s*7,-44]],14,"#d13a2a",0.75);        /* quadriceps */
+   line([[s*24,66],[s*30,48],[s*27,34]],16,1.8);                                          /* obliques */
   });
-  [72,60,48].forEach(y=>line([[-13,y],[0,y-2],[13,y]],19,1.8));                    /* abs rows */
-  line([[0,76],[0,38]],20,1.8);
+  line([[0,76],[0,32]],20,1.8);
+  /* chehre ki manspeshi par aankhein */
+  [-1,1].forEach(s=>{
+   const e=anatProject({x:s*8.5,y:152,z:21.5,rx:4.4,ry:2.8,rz:2},w,h);
+   ctx.globalAlpha=a;ctx.beginPath();ctx.ellipse(e.sx,e.sy,e.rx,e.ry,0,0,7);
+   ctx.fillStyle="#fffaf2";ctx.fill();
+   ctx.beginPath();ctx.arc(e.sx,e.sy,Math.max(1.3,e.rx*0.4),0,7);ctx.fillStyle="#4a2c14";ctx.fill();
+  });
  }else{
   [-1,1].forEach(s=>{
-   line([[s*6,104],[s*28,96],[s*34,78],[s*14,72]],-19,2);                         /* trapezius/lats */
-   line([[s*10,60],[s*24,44],[s*20,28]],-18,1.8);
-   line([[s*8,-20],[s*16,-48],[s*14,-68]],-14,2);                                  /* hamstrings */
-   line([[s*20,-92],[s*20,-126]],-11,2.2);                                         /* calf */
+   fill([[s*4,108],[s*30,100],[s*36,82],[s*16,74],[s*5,88]],-18,"#c22e1f",0.85);  /* trapezius */
+   fill([[s*14,80],[s*36,74],[s*30,48],[s*12,44]],-17,"#d13a2a",0.8);             /* latissimus */
+   fill([[s*6,26],[s*26,24],[s*28,2],[s*14,-8],[s*5,6]],-16,"#d13a2a",0.85);     /* gluteus */
+   fill([[s*8,-16],[s*24,-22],[s*22,-56],[s*13,-70],[s*7,-42]],-13,"#c22e1f",0.8);/* hamstrings */
+   fill([[s*12,-84],[s*26,-86],[s*24,-116],[s*17,-128],[s*12,-104]],-10,"#d13a2a",0.85); /* calf */
   });
   line([[0,112],[0,30]],-20,2);
  }
  ctx.restore();
 }
+let ANAT_BG=null,ANAT_BG_KEY="";
 function anatDraw(t){
  const cv=root.querySelector("#anat-canvas");if(!cv||!ANAT)return;
- const dpr=Math.min(2,window.devicePixelRatio||1);
+ const dpr=Math.min(1.5,window.devicePixelRatio||1);
  const w=cv.clientWidth,h=cv.clientHeight;
- if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
- const bg=ctx.createRadialGradient(w/2,h*0.32,30,w/2,h*0.52,Math.max(w,h)*0.78);
- bg.addColorStop(0,"#24466e");bg.addColorStop(0.55,"#122842");bg.addColorStop(1,"#081426");
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- /* soft studio floor shadow under the dummy */
+ const key=w+"x"+h;
+ if(ANAT_BG_KEY!==key){
+  ANAT_BG=ctx.createRadialGradient(w/2,h*0.32,30,w/2,h*0.52,Math.max(w,h)*0.78);
+  ANAT_BG.addColorStop(0,"#24466e");ANAT_BG.addColorStop(0.55,"#122842");ANAT_BG.addColorStop(1,"#081426");
+  ANAT_BG_KEY=key;
+ }
+ ctx.fillStyle=ANAT_BG;ctx.fillRect(0,0,w,h);
  const foot=anatProject({x:0,y:-168,z:6,rx:44,ry:8,rz:20},w,h);
  ctx.save();
  const sh=ctx.createRadialGradient(foot.sx,foot.sy+8,4,foot.sx,foot.sy+8,foot.rx*1.5);
@@ -1179,27 +1269,20 @@ function anatDraw(t){
  ctx.restore();
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const tt=reduced?0:t/1000;
- if(ANAT.auto&&!reduced)ANAT.yaw+=0.006;
- const dt=Math.min(140,Math.max(8,t-(ANAT.lastT||t)));ANAT.lastT=t;
- const lStep=dt/430,lDiff=ANAT.layerT-ANAT.layer;
- ANAT.layer+=Math.abs(lDiff)<lStep?lDiff:Math.sign(lDiff)*lStep;
- ANAT.zoom+=(ANAT.zoomT-ANAT.zoom)*Math.min(1,dt/180);
  const L=ANAT.layer,sel=ANAT.sel;
  const skinA=anatClamp(1-L/0.85,0,1);
  const muscleA=anatClamp(L/0.85,0,1)*anatClamp(1-(L-1.15)/0.7,0,1);
  const organA=anatClamp((L-1.3)/0.6,0,1)*anatClamp(1-(L-2.3)/0.55,0,1);
  const boneA=anatClamp((L-2.35)/0.6,0,1);
  const ghostA=Math.max(organA,boneA)*0.13;
- /* dummy body layers */
  if(ghostA>0.01)anatDrawMesh(ctx,w,h,ghostA,{kind:"skin",base:"#8fb8d8",noStroke:true},1);
  if(muscleA>0.01){
-  anatDrawMesh(ctx,w,h,muscleA,{kind:"muscle",base:"#b42318"},0.985);
+  anatDrawMesh(ctx,w,h,muscleA,{kind:"muscle",base:"#b42318",noStroke:muscleA<0.92},0.985);
   anatDrawMuscleDetail(ctx,w,h,muscleA);
  }
  if(skinA>0.01){
   anatDrawMesh(ctx,w,h,skinA,{kind:"skin",base:"#d99e73"},1+anatClamp(L,0,1)*0.035);
   anatDrawFace(ctx,w,h,skinA);
-  /* navel */
   if(Math.cos(ANAT.yaw)>0.4){
    const nv=anatProject({x:0,y:52,z:19.5,rx:2.2,ry:3,rz:1},w,h);
    ctx.save();ctx.globalAlpha=skinA*0.55;
@@ -1209,7 +1292,6 @@ function anatDraw(t){
  }
  anatDrawOrgans(ctx,w,h,organA,tt,sel);
  anatDrawBones(ctx,w,h,boneA,sel);
- /* tap zones */
  ANAT.hits=[];
  ANAT_HIT_ZONES.forEach(z2=>{
   if(L<z2[6]||L>z2[7])return;
@@ -1217,13 +1299,13 @@ function anatDraw(t){
   ANAT.hits.push({part:z2[0],sx:pr.sx,sy:pr.sy,rx:Math.max(13,pr.rx),ry:Math.max(13,pr.ry),
     depth:pr.depth+(z2[0]==="skin"||z2[0]==="muscles"?-30:0),area:pr.rx*pr.ry});
  });
- /* selected label */
  if(sel&&ANAT_INFO[sel]){
   const hs=ANAT.hits.filter(x=>x.part===sel).sort((a,b)=>b.depth-a.depth)[0];
   if(hs){
    const label=ANAT_INFO[sel].name;
    ctx.save();ctx.font="700 13px system-ui,sans-serif";
-   const tw=ctx.measureText(label).width+18;
+   let tw=ANAT_LABEL_W.get("sel:"+label);
+   if(!tw){tw=ctx.measureText(label).width+18;ANAT_LABEL_W.set("sel:"+label,tw)}
    let lx=Math.min(w-tw-6,Math.max(6,hs.sx+hs.rx*0.55+10)),ly=Math.max(18,hs.sy-hs.ry*0.6);
    ctx.strokeStyle="#38bdf8";ctx.lineWidth=1.6;
    ctx.beginPath();ctx.moveTo(hs.sx,hs.sy);ctx.lineTo(lx+4,ly+8);ctx.stroke();
@@ -1233,42 +1315,509 @@ function anatDraw(t){
    ctx.restore();
   }
  }
- ANAT_RAF=requestAnimationFrame(anatDraw);
+ ANAT.lastDraw=t;ANAT.dirty=false;
+}
+/* --- animation scheduler: sirf jab zaroorat ho tab draw (phone smooth) --- */
+function anatSchedule(){
+ if(!ANAT||ANAT.rafOn)return;
+ ANAT.rafOn=true;
+ ANAT_RAF=requestAnimationFrame(anatFrame);
+}
+function anatFrame(t){
+ if(!ANAT){return}
+ ANAT.rafOn=false;
+ const cv=root.querySelector("#anat-canvas");
+ if(!cv)return;
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const dt=Math.min(100,Math.max(1,t-(ANAT.lastT||t)));ANAT.lastT=t;
+ let moving=false;
+ if(ANAT.auto&&!reduced){ANAT.yaw+=dt*0.00045;moving=true}
+ if(ANAT.yawT!==null&&ANAT.yawT!==undefined){
+  let d=ANAT.yawT-ANAT.yaw;
+  d=Math.atan2(Math.sin(d),Math.cos(d));
+  ANAT.yaw+=d*Math.min(1,dt/140);
+  ANAT.pitch+=(ANAT.pitchT-ANAT.pitch)*Math.min(1,dt/140);
+  if(Math.abs(d)<0.004&&Math.abs(ANAT.pitchT-ANAT.pitch)<0.004){ANAT.yaw=ANAT.yawT;ANAT.pitch=ANAT.pitchT;ANAT.yawT=null}
+  else moving=true;
+ }
+ if(!ANAT.dragging&&(Math.abs(ANAT.velYaw)>0.00004||Math.abs(ANAT.velPitch)>0.00004)){
+  ANAT.yaw+=ANAT.velYaw*dt;
+  ANAT.pitch=anatClamp(ANAT.pitch+ANAT.velPitch*dt,-1.15,1.15);
+  const decay=Math.pow(0.94,dt/16.7);
+  ANAT.velYaw*=decay;ANAT.velPitch*=decay;
+  moving=true;
+ }
+ const lDiff=ANAT.layerT-ANAT.layer;
+ if(Math.abs(lDiff)>0.002){ANAT.layer+=lDiff*Math.min(1,dt/110);moving=true}
+ else ANAT.layer=ANAT.layerT;
+ const zDiff=ANAT.zoomT-ANAT.zoom;
+ if(Math.abs(zDiff)>0.002){ANAT.zoom+=zDiff*Math.min(1,dt/130);moving=true}
+ else ANAT.zoom=ANAT.zoomT;
+ /* organ layer par dil/lungs ki halki movement — 30fps kaafi hai */
+ const organLive=!reduced&&ANAT.layer>1.3&&ANAT.layer<2.7;
+ if(moving||ANAT.dirty||(organLive&&t-ANAT.lastDraw>=33))anatDraw(t);
+ if(moving||organLive)anatSchedule();
+}
+function anatStop(){
+ cancelAnimationFrame(ANAT_RAF);cancelAnimationFrame(ANAT_ORG_RAF);
+ if(ANAT)ANAT.rafOn=false;
 }
 
 function anatLayerName(L){return ["1 · Skin","2 · Muscle","3 · Internal Organs","4 · Bones"][Math.round(L)]}
+const ANAT_LIVE={
+ brain:"Live function: nerve signals arrive, the brain processes them and sends commands back.",
+ eyes:"Live function: light is focused by the lens onto the retina; signals travel to the brain.",
+ heart:"Live function: the heart pumps — blue (deoxygenated) blood in, red (oxygenated) blood out to the body.",
+ lungs:"Live function: breathing — air moves in, oxygen enters blood, carbon dioxide leaves.",
+ liver:"Live function: nutrient-rich blood is processed, bile is made and toxins are removed.",
+ stomach:"Live function: food is churned with acid and pepsin into chyme.",
+ kidneys:"Live function: blood is filtered; useful substances return, urine drops to the bladder.",
+ intestines:"Live function: peristalsis pushes food; villi absorb nutrients into blood.",
+ vessels:"Live function: arteries deliver oxygen, capillaries exchange, veins return blood.",
+ muscles:"Live function: actin and myosin slide — the sarcomere shortens and muscle contracts.",
+ skin:"Live function: sweat cools the body, receptors sense touch, sunlight makes vitamin D.",
+ bones:"Live function: marrow makes blood cells; bone stores and releases calcium."
+};
 function anatDetailHTML(id){
  const info=ANAT_INFO[id];if(!info)return "";
- const n=info.inside.length;
- const blobs=info.inside.map((p,i)=>{
-   const ang=(i/Math.max(1,n))*Math.PI*2-Math.PI/2;
-   const cx=100+Math.cos(ang)*38,cy=96+Math.sin(ang)*40;
-   return {label:p[0],desc:p[1],cx,cy};
- });
  return `<div class="card anat-detail" id="anat-detail">
   <div class="anat-detail-head">
     <span class="lab-card-icon big" aria-hidden="true">${id==="heart"?"❤️":id==="brain"?"🧠":id==="lungs"?"🫁":id==="eyes"?"👁️":id==="bones"?"🦴":id==="skin"?"🧍":id==="muscles"?"💪":id==="vessels"?"🩸":"🔍"}</span>
-    <div><span class="choice-tag">${esc(info.system)}</span><h3>${esc(info.name)} — Full Analysis</h3></div>
+    <div><span class="choice-tag">${esc(info.system)}</span><h3>${esc(info.name)} — Working Live</h3></div>
+    <button type="button" class="btn ghost small" data-lab="anat-organ-pause" id="anat-organ-pause">${ANAT&&ANAT.organPaused?"▶ Play":"⏸ Pause"}</button>
     <button type="button" class="btn ghost small" data-lab="anat-close">✕ Close</button>
   </div>
-  <div class="anat-inside">
-   <svg viewBox="0 0 200 192" class="anat-inside-svg" role="img" aria-label="Inside the ${esc(info.name)}">
-     <defs><radialGradient id="anat-g-${id}" cx="38%" cy="32%" r="80%">
-       <stop offset="0%" stop-color="${anatShade(info.color,55)}"/><stop offset="60%" stop-color="${info.color}"/><stop offset="100%" stop-color="${anatShade(info.color,-55)}"/>
-     </radialGradient></defs>
-     <ellipse cx="100" cy="96" rx="76" ry="82" fill="url(#anat-g-${id})" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
-     ${blobs.map((b,i)=>`<ellipse cx="${b.cx.toFixed(1)}" cy="${b.cy.toFixed(1)}" rx="21" ry="16" fill="rgba(255,255,255,.34)" stroke="rgba(255,255,255,.8)" stroke-width="1.6"/>
-       <circle cx="${b.cx.toFixed(1)}" cy="${b.cy.toFixed(1)}" r="10.5" fill="#0b2142"/>
-       <text x="${b.cx.toFixed(1)}" y="${(b.cy+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${i+1}</text>`).join("")}
-     <text x="100" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="rgba(255,255,255,.95)">${esc(info.name)}</text>
-   </svg>
-   <ol class="anat-inside-list">${info.inside.map(p=>`<li><strong>${esc(p[0])}</strong> — ${esc(p[1])}</li>`).join("")}</ol>
+  <div class="anat-organ-stage">
+    <canvas id="anat-organ-canvas" aria-label="${esc(info.name)} working animation"></canvas>
+    <p class="anat-organ-caption">${esc(ANAT_LIVE[id]||"")}</p>
   </div>
-  <h4>🎯 Function</h4><p>${esc(info.fn)}</p>
+  <div class="anat-inside">
+   <div>
+     <h4 class="anat-inside-title">🔬 Inside the ${esc(info.name)}</h4>
+     <ol class="anat-inside-list">${info.inside.map(p=>`<li><strong>${esc(p[0])}</strong> — ${esc(p[1])}</li>`).join("")}</ol>
+   </div>
+   <div>
+     <h4 class="anat-inside-title">🎯 Function</h4><p class="anat-inside-p">${esc(info.fn)}</p>
+   </div>
+  </div>
   <h4>⚙️ How it works — step by step</h4>
   <ol class="anat-how">${info.how.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
   <p class="anat-fact">📌 ${esc(info.fact)}</p>
  </div>`;
+}
+/* ===== Organ apna kaam karta hua — alag bada live view ===== */
+function orgLabel(ctx,text,x,y,color,align){
+ ctx.save();ctx.font="700 12px system-ui,sans-serif";ctx.textAlign=align||"center";
+ const tw=ctx.measureText(text).width+14;
+ const lx=align==="left"?x:align==="right"?x-tw:x-tw/2;
+ ctx.fillStyle="rgba(8,47,73,.88)";
+ ctx.beginPath();ctx.roundRect(lx,y-11,tw,20,7);ctx.fill();
+ ctx.fillStyle=color||"#e0f2fe";ctx.fillText(text,lx+tw/2,y+3.5);
+ ctx.restore();
+}
+function orgArrow(ctx,x1,y1,x2,y2,color,width){
+ ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width||3;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ const a=Math.atan2(y2-y1,x2-x1);
+ ctx.beginPath();ctx.moveTo(x2,y2);
+ ctx.lineTo(x2-9*Math.cos(a-0.45),y2-9*Math.sin(a-0.45));
+ ctx.lineTo(x2-9*Math.cos(a+0.45),y2-9*Math.sin(a+0.45));
+ ctx.closePath();ctx.fill();ctx.restore();
+}
+function orgFlow(ctx,pts,t,color,n,r,speed){
+ /* pts ke raaste par behte hue kan (blood/air/food) */
+ const segs=[];let total=0;
+ for(let i=0;i<pts.length-1;i++){
+  const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+  segs.push(d);total+=d;
+ }
+ ctx.save();ctx.fillStyle=color;
+ for(let k=0;k<n;k++){
+  let dist=((t*(speed||60)+k*total/n)%total+total)%total;
+  let i=0;while(i<segs.length-1&&dist>segs[i]){dist-=segs[i];i++}
+  const f=segs[i]?dist/segs[i]:0;
+  const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f;
+  const y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;
+  ctx.beginPath();ctx.arc(x,y,r||3.4,0,7);ctx.fill();
+ }
+ ctx.restore();
+}
+function orgBlob(ctx,pts,color){
+ ctx.save();
+ ctx.beginPath();
+ const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ let m=mid(pts[pts.length-1],pts[0]);ctx.moveTo(m[0],m[1]);
+ for(let i=0;i<pts.length;i++){
+  const p=pts[i],n=pts[(i+1)%pts.length],mm=mid(p,n);
+  ctx.quadraticCurveTo(p[0],p[1],mm[0],mm[1]);
+ }
+ ctx.closePath();
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const g=ctx.createRadialGradient(x0+(x1-x0)*0.36,y0+(y1-y0)*0.3,6,(x0+x1)/2,(y0+y1)/2,Math.max(x1-x0,y1-y0)*0.72);
+ g.addColorStop(0,anatShade(color,48));g.addColorStop(0.55,color);g.addColorStop(1,anatShade(color,-54));
+ ctx.fillStyle=g;ctx.fill();
+ ctx.strokeStyle=anatShade(color,-74);ctx.lineWidth=2;ctx.stroke();
+ ctx.clip();
+ ctx.beginPath();
+ ctx.ellipse(x0+(x1-x0)*0.34,y0+(y1-y0)*0.27,Math.max(5,(x1-x0)*0.2),Math.max(4,(y1-y0)*0.12),-0.5,0,7);
+ ctx.fillStyle="rgba(255,255,255,.26)";ctx.fill();
+ ctx.restore();
+}
+function orgTube(ctx,pts,color,width){
+ ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+ ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=Math.max(2,width*0.3);ctx.stroke();
+ ctx.restore();
+}
+function anatDrawOrganFunction(t){
+ const cv=root.querySelector("#anat-organ-canvas");
+ if(!cv||!ANAT||!ANAT.detail)return;
+ const id=ANAT.detail;
+ const dpr=Math.min(1.5,window.devicePixelRatio||1);
+ const w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ const bg=ctx.createRadialGradient(w/2,h*0.36,20,w/2,h*0.55,Math.max(w,h)*0.8);
+ bg.addColorStop(0,"#1d3d63");bg.addColorStop(1,"#081426");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const tt=reduced||ANAT.organPaused?1.2:t/1000;
+ const s=Math.min(w/360,h/280);
+ ctx.translate(w/2-180*s,h/2-140*s);ctx.scale(s,s);
+ const P=Math.PI;
+ if(id==="heart"){
+  const beat=1+0.09*Math.pow(Math.max(0,Math.sin(tt*4.6)),3);
+  orgTube(ctx,[[150,86],[146,44],[150,16]],"#2563eb",17);            /* vena cava */
+  orgTube(ctx,[[196,80],[198,40],[214,18]],"#7c3aed",15);            /* pulmonary artery */
+  orgTube(ctx,[[176,84],[172,42],[182,20],[206,16]],"#e01e26",16);   /* aorta arch */
+  ctx.save();ctx.translate(178,152);ctx.scale(beat,beat);ctx.translate(-178,-152);
+  orgBlob(ctx,[[128,96],[162,80],[204,86],[228,116],[220,168],[188,214],[162,232],[136,196],[122,140]],"#d90429");
+  orgBlob(ctx,[[130,98],[160,86],[188,92],[184,122],[150,126],[132,116]],"#e5383b");
+  ctx.strokeStyle="rgba(110,5,25,.65)";ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(176,104);ctx.quadraticCurveTo(182,156,170,216);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(132,128);ctx.quadraticCurveTo(168,140,214,124);ctx.stroke();
+  ctx.restore();
+  orgFlow(ctx,[[150,14],[148,52],[150,92],[146,128]],tt,"#93c5fd",5,4,70);
+  orgFlow(ctx,[[196,118],[200,80],[204,44],[214,18]],tt,"#c4b5fd",4,3.6,70);
+  orgFlow(ctx,[[188,116],[180,78],[182,44],[198,22],[222,16]],tt,"#fca5a5",5,4,80);
+  orgLabel(ctx,"Blue blood in",96,34,"#bfdbfe");
+  orgLabel(ctx,"Red blood out",272,34,"#fecaca");
+  /* ECG */
+  ctx.save();ctx.strokeStyle="#4ade80";ctx.lineWidth=2.6;ctx.lineJoin="round";ctx.beginPath();
+  for(let x=0;x<=320;x+=4){
+   const ph=((x/320)+tt*0.55)%1;
+   let y=256;
+   if(ph>0.42&&ph<0.46)y-=10;else if(ph>=0.46&&ph<0.49)y+=8;else if(ph>=0.49&&ph<0.53)y-=34;
+   else if(ph>=0.53&&ph<0.57)y+=12;else if(ph>0.66&&ph<0.76)y-=9*Math.sin((ph-0.66)/0.1*P);
+   x===0?ctx.moveTo(20+x,y):ctx.lineTo(20+x,y);
+  }
+  ctx.stroke();ctx.restore();
+  orgLabel(ctx,"♥ heartbeat (SA node)",180,238,"#bbf7d0");
+ }
+ else if(id==="lungs"){
+  const br=0.5+0.5*Math.sin(tt*1.7),sc=0.94+0.09*br;
+  orgTube(ctx,[[180,14],[180,74]],"#e8c39a",17);
+  ctx.save();ctx.strokeStyle="rgba(146,90,40,.65)";ctx.lineWidth=2.4;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(172,26+i*11);ctx.lineTo(188,26+i*11);ctx.stroke()}
+  ctx.restore();
+  orgTube(ctx,[[180,74],[140,102],[118,128]],"#e8c39a",11);
+  orgTube(ctx,[[180,74],[220,102],[242,128]],"#e8c39a",11);
+  [-1,1].forEach(sd=>{
+   const cx=180+sd*72;
+   ctx.save();ctx.translate(cx,158);ctx.scale(sc,0.96+0.07*br);ctx.translate(-cx,-158);
+   orgBlob(ctx,[[cx-sd*34,104],[cx-sd*6,92],[cx+sd*34,102],[cx+sd*46,142],[cx+sd*40,196],[cx+sd*12,218],[cx-sd*26,214],[cx-sd*40,178],[cx-sd*38,132]],
+     sd<0?"#f26d7d":"#e85d70");
+   ctx.strokeStyle="rgba(130,25,40,.5)";ctx.lineWidth=2.4;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(cx+sd*42,150);ctx.quadraticCurveTo(cx,160,cx-sd*36,152);ctx.stroke();
+   if(sd<0){ctx.beginPath();ctx.moveTo(cx+sd*42,182);ctx.quadraticCurveTo(cx,190,cx-sd*34,184);ctx.stroke()}
+   ctx.restore();
+  });
+  /* diaphragm */
+  ctx.save();ctx.strokeStyle="#c25e33";ctx.lineWidth=9;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(66,226);
+  ctx.quadraticCurveTo(180,226-(br*16),294,226);ctx.stroke();ctx.restore();
+  const inhale=Math.cos(tt*1.7)>0;
+  orgFlow(ctx,[[180,12],[180,72],[142,102],[122,132]],tt,inhale?"#7dd3fc":"#cbd5e1",6,3.6,inhale?85:-85);
+  orgFlow(ctx,[[180,12],[180,72],[218,102],[238,132]],tt,inhale?"#7dd3fc":"#cbd5e1",6,3.6,inhale?85:-85);
+  orgLabel(ctx,inhale?"O₂ in — inhaling":"CO₂ out — exhaling",180,34,inhale?"#bae6fd":"#e2e8f0");
+  orgLabel(ctx,"Diaphragm",180,252,"#fed7aa");
+  orgLabel(ctx,"Alveoli: gas exchange",180,128,"#ffe4e6");
+ }
+ else if(id==="brain"){
+  orgBlob(ctx,[[92,120],[96,66],[140,34],[182,40],[182,150],[140,162],[104,150]],"#e8a2b4");
+  orgBlob(ctx,[[268,120],[264,66],[220,34],[182,40],[182,150],[224,162],[256,150]],"#efaebe");
+  orgBlob(ctx,[[140,168],[180,156],[222,168],[214,192],[180,198],[146,192]],"#d98aa5");
+  ctx.save();ctx.strokeStyle="rgba(160,70,100,.75)";ctx.lineWidth=3;ctx.lineCap="round";
+  [[[112,84],[140,72],[118,108]],[[132,52],[156,72],[138,98]],[[248,84],[220,72],[242,108]],
+   [[228,52],[204,72],[222,98]],[[108,130],[138,126],[116,146]],[[252,130],[222,126],[244,146]]]
+   .forEach(c=>{ctx.beginPath();ctx.moveTo(c[0][0],c[0][1]);
+     ctx.quadraticCurveTo(c[1][0],c[1][1],c[2][0],c[2][1]);ctx.stroke()});
+  ctx.restore();
+  orgTube(ctx,[[180,196],[180,262]],"#f2d38a",13);
+  orgFlow(ctx,[[52,232],[110,196],[150,150],[168,96]],tt,"#7dd3fc",6,4,95);
+  orgFlow(ctx,[[196,96],[216,150],[252,196],[308,232]],tt,"#fca5a5",6,4,95);
+  orgFlow(ctx,[[180,198],[180,262]],tt,"#fde68a",5,3.4,80);
+  orgLabel(ctx,"Sensory signals in",86,252,"#bae6fd");
+  orgLabel(ctx,"Motor commands out",276,252,"#fecaca");
+  orgLabel(ctx,"Cerebrum",180,26,"#ffe4e6");
+  orgLabel(ctx,"Cerebellum",180,216,"#ffe4e6");
+ }
+ else if(id==="eyes"){
+  /* object + light rays */
+  ctx.save();ctx.fillStyle="#fde68a";
+  ctx.beginPath();ctx.arc(38,96,13,0,7);ctx.fill();
+  ctx.strokeStyle="#f59e0b";ctx.lineWidth=3;ctx.lineCap="round";
+  for(let i=0;i<8;i++){const a=i/8*P*2;
+   ctx.beginPath();ctx.moveTo(38+Math.cos(a)*18,96+Math.sin(a)*18);
+   ctx.lineTo(38+Math.cos(a)*26,96+Math.sin(a)*26);ctx.stroke()}
+  ctx.restore();
+  /* eyeball cross-section */
+  ctx.save();
+  ctx.beginPath();ctx.arc(190,140,86,0,7);ctx.fillStyle="#f8fafc";ctx.fill();
+  ctx.strokeStyle="#94a3b8";ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(190,140,80,-0.9,0.9);ctx.strokeStyle="#f26d7d";ctx.lineWidth=9;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(118,140,17,42,0,0,7);ctx.fillStyle="#bae6fd";ctx.fill();
+  ctx.strokeStyle="#0284c7";ctx.lineWidth=2.4;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(140,140,13,30,0,0,7);ctx.fillStyle="#fde68a";ctx.fill();
+  ctx.strokeStyle="#d97706";ctx.stroke();
+  ctx.beginPath();ctx.arc(140,140,10,0,7);ctx.fillStyle="#111827";ctx.fill();
+  ctx.restore();
+  orgArrow(ctx,58,84,132,128,"#f59e0b",3);
+  orgArrow(ctx,58,140,132,140,"#f59e0b",3);
+  orgArrow(ctx,58,196,132,152,"#f59e0b",3);
+  orgArrow(ctx,150,132,258,178,"rgba(245,158,11,.75)",2.6);
+  orgArrow(ctx,150,148,258,102,"rgba(245,158,11,.75)",2.6);
+  orgTube(ctx,[[272,140],[322,140]],"#f2d38a",12);
+  orgFlow(ctx,[[272,140],[326,140]],tt,"#fde68a",5,3.6,75);
+  orgLabel(ctx,"Lens focuses light",140,66,"#fde68a");
+  orgLabel(ctx,"Retina",252,226,"#fecaca");
+  orgLabel(ctx,"Optic nerve → brain",292,112,"#fef3c7");
+ }
+ else if(id==="liver"){
+  orgBlob(ctx,[[52,92],[110,58],[226,56],[300,84],[292,140],[214,168],[96,166],[56,132]],"#8a3b12");
+  ctx.save();ctx.strokeStyle="rgba(60,25,5,.6)";ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(196,60);ctx.quadraticCurveTo(192,112,196,164);ctx.stroke();ctx.restore();
+  orgBlob(ctx,[[196,158],[224,156],[228,190],[210,208],[194,190]],"#2e9e4f");
+  orgTube(ctx,[[96,238],[120,196],[140,168]],"#7c3aed",16);
+  orgTube(ctx,[[252,160],[268,112],[282,66]],"#2563eb",15);
+  orgTube(ctx,[[216,206],[238,232],[262,244]],"#2e9e4f",10);
+  orgFlow(ctx,[[96,240],[120,198],[142,170],[168,140]],tt,"#c4b5fd",6,4,70);
+  orgFlow(ctx,[[240,140],[260,104],[278,64]],tt,"#93c5fd",5,3.8,75);
+  orgFlow(ctx,[[210,204],[236,230],[262,244]],tt,"#86efac",4,3.6,55);
+  orgLabel(ctx,"Food-rich blood in",104,258,"#ddd6fe");
+  orgLabel(ctx,"Clean blood out",272,44,"#bfdbfe");
+  orgLabel(ctx,"Bile → intestine",272,262,"#bbf7d0");
+  orgLabel(ctx,"Gall bladder",210,230,"#bbf7d0");
+  orgLabel(ctx,"Detox + storage",150,104,"#fed7aa");
+ }
+ else if(id==="stomach"){
+  orgTube(ctx,[[150,14],[154,66]],"#f2a0b5",20);
+  const churn=1+0.035*Math.sin(tt*3.2);
+  ctx.save();ctx.translate(182,150);ctx.scale(churn,1);ctx.translate(-182,-150);
+  orgBlob(ctx,[[138,66],[196,58],[240,86],[244,146],[216,202],[162,222],[122,196],[128,140],[118,96]],"#f97316");
+  ctx.restore();
+  ctx.save();ctx.strokeStyle="rgba(150,60,10,.55)";ctx.lineWidth=3.4;ctx.lineCap="round";
+  for(let i=0;i<3;i++){
+   ctx.beginPath();
+   ctx.arc(182,148,34+i*22,tt*1.4+i*2.1,tt*1.4+i*2.1+2.4);ctx.stroke();
+  }
+  ctx.restore();
+  orgFlow(ctx,[[150,12],[154,58],[166,92]],tt,"#fde68a",5,5,60);
+  for(let i=0;i<7;i++){
+   const a=tt*1.4+i*0.9;
+   ctx.save();ctx.fillStyle="#fde68a";
+   ctx.beginPath();ctx.arc(182+Math.cos(a)*46,150+Math.sin(a)*40,5.5,0,7);ctx.fill();ctx.restore();
+  }
+  orgTube(ctx,[[222,208],[262,230],[306,234]],"#f2a0b5",17);
+  orgFlow(ctx,[[216,206],[260,230],[308,234]],tt,"#fdba74",5,4.2,55);
+  orgLabel(ctx,"Food in",150,34,"#fde68a");
+  orgLabel(ctx,"HCl + pepsin churn",182,112,"#ffedd5");
+  orgLabel(ctx,"Chyme out → intestine",262,262,"#fed7aa");
+ }
+ else if(id==="kidneys"){
+  orgTube(ctx,[[118,20],[128,84],[140,128]],"#e01e26",16);
+  orgTube(ctx,[[238,20],[230,84],[220,128]],"#2563eb",16);
+  orgBlob(ctx,[[140,52],[214,40],[252,86],[246,166],[206,214],[150,208],[122,150],[124,92]],"#93335f");
+  orgBlob(ctx,[[152,72],[206,64],[230,100],[224,156],[196,190],[160,184],[142,140],[144,100]],"#b04a78");
+  ctx.save();ctx.fillStyle="#e9a13b";
+  [[168,92],[196,86],[214,112],[206,148],[182,168],[160,142]].forEach(p=>{
+   ctx.beginPath();ctx.moveTo(p[0]-15,p[1]-20);ctx.lineTo(p[0]+15,p[1]-20);ctx.lineTo(p[0],p[1]+18);
+   ctx.closePath();ctx.fill();
+  });
+  ctx.restore();
+  orgBlob(ctx,[[176,128],[204,124],[208,154],[190,172],[174,154]],"#f5e6c8");
+  orgTube(ctx,[[190,170],[190,226]],"#e0aa5e",11);
+  orgBlob(ctx,[[158,226],[222,226],[228,252],[190,266],[152,252]],"#f4c20d");
+  orgFlow(ctx,[[118,18],[128,82],[142,124],[164,140]],tt,"#fca5a5",6,4,80);
+  orgFlow(ctx,[[216,140],[228,92],[238,24]],tt,"#93c5fd",5,3.8,80);
+  orgFlow(ctx,[[190,176],[190,228]],tt,"#fde68a",4,4,45);
+  orgLabel(ctx,"Blood in (renal artery)",104,34,"#fecaca");
+  orgLabel(ctx,"Clean blood out",262,34,"#bfdbfe");
+  orgLabel(ctx,"Nephrons filter",180,104,"#ffe4e6");
+  orgLabel(ctx,"Urine → bladder",272,238,"#fef3c7");
+ }
+ else if(id==="intestines"){
+  const path=[];
+  for(let r=0;r<4;r++){
+   const y=74+r*40;
+   for(let i=0;i<=16;i++){
+    const x=r%2?306-i*15:66+i*15;
+    path.push([x,y+Math.sin(i*1.4+r)*9]);
+   }
+  }
+  orgTube(ctx,path,"#f2a0b5",30);
+  orgTube(ctx,[[52,52],[52,214],[66,238]],"#d65d8f",24);
+  orgTube(ctx,[[320,52],[320,214],[306,238]],"#d65d8f",24);
+  orgFlow(ctx,path,tt,"#fde68a",14,5,85);
+  /* villi magnifier */
+  ctx.save();
+  ctx.beginPath();ctx.arc(292,222,46,0,7);ctx.fillStyle="#fff1f2";ctx.fill();
+  ctx.strokeStyle="#38bdf8";ctx.lineWidth=3.4;ctx.stroke();ctx.clip();
+  ctx.fillStyle="#f2a0b5";ctx.fillRect(246,238,92,30);
+  for(let i=0;i<6;i++){
+   const x=258+i*14,wob=Math.sin(tt*3+i)*2;
+   ctx.strokeStyle="#d65d8f";ctx.lineWidth=7;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(x,240);ctx.quadraticCurveTo(x+wob,216,x+wob*1.6,200);ctx.stroke();
+   ctx.fillStyle="#f59e0b";
+   ctx.beginPath();ctx.arc(x+wob*1.6,196-((tt*22+i*9)%16),3.2,0,7);ctx.fill();
+  }
+  ctx.restore();
+  orgLabel(ctx,"Peristalsis pushes food",150,36,"#ffe4e6");
+  orgLabel(ctx,"Villi absorb nutrients",292,168,"#bae6fd");
+ }
+ else if(id==="vessels"){
+  orgTube(ctx,[[24,74],[180,64],[336,74]],"#e01e26",34);
+  orgTube(ctx,[[24,212],[180,222],[336,212]],"#2563eb",34);
+  for(let i=0;i<5;i++){
+   const x=72+i*54;
+   orgTube(ctx,[[x,82],[x-14,128],[x+8,164],[x,204]],"#f26d7d",7);
+  }
+  const rbc=(pts,n,speed,col)=>{
+   for(let k=0;k<n;k++){
+    const f=((tt*speed+k/n)%1+1)%1;
+    const x=24+f*312,y=pts+Math.sin(f*9)*4;
+    ctx.save();ctx.fillStyle=col;
+    ctx.beginPath();ctx.ellipse(x,y,9,6,0.3,0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.4)";
+    ctx.beginPath();ctx.ellipse(x,y,4,2.6,0.3,0,7);ctx.fill();ctx.restore();
+   }
+  };
+  rbc(70,9,0.14,"#dc2626");rbc(216,9,-0.11,"#7f1d1d");
+  for(let i=0;i<8;i++){
+   const x=64+i*34,y=132+((tt*26+i*17)%44);
+   ctx.save();ctx.fillStyle="#f59e0b";
+   ctx.beginPath();ctx.arc(x,y,3.6,0,7);ctx.fill();ctx.restore();
+  }
+  orgLabel(ctx,"Artery: oxygen-rich blood →",180,34,"#fecaca");
+  orgLabel(ctx,"Capillaries: exchange with cells",180,140,"#ffe4e6");
+  orgLabel(ctx,"← Vein: blood returns to heart",180,258,"#bfdbfe");
+ }
+ else if(id==="muscles"){
+  const cyc=0.5+0.5*Math.sin(tt*2.4);
+  const half=118-cyc*34;
+  ctx.save();ctx.strokeStyle="#f8fafc";ctx.lineWidth=6;ctx.lineCap="round";
+  [180-half,180+half].forEach(x=>{ctx.beginPath();ctx.moveTo(x,58);ctx.lineTo(x,196);ctx.stroke()});
+  ctx.restore();
+  /* myosin (thick, centre) */
+  for(let r=0;r<5;r++){
+   const y=76+r*26;
+   ctx.save();ctx.strokeStyle="#dc2626";ctx.lineWidth=7;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(126,y);ctx.lineTo(234,y);ctx.stroke();
+   ctx.fillStyle="#f59e0b";
+   for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(138+i*17,y-7,4.4,0,7);ctx.fill()}
+   ctx.restore();
+  }
+  /* actin (thin, sliding in) */
+  for(let r=0;r<4;r++){
+   const y=89+r*26;
+   ctx.save();ctx.strokeStyle="#7dd3fc";ctx.lineWidth=4;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(180-half,y);ctx.lineTo(180-half+86,y);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(180+half,y);ctx.lineTo(180+half-86,y);ctx.stroke();
+   ctx.fillStyle="#bae6fd";
+   for(let i=0;i<7;i++){
+    ctx.beginPath();ctx.arc(180-half+8+i*12,y,3.2,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(180+half-8-i*12,y,3.2,0,7);ctx.fill();
+   }
+   ctx.restore();
+  }
+  orgArrow(ctx,44,226,44+cyc*46,226,"#4ade80",4);
+  orgArrow(ctx,316,226,316-cyc*46,226,"#4ade80",4);
+  orgLabel(ctx,cyc>0.5?"Contracting — sarcomere shortens":"Relaxing — sarcomere lengthens",180,34,"#bbf7d0");
+  orgLabel(ctx,"Actin (thin)",84,58,"#bae6fd");
+  orgLabel(ctx,"Myosin (thick)",180,216,"#fecaca");
+  orgLabel(ctx,"Ca²⁺ + ATP give energy",180,258,"#fef3c7");
+ }
+ else if(id==="skin"){
+  ctx.save();
+  ctx.fillStyle="#e8b48c";ctx.fillRect(36,86,288,42);
+  ctx.fillStyle="#d99e73";ctx.fillRect(36,128,288,74);
+  ctx.fillStyle="#f2d38a";ctx.fillRect(36,202,288,46);
+  ctx.strokeStyle="rgba(120,65,40,.5)";ctx.lineWidth=2;
+  [86,128,202].forEach(y=>{ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(324,y);ctx.stroke()});
+  /* hair */
+  ctx.strokeStyle="#33231a";ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(110,168);ctx.quadraticCurveTo(104,110,92,54);ctx.stroke();
+  ctx.fillStyle="#4a3226";ctx.beginPath();ctx.ellipse(112,176,11,17,0.4,0,7);ctx.fill();
+  /* sweat gland + duct + droplet */
+  ctx.strokeStyle="#2563eb";ctx.lineWidth=6;
+  ctx.beginPath();ctx.arc(238,182,17,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(238,165);ctx.quadraticCurveTo(226,128,240,90);ctx.stroke();
+  const dropY=82-((tt*26)%34);
+  ctx.fillStyle="#7dd3fc";ctx.beginPath();ctx.arc(240,dropY,6,0,7);ctx.fill();
+  /* blood vessels + nerve */
+  orgTube(ctx,[[52,232],[150,222],[250,232],[318,224]],"#e01e26",10);
+  orgTube(ctx,[[52,244],[160,252],[318,242]],"#2563eb",10);
+  ctx.strokeStyle="#f59e0b";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(160,248);ctx.quadraticCurveTo(166,196,158,140);ctx.stroke();
+  ctx.beginPath();ctx.arc(158,132,8,0,7);ctx.stroke();
+  /* sun */
+  ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(306,38,17,0,7);ctx.fill();
+  ctx.strokeStyle="#f59e0b";ctx.lineWidth=3.4;
+  for(let i=0;i<8;i++){const a=i/8*P*2;
+   ctx.beginPath();ctx.moveTo(306+Math.cos(a)*22,38+Math.sin(a)*22);
+   ctx.lineTo(306+Math.cos(a)*30,38+Math.sin(a)*30);ctx.stroke()}
+  ctx.restore();
+  orgFlow(ctx,[[160,244],[164,196],[158,142]],tt,"#fbbf24",4,3.6,70);
+  orgLabel(ctx,"Epidermis",84,110,"#7c2d12");
+  orgLabel(ctx,"Dermis",292,164,"#7c2d12");
+  orgLabel(ctx,"Sweat cools body",238,58,"#bae6fd");
+  orgLabel(ctx,"Sunlight → vitamin D",252,110,"#fef3c7");
+ }
+ else if(id==="bones"){
+  /* femur with marrow */
+  orgBlob(ctx,[[158,34],[202,30],[216,58],[204,92],[200,196],[214,226],[196,252],[164,252],[146,226],[160,196],[156,92],[144,58]],"#ece1c8");
+  orgBlob(ctx,[[170,86],[192,84],[194,196],[188,228],[172,228],[166,196]],"#d90429");
+  ctx.save();ctx.fillStyle="#f2d38a";
+  ctx.beginPath();ctx.ellipse(180,52,24,17,0,0,7);ctx.fill();
+  ctx.strokeStyle="#b8a678";ctx.lineWidth=2.4;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(180,238,27,15,0,0,7);ctx.fillStyle="#f8fafc";ctx.fill();ctx.stroke();
+  ctx.restore();
+  for(let i=0;i<10;i++){
+   const y=196-((tt*34+i*15)%104),x=174+((i*13)%14);
+   ctx.save();ctx.fillStyle=i%3?"#dc2626":"#f8fafc";
+   ctx.beginPath();ctx.ellipse(x,y,6,4.4,0.4,0,7);ctx.fill();ctx.restore();
+  }
+  orgArrow(ctx,96,120,146,120,"#4ade80",4);
+  orgArrow(ctx,264,120,214,120,"#f59e0b",4);
+  orgLabel(ctx,"Cartilage (smooth joint)",180,24,"#e0f2fe");
+  orgLabel(ctx,"Calcium stored",88,104,"#bbf7d0");
+  orgLabel(ctx,"Calcium released",274,104,"#fef3c7");
+  orgLabel(ctx,"Bone marrow makes blood cells",180,272,"#fecaca");
+  orgLabel(ctx,"Femur — longest bone",180,152,"#713f12");
+ }
+}
+function anatOrganSchedule(){
+ if(!ANAT||ANAT.organPaused)return;
+ cancelAnimationFrame(ANAT_ORG_RAF);
+ let last=0;
+ const frame=t=>{
+  if(!ANAT||!ANAT.detail||ANAT.organPaused)return;
+  if(!root.querySelector("#anat-organ-canvas"))return;
+  if(t-last>=33){anatDrawOrganFunction(t);last=t}
+  ANAT_ORG_RAF=requestAnimationFrame(frame);
+ };
+ ANAT_ORG_RAF=requestAnimationFrame(frame);
 }
 function renderAnatomy(e){
  if(!ANAT)anatReset();
@@ -1281,7 +1830,7 @@ function renderAnatomy(e){
     <h3>10D Human Anatomy</h3></div>
     <button type="button" class="btn ghost small" data-lab="anat-reset">↻ Reset View</button>
   </div>
-  <p class="muted small anat-hint">👆 Drag to rotate from every angle · Pinch or use +/− to zoom · Peel layer by layer · Tap any part to open its full analysis.</p>
+  <p class="muted small anat-hint">👆 Drag to rotate from every angle · Pinch or use +/− to zoom · Peel layer by layer · Tap any part — it opens separately, working live, with full analysis.<br><span class="anat-trust">Learning model: organ colours help identification; real organ size and position vary slightly from person to person. Not for medical diagnosis.</span></p>
   <div class="anat-stage">
     <canvas id="anat-canvas" aria-label="3D human body. Drag to rotate, tap a part to open it."></canvas>
     <span class="anat-layer-badge" id="anat-layer-badge">${anatLayerName(ANAT.layerT)}</span>
@@ -1306,21 +1855,45 @@ function renderAnatomy(e){
       <button type="button" class="btn ghost small" data-lab="anat-view-right">Right Side</button>
       <button type="button" class="btn ghost small" data-lab="anat-view-top">Top</button>
     </div>
-    <h4>🔍 Tap a part to open &amp; analyse</h4>
+    <h4>🔍 Tap a part — it opens working live</h4>
     <div class="lab-controls wrap anat-chips">
       ${chips.map(id=>`<button type="button" class="btn ${ANAT.sel===id?"primary":"ghost"} small" data-lab="anat-part-${id}"><span class="anat-dot" style="background:${ANAT_INFO[id].color}"></span>${esc(ANAT_INFO[id].name)}</button>`).join("")}
     </div>
   </div>
-  <div id="anat-detail-wrap">${ANAT.detail?anatDetailHTML(ANAT.detail):`<div class="card anat-empty"><p>👆 Tap any part of the body — or choose a part above. It will open big: internal parts, function and how it works, with full analysis.</p></div>`}</div>`;
+  <div id="anat-detail-wrap">${ANAT.detail?anatDetailHTML(ANAT.detail):`<div class="card anat-empty"><p>👆 Tap any part of the body — or choose a part above. It will open separately and show the organ doing its work live: heart pumping, lungs breathing, kidneys filtering — with full analysis.</p></div>`}</div>`;
  const slider=root.querySelector("#anat-layer");
  if(slider)slider.addEventListener("input",()=>{
-   ANAT.layerT=+slider.value;anatSettle();
-   const badge=root.querySelector("#anat-layer-badge");
-   if(badge)badge.textContent=anatLayerName(ANAT.layerT);
+   ANAT.layerT=+slider.value;ANAT.dirty=true;anatSchedule();anatSyncUI(false);
  });
  anatBindCanvas();
- cancelAnimationFrame(ANAT_RAF);
- ANAT_RAF=requestAnimationFrame(anatDraw);
+ ANAT.dirty=true;anatSchedule();
+ if(ANAT.detail)anatOrganSchedule();
+}
+/* Sirf badli hui cheez update karo — poora page dobara nahi (response tez) */
+function anatSyncUI(detailChanged){
+ const badge=root.querySelector("#anat-layer-badge");
+ if(badge)badge.textContent=anatLayerName(ANAT.layerT);
+ const slider=root.querySelector("#anat-layer");
+ if(slider&&document.activeElement!==slider)slider.value=ANAT.layerT;
+ root.querySelectorAll("[data-lab^='anat-layer-']").forEach(btn=>{
+  const i=+btn.dataset.lab.slice(11);
+  btn.className="btn "+(Math.round(ANAT.layerT)===i?"primary":"ghost")+" small";
+ });
+ root.querySelectorAll("[data-lab^='anat-part-']").forEach(btn=>{
+  const id=btn.dataset.lab.slice(10);
+  btn.className="btn "+(ANAT.sel===id?"primary":"ghost")+" small";
+ });
+ const auto=root.querySelector("[data-lab='anat-auto']");
+ if(auto)auto.classList.toggle("on",!!ANAT.auto);
+ if(detailChanged){
+  const wrap=root.querySelector("#anat-detail-wrap");
+  if(wrap){
+   wrap.innerHTML=ANAT.detail?anatDetailHTML(ANAT.detail)
+    :`<div class="card anat-empty"><p>👆 Tap any part of the body — or choose a part above. It will open separately and show the organ doing its work live.</p></div>`;
+  }
+  if(ANAT.detail)anatOrganSchedule();
+  else cancelAnimationFrame(ANAT_ORG_RAF);
+ }
 }
 function anatSelect(id,openDetail){
  ANAT.sel=id;
@@ -1330,8 +1903,9 @@ function anatSelect(id,openDetail){
  if(fc)ANAT.focus={x:fc[0]*0.55,y:(fc[1]-10)*0.45};
  ANAT.zoomT=id==="skin"||id==="muscles"||id==="bones"?1.15:1.75;
  if(openDetail)ANAT.detail=id;
- anatSettle();
- renderAnatomy(S.exp);
+ ANAT.dirty=true;
+ if(!root.querySelector("#anat-canvas")){renderAnatomy(S.exp)}
+ else{anatSyncUI(openDetail);anatSchedule()}
  if(openDetail){
    const d=root.querySelector("#anat-detail");
    if(d)setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60);
@@ -1339,11 +1913,12 @@ function anatSelect(id,openDetail){
 }
 function anatBindCanvas(){
  const cv=root.querySelector("#anat-canvas");if(!cv)return;
- const pointers=new Map();let last=null,downAt=0,moved=0,pinchD=0;
+ const pointers=new Map();let last=null,downAt=0,moved=0,pinchD=0,lastT=0;
  cv.addEventListener("pointerdown",ev=>{
    try{cv.setPointerCapture(ev.pointerId)}catch(e){}
    pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
    last={x:ev.clientX,y:ev.clientY};downAt=Date.now();moved=0;
+   ANAT.dragging=true;ANAT.yawT=null;ANAT.velYaw=0;ANAT.velPitch=0;
    if(pointers.size===2){const p=[...pointers.values()];pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
  });
  cv.addEventListener("pointermove",ev=>{
@@ -1352,18 +1927,25 @@ function anatBindCanvas(){
    if(pointers.size===2){
      const p=[...pointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
      if(pinchD>0)ANAT.zoomT=Math.max(0.65,Math.min(3.2,ANAT.zoomT*d/pinchD));
-     pinchD=d;moved+=10;return;
+     pinchD=d;moved+=10;ANAT.dirty=true;anatSchedule();return;
    }
    if(!last)return;
    const dx=ev.clientX-last.x,dy=ev.clientY-last.y;
+   const now=performance.now(),dtm=Math.max(1,now-lastT);lastT=now;
    moved+=Math.abs(dx)+Math.abs(dy);
    ANAT.yaw+=dx*0.011;
    ANAT.pitch=Math.max(-1.15,Math.min(1.15,ANAT.pitch+dy*0.008));
+   ANAT.velYaw=dx*0.011/dtm;ANAT.velPitch=dy*0.008/dtm;
    last={x:ev.clientX,y:ev.clientY};
+   ANAT.dirty=true;anatSchedule();
  });
  const up=ev=>{
    const wasTap=pointers.size===1&&moved<7&&Date.now()-downAt<450;
-   pointers.delete(ev.pointerId);last=null;
+   pointers.delete(ev.pointerId);
+   if(pointers.size===0){ANAT.dragging=false;last=null;
+     if(moved<7){ANAT.velYaw=0;ANAT.velPitch=0}
+     anatSchedule();
+   }
    if(wasTap){
      const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
      const hit=ANAT.hits.filter(hh=>{
@@ -1378,25 +1960,34 @@ function anatBindCanvas(){
  cv.addEventListener("wheel",ev=>{
    ev.preventDefault();
    ANAT.zoomT=Math.max(0.65,Math.min(3.2,ANAT.zoomT*(ev.deltaY<0?1.12:0.89)));
+   ANAT.dirty=true;anatSchedule();
  },{passive:false});
 }
-function anatSettle(){clearTimeout(ANAT.settle);ANAT.settle=setTimeout(()=>{if(ANAT){ANAT.layer=ANAT.layerT;ANAT.zoom=ANAT.zoomT}},950)}
 function anatAction(act){
  if(!ANAT)anatReset();
- if(act.startsWith("anat-layer-")){ANAT.layerT=+act.slice(11);anatSettle();renderAnatomy(S.exp);return true}
- if(act==="anat-peel"){ANAT.layerT=Math.min(3,Math.floor(ANAT.layerT)+1);anatSettle();renderAnatomy(S.exp);return true}
+ if(act.startsWith("anat-layer-")){ANAT.layerT=+act.slice(11);ANAT.dirty=true;anatSyncUI(false);anatSchedule();return true}
+ if(act==="anat-peel"){ANAT.layerT=Math.min(3,Math.floor(ANAT.layerT)+1);ANAT.dirty=true;anatSyncUI(false);anatSchedule();return true}
  if(act.startsWith("anat-view-")){
    const v=act.slice(10);
-   ANAT.yaw={front:0,back:Math.PI,left:-Math.PI/2,right:Math.PI/2,top:0.4}[v]??0;
-   ANAT.pitch=v==="top"?1.05:0.06;renderAnatomy(S.exp);return true}
- if(act==="anat-zoom-in"){ANAT.zoomT=Math.min(3.2,ANAT.zoomT*1.25);return true}
- if(act==="anat-zoom-out"){ANAT.zoomT=Math.max(0.65,ANAT.zoomT/1.25);return true}
- if(act==="anat-auto"){ANAT.auto=!ANAT.auto;renderAnatomy(S.exp);return true}
+   ANAT.yawT={front:0,back:Math.PI,left:-Math.PI/2,right:Math.PI/2,top:0.4}[v]??0;
+   ANAT.pitchT=v==="top"?1.05:0.06;ANAT.velYaw=0;ANAT.velPitch=0;
+   ANAT.dirty=true;anatSchedule();return true}
+ if(act==="anat-zoom-in"){ANAT.zoomT=Math.min(3.2,ANAT.zoomT*1.25);ANAT.dirty=true;anatSchedule();return true}
+ if(act==="anat-zoom-out"){ANAT.zoomT=Math.max(0.65,ANAT.zoomT/1.25);ANAT.dirty=true;anatSchedule();return true}
+ if(act==="anat-auto"){ANAT.auto=!ANAT.auto;anatSyncUI(false);anatSchedule();return true}
  if(act==="anat-reset"){anatReset();renderAnatomy(S.exp);return true}
- if(act==="anat-close"){ANAT.detail=null;ANAT.sel=null;ANAT.focus=null;ANAT.zoomT=1;renderAnatomy(S.exp);return true}
+ if(act==="anat-organ-pause"){
+   ANAT.organPaused=!ANAT.organPaused;
+   const b=root.querySelector("#anat-organ-pause");
+   if(b)b.textContent=ANAT.organPaused?"▶ Play":"⏸ Pause";
+   if(ANAT.organPaused){cancelAnimationFrame(ANAT_ORG_RAF);anatDrawOrganFunction(1200)}
+   else anatOrganSchedule();
+   return true}
+ if(act==="anat-close"){ANAT.detail=null;ANAT.sel=null;ANAT.focus=null;ANAT.zoomT=1;ANAT.dirty=true;anatSyncUI(true);anatSchedule();return true}
  if(act.startsWith("anat-part-")){anatSelect(act.slice(10),true);return true}
  return false;
 }
+
 
 /* ---------- Screens ---------- */
 function renderHome(){
@@ -1524,9 +2115,9 @@ root.addEventListener("click",ev=>{
   const btn=ev.target.closest("[data-lab]");if(!btn||btn.disabled)return;
   const act=btn.dataset.lab,c=S.c,e=S.exp;
   if(act.startsWith("anat-")){anatAction(act);return}
-  if(act.startsWith("subject-")){cancelAnimationFrame(ANAT_RAF);S.subject=act.slice(8);S.exp=null;render();return}
+  if(act.startsWith("subject-")){anatStop();S.subject=act.slice(8);S.exp=null;render();return}
   if(act.startsWith("open-")){resetExp(byId(act.slice(5)));render();window.scrollTo({top:0});return}
-  if(act==="back"){cancelAnimationFrame(ANAT_RAF);S.exp=null;render();window.scrollTo({top:0});return}
+  if(act==="back"){anatStop();S.exp=null;render();window.scrollTo({top:0});return}
   if(act==="restart"){resetExp(e);render();return}
   if(act==="next"){advance();return}
   if(act.startsWith("viva-")){const[,q,o]=act.split("-");S.viva[+q]=+o;render();return}
