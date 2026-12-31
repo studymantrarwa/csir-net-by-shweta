@@ -5,6 +5,64 @@ const root=document.getElementById("lab-root");
 if(!root)return;
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 
+/* ---------- Real-lab bench: labelled reagent bottles on a shelf ---------- */
+/* [label, sub-label, liquid colour, cap colour] */
+const REAGENTS={
+ titration:[["NaOH","0.1 M · standard","#7dd3fc","#0369a1"],["HCl","unknown molarity","#fde68a","#b45309"],["Indicator","phenolphthalein","#f9a8d4","#be185d"]],
+ ph:[["Universal Indicator","pH 0–14 paper","#a78bfa","#6d28d9"],["Lemon Juice","sample","#fde047","#a16207"],["Vinegar","CH₃COOH","#fef3c7","#92400e"],["Distilled Water","H₂O","#bae6fd","#0369a1"],["Baking Soda","NaHCO₃ solution","#ccfbf1","#0f766e"],["Soap Solution","sample","#bfdbfe","#1d4ed8"]],
+ flame:[["Conc. HCl","wire cleaning","#fde68a","#b45309"],["Salt A","unknown","#ffffff","#ca8a04"],["Salt B","unknown","#ede9fe","#7c3aed"],["Salt C","unknown","#fee2e2","#dc2626"],["Salt D","unknown","#67e8f9","#0e7490"],["Salt E","unknown","#d9f99d","#4d7c0f"]],
+ benedict:[["Benedict's Reagent","Cu²⁺ · blue","#2563eb","#1e3a8a"],["Glucose","solution","#fef9c3","#a16207"],["Starch","solution","#f1f5f9","#475569"],["Distilled Water","control","#bae6fd","#0369a1"]],
+ chromatography:[["Leaf Extract","chlorophyll","#16a34a","#14532d"],["Solvent","pet. ether : acetone","#fef3c7","#92400e"]],
+ microscope:[["Slide 1","prepared slide","#a7f3d0","#047857"],["Slide 2","prepared slide","#fde68a","#b45309"],["Slide 3","prepared slide","#fecaca","#b91c1c"],["Slide 4","prepared slide","#fbcfe8","#be185d"]],
+ specimen:[["Jar 1","preserved specimen","#d6d3d1","#57534e"],["Jar 2","preserved specimen","#fed7aa","#9a3412"],["Jar 3","preserved specimen","#bbf7d0","#15803d"],["Jar 4","preserved specimen","#bae6fd","#0369a1"]],
+ genetics:[["Tall Pea","Tt parent","#86efac","#15803d"],["Tall Pea","Tt parent","#86efac","#166534"]],
+ blood:[["Anti-A","antiserum","#93c5fd","#1d4ed8"],["Anti-B","antiserum","#fde68a","#b45309"],["Anti-D","antiserum","#f9a8d4","#be185d"],["Blood Sample","unknown group","#dc2626","#7f1d1d"]],
+ osmosis:[["NaCl 0.5%","hypotonic","#bae6fd","#0369a1"],["NaCl 0.9%","isotonic","#a5f3fc","#0e7490"],["NaCl 3%","hypertonic","#67e8f9","#155e75"],["RBC Suspension","blood cells","#fca5a5","#b91c1c"]]
+};
+function bottleHTML(r){
+  return `<span class="lab-bottle" title="${esc(r[0])} — ${esc(r[1])}">
+    <i class="lab-bottle-cap" style="background:${r[3]}"></i><i class="lab-bottle-neck"></i>
+    <span class="lab-bottle-body"><i class="lab-bottle-liquid" style="background:linear-gradient(180deg,${r[2]}cc,${r[2]})"></i>
+    <span class="lab-bottle-label"><strong>${esc(r[0])}</strong><small>${esc(r[1])}</small></span></span></span>`;
+}
+function shelfHTML(e){
+  const list=REAGENTS[e.id]||[];
+  if(!list.length)return "";
+  return `<div class="lab-shelf" aria-label="Reagent shelf"><span class="lab-shelf-tag">🧴 Reagent Shelf</span>
+    <div class="lab-shelf-row">${list.map(bottleHTML).join("")}</div><i class="lab-shelf-plank"></i></div>`;
+}
+/* Reaction equation shown on the bench while the reaction happens */
+function equationHTML(e){
+  const c=S.c,st=S.step;let eq="";
+  if(e.id==="titration")eq=st<2?"HCl + NaOH ⟶ NaCl + H₂O &nbsp;·&nbsp; phenolphthalein: colourless in acid":"HCl + NaOH ⟶ NaCl + H₂O &nbsp;·&nbsp; end-point: first permanent pale pink";
+  else if(e.id==="ph")eq="pH = −log₁₀[H⁺] &nbsp;·&nbsp; acid &lt; 7 &nbsp;·&nbsp; neutral = 7 &nbsp;·&nbsp; alkali &gt; 7";
+  else if(e.id==="flame")eq="Metal ion + heat ⟶ excited electrons ⟶ light of fixed colour";
+  else if(e.id==="benedict")eq="Reducing sugar + Cu²⁺ (blue) —heat→ Cu₂O ↓ (brick-red precipitate)";
+  else if(e.id==="chromatography")eq="Rf = distance moved by pigment ÷ distance moved by solvent front";
+  else if(e.id==="microscope")eq="Total magnification = eyepiece 10× × objective ("+(c.mag||10)+"×) = "+((c.mag||10)*10)+"×";
+  else if(e.id==="specimen")eq="Identify by diagnostic features → name + phylum (viva style)";
+  else if(e.id==="genetics")eq="Tt × Tt ⟶ 1 TT : 2 Tt : 1 tt &nbsp;·&nbsp; phenotypes 3 tall : 1 dwarf";
+  else if(e.id==="blood")eq="Antigen on RBC + matching antibody ⟶ agglutination (clumping)";
+  else if(e.id==="osmosis")eq="Water moves: higher water potential ⟶ lower water potential";
+  return eq?`<p class="lab-equation">⚗️ ${eq}</p>`:"";
+}
+/* Pouring / mixing animation overlay (bottle tilts, stream falls, drops splash) */
+function pourHTML(kind,color,label){
+  if(!kind)return "";
+  return `<div class="lab-pour lab-pour-${kind}" aria-hidden="true">
+    <span class="lab-pour-bottle" style="--liq:${color||"#38bdf8"}"><i></i><em>${esc(label||"")}</em></span>
+    <span class="lab-pour-stream" style="background:linear-gradient(180deg,${color||"#38bdf8"},${color||"#38bdf8"}55)"></span>
+    <span class="lab-pour-drops"><i></i><i></i><i></i></span></div>`;
+}
+function bubblesSVG(n,cx,cy,color){
+  let s="";for(let i=0;i<n;i++){const x=cx-26+((i*17)%52),y=cy-((i*13)%34),r=2.5+(i%3);
+    s+=`<circle class="lab-bubble" style="animation-delay:${(i*0.28).toFixed(2)}s" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${color||"rgba(255,255,255,.85)"}" stroke-width="1.6"/>`}
+  return s;
+}
+function steamSVG(x,y){
+  return [0,1,2].map(i=>`<path class="lab-steam" style="animation-delay:${i*0.5}s" d="M${x-16+i*16} ${y} q6 -14 0 -26 q-6 -12 0 -24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>`).join("");
+}
+
 /* ---------- Experiment catalogue (CSIR Life Science Units 1,2,7,8,9,13 ke hisaab se) ---------- */
 const EXPS=[
 /* ===== CHEMISTRY ===== */
@@ -120,7 +178,8 @@ const byId=id=>EXPS.find(e=>e.id===id);
 
 /* ---------- State ---------- */
 let S={subject:"chemistry",exp:null,step:0,obs:[],c:{},done:false,viva:{}};
-function resetExp(e){S.exp=e;S.step=0;S.obs=[];S.done=false;S.viva={};S.c=initCustom(e.id)}
+function resetExp(e){S.exp=e;S.step=0;S.obs=[];S.done=false;S.viva={};S.c=initCustom(e.id);S.c.anim=""}
+function setAnim(kind){S.c.anim=kind;const c=S.c;setTimeout(()=>{if(S.c===c)c.anim=""},1400)}
 function initCustom(id){
   switch(id){
     case "titration":return{vol:0,calc:"",calcOk:false,msg:""};
@@ -139,11 +198,31 @@ function initCustom(id){
 function pickBlood(){const g=[["A","+"],["B","+"],["B","-"],["O","+"],["O","-"],["AB","+"],["A","-"]];return g[Math.floor(Math.random()*g.length)]}
 
 /* ---------- Lab bench visuals (SVG, halke) ---------- */
-function flaskSVG(liquid,label,extra){
-  return `<svg viewBox="0 0 200 190" class="lab-svg" role="img" aria-label="${esc(label||"flask")}">
-   <path d="M82 18h36M90 18v52L48 150a12 12 0 0 0 10 18h84a12 12 0 0 0 10-18L110 70V18" fill="rgba(255,255,255,.55)" stroke="#cbd5e1" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M62 122h76l14 28a12 12 0 0 1-10 18H58a12 12 0 0 1-10-18z" fill="${liquid}" class="lab-liquid"/>
+function flaskSVG(liquid,label,extra,swirl){
+  return `<svg viewBox="0 0 200 200" class="lab-svg ${swirl?"lab-swirl":""}" role="img" aria-label="${esc(label||"flask")}">
+   <ellipse cx="100" cy="188" rx="62" ry="8" fill="rgba(0,0,0,.35)"/>
+   <rect x="38" y="176" width="124" height="9" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+   <path d="M82 14h36M90 14v54L48 148a12 12 0 0 0 10 18h84a12 12 0 0 0 10-18L110 68V14" fill="rgba(226,242,255,.28)" stroke="#dbeafe" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M63 120h74l15 28a12 12 0 0 1-10 18H58a12 12 0 0 1-10-18z" fill="${liquid}" class="lab-liquid"/>
+   <ellipse cx="100" cy="121" rx="37" ry="5" fill="rgba(255,255,255,.45)"/>
+   ${swirl?`<path class="lab-vortex" d="M66 138q34 14 68 0M74 152q26 10 52 0" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linecap="round"/>`:""}
+   <path d="M94 26v40M70 104l-9 22" stroke="rgba(255,255,255,.75)" stroke-width="5" stroke-linecap="round"/>
+   ${[50,100,150].map((v,i)=>`<line x1="${128+i*7}" y1="${146-i*16}" x2="${140+i*7}" y2="${146-i*16}" stroke="rgba(255,255,255,.8)" stroke-width="2"/><text x="${143+i*7}" y="${150-i*16}" font-size="9" fill="#dbeafe">${v}</text>`).join("")}
    ${extra||""}</svg>`;
+}
+function tubeSVG(liquid,label,opts){
+  opts=opts||{};
+  return `<svg viewBox="0 0 200 220" class="lab-svg tall" role="img" aria-label="${esc(label||"test tube")}">
+   ${opts.bath?`<path d="M34 128h132l-8 66a12 12 0 0 1-12 10H54a12 12 0 0 1-12-10z" fill="rgba(125,211,252,.35)" stroke="#bae6fd" stroke-width="4"/>
+     ${bubblesSVG(9,100,178)}<text x="100" y="216" text-anchor="middle" font-size="11" fill="#bae6fd">boiling water bath</text>`:""}
+   <path d="M82 16h36M86 16v128a14 14 0 0 0 28 0V16" fill="rgba(226,242,255,.25)" stroke="#dbeafe" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M89 84h22v60a11 11 0 0 1-22 0z" fill="${liquid}" class="lab-liquid"/>
+   <ellipse cx="100" cy="85" rx="11" ry="3" fill="rgba(255,255,255,.5)"/>
+   <path d="M92 28v96" stroke="rgba(255,255,255,.7)" stroke-width="4" stroke-linecap="round"/>
+   ${opts.bubbles?bubblesSVG(8,100,140):""}
+   ${opts.precipitate?Array.from({length:14},(_,i)=>`<circle cx="${92+(i*5)%17}" cy="${146+(i%3)*4}" r="2.6" fill="#7f1d1d" opacity=".85"/>`).join(""):""}
+   ${opts.steam?steamSVG(100,14):""}
+  </svg>`;
 }
 function stageHTML(e){
   const c=S.c,st=S.step;
@@ -152,17 +231,23 @@ function stageHTML(e){
     const vol=c.vol, pink=vol>=24.8, flash=vol>=23&&vol<24.8, deep=vol>25.6;
     const liq=st<1?"#e2e8f0":deep?"#db2777":pink?"#f9a8d4":flash?"#fbcfe8":"#f8fafc";
     const buretteLevel=st===0?0:Math.max(8,120-vol*2.2);
-    return `<div class="lab-bench">
-      <svg viewBox="0 0 200 210" class="lab-svg tall" role="img" aria-label="Burette">
-        <rect x="86" y="8" width="28" height="130" rx="6" fill="rgba(255,255,255,.6)" stroke="#cbd5e1" stroke-width="4"/>
-        <rect x="90" y="${138-buretteLevel}" width="20" height="${buretteLevel}" fill="#38bdf8" opacity=".75"/>
-        ${[0,5,10,15,20,25].map(v=>`<line x1="86" y1="${18+v*4.4}" x2="98" y2="${18+v*4.4}" stroke="#64748b" stroke-width="2"/><text x="66" y="${22+v*4.4}" font-size="11" fill="#475569">${v}</text>`).join("")}
-        <path d="M100 138v16" stroke="#94a3b8" stroke-width="6"/><circle cx="100" cy="146" r="7" fill="#1d6fe0"/>
-        <path d="M100 154l-4 14h8z" fill="#94a3b8"/>
-        ${st>=2&&vol>0?`<circle class="lab-drop" cx="100" cy="182" r="4" fill="#38bdf8"/>`:""}
-        <text x="100" y="205" text-anchor="middle" font-size="12" fill="#e2e8f0">0.1 M NaOH</text>
+    return `<div class="lab-bench lab-bench-rel">
+      ${c.anim==="pour"?pourHTML("pour",st===0?"#38bdf8":"#fde68a",st===0?"NaOH":"HCl"):""}
+      <svg viewBox="0 0 200 220" class="lab-svg tall" role="img" aria-label="Burette on stand">
+        <rect x="30" y="204" width="130" height="10" rx="4" fill="#334155"/><rect x="42" y="18" width="8" height="188" fill="#64748b"/>
+        <rect x="42" y="34" width="52" height="9" rx="4" fill="#94a3b8"/>
+        <path d="M92 6h34l-6 14h-22z" fill="rgba(226,242,255,.35)" stroke="#dbeafe" stroke-width="3"/>
+        <rect x="95" y="20" width="28" height="122" rx="6" fill="rgba(226,242,255,.28)" stroke="#dbeafe" stroke-width="4"/>
+        <rect x="99" y="${142-buretteLevel}" width="20" height="${buretteLevel}" fill="#38bdf8" opacity=".8"/>
+        <ellipse cx="109" cy="${142-buretteLevel}" rx="10" ry="2.6" fill="#e0f2fe"/>
+        ${[0,5,10,15,20,25].map(v=>`<line x1="95" y1="${30+v*4.4}" x2="108" y2="${30+v*4.4}" stroke="#e2e8f0" stroke-width="2"/><text x="76" y="${34+v*4.4}" font-size="11" fill="#dbeafe">${v}</text>`).join("")}
+        <path d="M109 142v14" stroke="#cbd5e1" stroke-width="6"/><circle cx="109" cy="150" r="8" fill="#1d6fe0" stroke="#dbeafe" stroke-width="2"/>
+        <path d="M109 158l-4 16h8z" fill="#cbd5e1"/>
+        ${c.anim==="drip"?`<line class="lab-stream" x1="109" y1="174" x2="109" y2="206" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/><circle class="lab-drop" cx="109" cy="188" r="4.5" fill="#38bdf8"/><circle class="lab-drop" style="animation-delay:.3s" cx="109" cy="188" r="3.5" fill="#7dd3fc"/>`:""}
+        <text x="109" y="218" text-anchor="middle" font-size="12" fill="#e2e8f0">0.1 M NaOH</text>
       </svg>
-      <div>${flaskSVG(liq,"conical flask")}<p class="lab-caption">${st<1?"Empty flask":deep?"⚠️ Deep pink — end-point overshot!":pink?"Pale pink — end-point! 🎉":flash?"Pink flashes that disappear on swirling…":"Colourless (acidic)"}</p></div>
+      <div>${flaskSVG(liq,"conical flask on white tile",flash||pink?bubblesSVG(5,100,150,"rgba(190,24,93,.45)"):"",c.anim==="drip"||c.anim==="pour")}
+      <p class="lab-caption">${st<1?"Empty flask on white tile":deep?"⚠️ Deep pink — end-point overshot!":pink?"Pale pink — end-point! 🎉":flash?"Pink flashes that disappear on swirling…":"Colourless (acidic) — swirl while adding"}</p></div>
       <div class="lab-reading"><span>Burette reading</span><strong>${vol.toFixed(vol%1?2:1)} mL</strong><small>HCl taken: 25.0 mL</small></div>
     </div>
     ${st===2?`<div class="lab-controls">
@@ -177,11 +262,13 @@ function stageHTML(e){
   }
   case "ph":{
     const samples=[["Lemon juice",2,"#ef4444"],["Vinegar",3,"#f97316"],["Distilled water",7,"#22c55e"],["Baking soda solution",8.5,"#14b8a6"],["Soap solution",10,"#3b82f6"]];
+    const sampleLiq=["#fef08a","#fef3c7","#bae6fd","#ccfbf1","#dbeafe"];
     return `<div class="lab-bench wrap">${samples.map(([n,p,col],i)=>{
       const done=c.tested[i];
       return `<button type="button" class="lab-sample ${c.sel===i?"sel":""}" data-lab="ph-${i}">
-        <span class="lab-tube" style="--liq:${done?col:"#e2e8f0"}"></span>
-        <strong>${n}</strong><small>${done?("pH "+p+" · "+(p<7?"Acidic":p>7?"Alkaline":"Neutral")):"Tap to dip strip"}</small></button>`}).join("")}
+        <span class="lab-tube-wrap"><span class="lab-strip ${done?"dipped":""}" style="--strip:${done?col:"#f8fafc"}"></span>
+        <span class="lab-tube" style="--liq:${sampleLiq[i]}"></span></span>
+        <strong>${n}</strong><small>${done?("Strip turned colour → pH "+p+" · "+(p<7?"Acidic":p>7?"Alkaline":"Neutral")):"Tap to dip strip"}</small></button>`}).join("")}
     </div>
     <div class="ph-scale" aria-hidden="true">${Array.from({length:15},(_,i)=>`<span style="background:hsl(${i*18},85%,${i<7?52:45}%)">${i}</span>`).join("")}</div>
     <p class="lab-caption">Tested: ${Object.keys(c.tested).length} / 5 samples ${c.sel!==null&&c.tested[c.sel]!==undefined?"· Last strip colour matches pH "+samples[c.sel][1]:""}</p>`;
@@ -191,12 +278,19 @@ function stageHTML(e){
     const sel=c.sel!==null?salts[c.sel]:null;
     const flameCol=c.burned&&sel?sel[2]:"#38bdf8";
     return `<div class="lab-bench">
-      <svg viewBox="0 0 200 210" class="lab-svg tall" role="img" aria-label="Bunsen flame">
-        <path class="lab-flame" d="M100 18c26 34 34 58 34 84a34 40 0 1 1-68 0c0-26 8-50 34-84z" fill="${flameCol}" opacity=".92"/>
-        <path d="M100 70c13 18 17 30 17 44a17 20 0 1 1-34 0c0-14 4-26 17-44z" fill="#ffffff" opacity=".55"/>
-        <rect x="90" y="140" width="20" height="42" fill="#94a3b8"/><rect x="62" y="182" width="76" height="10" rx="4" fill="#64748b"/>
-        <line x1="150" y1="60" x2="104" y2="104" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="102" cy="106" r="6" fill="#f8fafc"/>
+      <svg viewBox="0 0 210 220" class="lab-svg tall" role="img" aria-label="Bunsen flame">
+        <circle cx="100" cy="105" r="72" fill="${flameCol}" opacity="${c.burned?0.22:0.1}"/>
+        <path class="lab-flame" d="M100 14c27 36 36 62 36 90a36 42 0 1 1-72 0c0-28 9-54 36-90z" fill="${flameCol}" opacity=".94"/>
+        <path class="lab-flame-inner" d="M100 66c14 20 18 34 18 48a18 22 0 1 1-36 0c0-14 4-28 18-48z" fill="#ffffff" opacity=".6"/>
+        ${c.burned?Array.from({length:10},(_,i)=>`<circle class="lab-spark" style="animation-delay:${(i*0.22).toFixed(2)}s" cx="${78+(i*9)%46}" cy="${96-(i%4)*12}" r="${2+(i%3)}" fill="${flameCol}"/>`).join(""):""}
+        <rect x="90" y="144" width="20" height="42" fill="#94a3b8"/><rect x="60" y="186" width="80" height="10" rx="4" fill="#64748b"/>
+        <path d="M110 196q34 8 44-8" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+        <line x1="178" y1="42" x2="106" y2="102" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+        <rect x="168" y="30" width="26" height="10" rx="5" transform="rotate(38 181 35)" fill="#92400e"/>
+        <circle cx="104" cy="104" r="7" fill="none" stroke="#f8fafc" stroke-width="3"/>
+        ${sel?`<circle cx="104" cy="104" r="4" fill="${c.burned?flameCol:"#ffffff"}"/>`:""}
+        <ellipse cx="172" cy="196" rx="30" ry="8" fill="#e2e8f0"/><ellipse cx="172" cy="192" rx="24" ry="6" fill="${sel?flameCol:"#ffffff"}" opacity=".85"/>
+        <text x="172" y="216" text-anchor="middle" font-size="11" fill="#dbeafe">${sel?esc(sel[0]):"salt dish"}</text>
       </svg>
       <div class="lab-side"><p class="lab-caption big">${c.burned&&sel?("Flame colour: <strong>"+sel[3]+"</strong>"):"Blue Bunsen flame — choose a salt and burn it"}</p>
       <p class="muted small">Identified correctly: ${c.score} / 3 needed</p><p class="form-msg">${esc(c.msg)}</p></div>
@@ -214,9 +308,10 @@ function stageHTML(e){
       water:["Distilled water (control)","#2563eb","Stays blue — negative control ❌"]};
     const cur=samples[c.sample], heated=c.heated[c.sample];
     const liq=st===0?"#f8fafc":heated?cur[1]:"#2563eb";
-    return `<div class="lab-bench">
-      <div>${flaskSVG(liq,"test tube",heated?'<circle cx="88" cy="150" r="7" fill="rgba(255,255,255,.5)"/><circle cx="112" cy="158" r="5" fill="rgba(255,255,255,.5)"/>':"")}
-      <p class="lab-caption">${st===0?cur[0]+" taken":heated?cur[2]:"Blue Benedict's reagent added — now heat it"}</p></div>
+    return `<div class="lab-bench lab-bench-rel">
+      ${c.anim==="pour"?pourHTML("pour","#2563eb","Benedict's"):""}
+      <div>${tubeSVG(liq,"test tube in water bath",{bath:st>=1,bubbles:heated,precipitate:heated&&c.sample==="glucose",steam:heated})}
+      <p class="lab-caption">${st===0?cur[0]+" taken in test tube":heated?cur[2]:"Blue Benedict's reagent mixed — now heat in water bath"}</p></div>
       <div class="lab-reading"><span>Tested</span><strong>${Object.keys(c.heated).length} sample(s)</strong><small>${c.heated.glucose?"Glucose ✓":"Glucose not tested yet"}</small></div>
     </div>
     <div class="lab-controls wrap">
@@ -229,13 +324,19 @@ function stageHTML(e){
     const pigments=[["Carotene","#f59e0b",0.95],["Xanthophyll","#facc15",0.82],["Chlorophyll a","#16a34a",0.70],["Chlorophyll b","#65a30d",0.45]];
     const base=250,front=base-190*run;
     return `<div class="lab-bench">
-      <svg viewBox="0 0 200 290" class="lab-svg tall" role="img" aria-label="Chromatography paper">
-        <rect x="45" y="10" width="110" height="262" rx="6" fill="#fffbeb" stroke="#d6c48a" stroke-width="3"/>
-        <line x1="45" y1="${base}" x2="155" y2="${base}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
-        ${run>0?`<line x1="45" y1="${front}" x2="155" y2="${front}" stroke="#38bdf8" stroke-width="3"/><text x="160" y="${front+4}" font-size="11" fill="#e2e8f0">front</text>`:""}
-        ${st===0?`<circle cx="100" cy="${base}" r="9" fill="#166534"/>`:
-          pigments.map(([n,col,rf])=>`<ellipse cx="100" cy="${base-190*run*rf}" rx="26" ry="8" fill="${col}" opacity=".9"/><text x="100" y="${base-190*run*rf+4}" text-anchor="middle" font-size="10.5" fill="#1e293b" font-weight="700">${run>0.55?n:""}</text>`).join("")}
-        <text x="100" y="288" text-anchor="middle" font-size="11" fill="#e2e8f0">baseline</text>
+      <svg viewBox="0 0 210 300" class="lab-svg tall" role="img" aria-label="Chromatography jar">
+        <rect x="28" y="4" width="154" height="16" rx="6" fill="#475569"/>
+        <path d="M34 20h142v252a14 14 0 0 1-14 14H48a14 14 0 0 1-14-14z" fill="rgba(186,230,253,.14)" stroke="#bae6fd" stroke-width="4"/>
+        <path d="M38 258h134v14a10 10 0 0 1-10 10H48a10 10 0 0 1-10-10z" fill="#f59e0b" opacity=".55"/>
+        <text x="105" y="278" text-anchor="middle" font-size="10.5" fill="#fef3c7">solvent</text>
+        <rect x="52" y="26" width="106" height="246" rx="5" fill="#fffbeb" stroke="#d6c48a" stroke-width="3"/>
+        ${run>0?`<rect x="52" y="${front}" width="106" height="${272-front}" fill="#fef3c7" opacity=".65"/>`:""}
+        <line x1="52" y1="${base}" x2="158" y2="${base}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+        ${run>0?`<line x1="52" y1="${front}" x2="158" y2="${front}" stroke="#0284c7" stroke-width="3"/><text x="162" y="${front+4}" font-size="11" fill="#e2e8f0">front</text>
+          ${bubblesSVG(6,105,front+26,"rgba(2,132,199,.5)")}`:""}
+        ${st===0?`<circle cx="105" cy="${base}" r="10" fill="#166534"/><circle cx="105" cy="${base}" r="5" fill="#14532d"/>`:
+          pigments.map(([n,col,rf])=>`<ellipse cx="105" cy="${base-190*run*rf}" rx="34" ry="9" fill="${col}" opacity=".55"/><ellipse cx="105" cy="${base-190*run*rf}" rx="25" ry="6.5" fill="${col}" opacity=".95"/><text x="105" y="${base-190*run*rf+4}" text-anchor="middle" font-size="10.5" fill="#1e293b" font-weight="700">${run>0.55?n:""}</text>`).join("")}
+        <text x="105" y="296" text-anchor="middle" font-size="11" fill="#e2e8f0">pencil baseline · lid closed</text>
       </svg>
       <div class="lab-side"><p class="lab-caption big">${st===0?"Spot of leaf extract on baseline":run<1?"Solvent rising… pigments separating":"Separation complete 🎉"}</p>
       <p class="muted small">Order from top: carotene → xanthophyll → chlorophyll a → chlorophyll b</p></div>
@@ -250,15 +351,38 @@ function stageHTML(e){
     const slides={amoeba:["Slide 1","Amoeba"],paramecium:["Slide 2","Paramecium"],blood:["Slide 3","Blood smear (RBCs)"],hydra:["Slide 4","Hydra"]};
     const blur=Math.max(0,Math.abs(c.focus-70)/9);
     const scale=c.mag===40?1.55:1;
+    const granules=(cx,cy,n,col)=>Array.from({length:n},(_,i)=>`<circle cx="${cx-34+((i*23)%68)}" cy="${cy-26+((i*17)%52)}" r="${1.8+(i%3)}" fill="${col}" opacity=".55"/>`).join("");
     const art={
-      amoeba:`<path d="M100 55c28-14 52 6 46 30 20 12 8 42-16 44 2 24-30 34-46 16-24 8-44-16-30-34C34 96 44 64 66 66c2-16 18-22 34-11z" fill="#a7f3d0" stroke="#059669" stroke-width="4"/><circle cx="98" cy="112" r="17" fill="#065f46"/><circle cx="76" cy="88" r="8" fill="#d1fae5"/><circle cx="126" cy="132" r="7" fill="#d1fae5"/>`,
-      paramecium:`<path d="M48 128c-8-42 34-78 72-66 34 10 40 52 18 78-24 28-82 24-90-12z" fill="#fde68a" stroke="#d97706" stroke-width="4"/>${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<line x1="${95+Math.cos(a)*52}" y1="${102+Math.sin(a)*40}" x2="${95+Math.cos(a)*64}" y2="${102+Math.sin(a)*50}" stroke="#d97706" stroke-width="3"/>`}).join("")}<ellipse cx="98" cy="104" rx="24" ry="14" fill="#b45309"/>`,
-      blood:Array.from({length:16},(_,i)=>{const x=42+(i%4)*38+(i>7?12:0),y=52+Math.floor(i/4)*38;return `<circle cx="${x}" cy="${y}" r="16" fill="#fca5a5" stroke="#dc2626" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="#fee2e2"/>`}).join("")+`<circle cx="132" cy="140" r="15" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/><circle cx="132" cy="140" r="8" fill="#4338ca"/>`,
-      hydra:`<path d="M88 190c-4-52 0-92 12-118 12 26 16 66 12 118z" fill="#fbcfe8" stroke="#db2777" stroke-width="4"/>${[-52,-32,-12,10,32,52].map(dx=>`<path d="M100 74 q${dx} -34 ${dx*1.5} -52" fill="none" stroke="#db2777" stroke-width="5" stroke-linecap="round"/>`).join("")}<circle cx="100" cy="196" r="10" fill="#db2777"/>`};
+      amoeba:`<g class="lab-amoeba"><path d="M100 48c30-16 56 4 50 30 22 12 10 46-16 48 4 26-32 38-50 18-26 10-48-16-32-36C30 96 42 60 66 62c0-18 18-26 34-14z" fill="#a7f3d0" stroke="#059669" stroke-width="4"/>
+        <path d="M66 62q-22-16-34-8M150 78q24-6 30 8M84 144q-8 22-24 26" fill="none" stroke="#059669" stroke-width="9" stroke-linecap="round" opacity=".65"/>
+        ${granules(100,105,22,"#047857")}<circle cx="98" cy="110" r="18" fill="#065f46"/><circle cx="98" cy="110" r="8" fill="#022c22"/>
+        <circle class="lab-vacuole" cx="72" cy="86" r="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <circle cx="128" cy="134" r="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/></g>`,
+      paramecium:`<g class="lab-paramecium">${Array.from({length:26},(_,i)=>{const a=i/26*Math.PI*2;return `<line class="lab-cilia" style="animation-delay:${(i*0.07).toFixed(2)}s" x1="${95+Math.cos(a)*54}" y1="${102+Math.sin(a)*42}" x2="${95+Math.cos(a)*67}" y2="${102+Math.sin(a)*53}" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>`}).join("")}
+        <path d="M44 130c-10-44 34-82 74-70 36 10 44 54 20 82-26 30-86 26-94-12z" fill="#fde68a" stroke="#d97706" stroke-width="4"/>
+        <path d="M62 128q30 18 62 4" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>
+        ${granules(96,100,18,"#b45309")}<ellipse cx="98" cy="100" rx="25" ry="15" fill="#b45309"/><ellipse cx="98" cy="100" rx="12" ry="7" fill="#78350f"/>
+        <circle class="lab-vacuole" cx="66" cy="82" r="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+        <circle class="lab-vacuole" style="animation-delay:.8s" cx="128" cy="126" r="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/></g>`,
+      blood:Array.from({length:15},(_,i)=>{const x=40+(i%4)*39+(i>7?11:0),y=50+Math.floor(i/4)*39;return `<circle cx="${x}" cy="${y}" r="16.5" fill="#f87171" stroke="#b91c1c" stroke-width="2.6"/><ellipse cx="${x}" cy="${y}" rx="8" ry="6.5" fill="#fee2e2"/>`}).join("")
+        +`<circle cx="134" cy="142" r="17" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+           <path d="M124 134a8 8 0 1 1 10 10 8 8 0 1 1 12-8 8 8 0 1 1-8 14 8 8 0 1 1-14-16z" fill="#4338ca"/>
+           ${[[58,166],[96,176],[160,64],[34,104]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="#c084fc"/>`).join("")}`,
+      hydra:`<g class="lab-hydra"><path d="M86 192c-5-54 0-96 14-124 14 28 19 70 14 124z" fill="#fbcfe8" stroke="#db2777" stroke-width="4"/>
+        ${granules(100,140,14,"#be185d")}
+        ${[-54,-34,-13,11,33,54].map((dx,i)=>`<path class="lab-tentacle" style="animation-delay:${i*0.24}s" d="M100 72 q${dx} -36 ${dx*1.45} -54" fill="none" stroke="#db2777" stroke-width="5.5" stroke-linecap="round"/>`).join("")}
+        <ellipse cx="100" cy="70" rx="13" ry="7" fill="#9d174d"/><ellipse cx="100" cy="196" rx="16" ry="8" fill="#db2777"/></g>`};
     return `<div class="lab-bench">
-      <svg viewBox="0 0 200 210" class="lab-svg tall" role="img" aria-label="Microscope field">
-        <circle cx="100" cy="105" r="96" fill="#fefce8" stroke="#334155" stroke-width="8"/>
-        <g transform="translate(100 105) scale(${scale}) translate(-100 -105)" style="filter:blur(${blur.toFixed(1)}px)">${art[c.slide]}</g>
+      <svg viewBox="0 0 200 220" class="lab-svg tall" role="img" aria-label="Microscope field">
+        <defs><clipPath id="lab-field"><circle cx="100" cy="102" r="88"/></clipPath></defs>
+        <rect x="14" y="188" width="172" height="24" rx="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="150" y="188" width="36" height="24" fill="#f8fafc" stroke="#94a3b8"/><text x="168" y="204" text-anchor="middle" font-size="9.5" fill="#334155">${esc(slides[c.slide][0])}</text>
+        <circle cx="100" cy="102" r="94" fill="#1e293b"/>
+        <circle cx="100" cy="102" r="88" fill="#fefce8"/>
+        <g clip-path="url(#lab-field)"><g transform="translate(100 102) scale(${scale}) translate(-100 -105)" style="filter:blur(${blur.toFixed(1)}px)">${art[c.slide]}</g></g>
+        <line x1="100" y1="16" x2="100" y2="188" stroke="rgba(100,116,139,.35)" stroke-width="1.4"/>
+        <line x1="14" y1="102" x2="186" y2="102" stroke="rgba(100,116,139,.35)" stroke-width="1.4"/>
+        <rect x="128" y="172" width="42" height="5" fill="#334155"/><text x="149" y="168" text-anchor="middle" font-size="10" fill="#334155">50 µm</text>
       </svg>
       <div class="lab-side"><p class="lab-caption big">${slides[c.slide][0]} · ${c.mag}× objective · total ${c.mag*10}×</p>
       <p class="muted small">${blur>1.2?"Image is blurred — adjust the focus slider.":"Sharp image ✅ Now identify it."}</p>
@@ -282,8 +406,47 @@ function stageHTML(e){
       {emoji:"🐟",name:"Fish (Rohu)",phylum:"Chordata (Pisces)",hints:["Streamlined body covered with scales","Fins for swimming, tail fin for thrust","Gills covered by an operculum"]}];
     const cur=specs[c.idx];
     if(!cur)return `<div class="lab-bench"><p class="lab-caption big">🎉 All 4 specimens identified. Score: ${c.score}/4</p></div>`;
+    const drawings=[
+      /* earthworm: segmented body + clitellum */
+      `<path d="M28 128q42-58 84-40 40 16 62-24" fill="none" stroke="#b45309" stroke-width="25" stroke-linecap="round"/>
+       ${Array.from({length:13},(_,i)=>`<line x1="${36+i*11}" y1="${118-Math.sin(i/2.1)*22}" x2="${40+i*11}" y2="${138-Math.sin(i/2.1)*22}" stroke="#78350f" stroke-width="2.6"/>`).join("")}
+       <path d="M118 82q14-4 24 4" fill="none" stroke="#f59e0b" stroke-width="27" stroke-linecap="round"/>
+       <circle cx="178" cy="62" r="4" fill="#451a03"/>`,
+      /* cockroach: body, wings, legs, antennae */
+      `${[[-1,0],[1,0],[-1,1],[1,1],[-1,2],[1,2]].map(([s,r])=>`<path d="M${100+s*24} ${86+r*24} l${s*44} ${10+r*12} l${s*16} 26" fill="none" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>`).join("")}
+       <ellipse cx="100" cy="108" rx="34" ry="56" fill="#92400e"/>
+       <path d="M100 56v104M72 78q28 14 56 0M70 104q30 14 60 0M74 132q26 12 52 0" fill="none" stroke="#451a03" stroke-width="3.4"/>
+       <path d="M100 58q-30 44-24 100M100 58q30 44 24 100" fill="rgba(217,119,6,.55)" stroke="#78350f" stroke-width="3"/>
+       <circle cx="100" cy="46" r="17" fill="#78350f"/><circle cx="93" cy="43" r="4.5" fill="#1c0a00"/><circle cx="107" cy="43" r="4.5" fill="#1c0a00"/>
+       <path class="lab-tentacle" d="M92 34q-34-26-58-24M108 34q34-26 58-24" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>`,
+      /* frog */
+      `<ellipse cx="100" cy="122" rx="56" ry="42" fill="#4ade80" stroke="#15803d" stroke-width="4"/>
+       <ellipse cx="100" cy="140" rx="34" ry="24" fill="#dcfce7"/>
+       <path d="M52 148q-30 8-34 30M148 148q30 8 34 30" fill="none" stroke="#16a34a" stroke-width="13" stroke-linecap="round"/>
+       ${[-1,1].map(s=>`<path d="M${100+s*72} 178 l${s*16} 10M${100+s*72} 178 l${s*4} 14M${100+s*72} 178 l${s*-8} 12" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>`).join("")}
+       <circle cx="72" cy="76" r="17" fill="#4ade80" stroke="#15803d" stroke-width="4"/><circle cx="128" cy="76" r="17" fill="#4ade80" stroke="#15803d" stroke-width="4"/>
+       <circle cx="72" cy="76" r="8" fill="#14532d"/><circle cx="128" cy="76" r="8" fill="#14532d"/>
+       <circle cx="75" cy="72" r="2.6" fill="#fff"/><circle cx="131" cy="72" r="2.6" fill="#fff"/>
+       <path d="M72 112q28 16 56 0" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/>
+       ${[[70,128],[126,120],[100,96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#22c55e" opacity=".7"/>`).join("")}`,
+      /* fish */
+      `<path class="lab-fish" d="M26 104q44-46 96-34 30 7 44 34-14 27-44 34-52 12-96-34z" fill="#7dd3fc" stroke="#0369a1" stroke-width="4"/>
+       <path d="M166 104l34-30v60z" fill="#38bdf8" stroke="#0369a1" stroke-width="4" stroke-linejoin="round"/>
+       <path d="M84 76q14-22 36-20-6 16-18 24M92 132q10 20 30 22-4-16-16-24" fill="#38bdf8" stroke="#0369a1" stroke-width="3.4"/>
+       ${[0,1,2,3].map(r=>[0,1,2,3,4].map(i=>`<path d="M${58+i*20+(r%2)*9} ${84+r*15} a11 11 0 0 1 18 0" fill="none" stroke="#0284c7" stroke-width="2.4"/>`).join("")).join("")}
+       <path d="M52 74q14 30 0 60" fill="none" stroke="#0369a1" stroke-width="4"/>
+       <circle cx="44" cy="96" r="7" fill="#082f49"/><circle cx="46" cy="93" r="2.4" fill="#fff"/>
+       ${bubblesSVG(5,36,66,"rgba(3,105,161,.55)")}`];
     return `<div class="lab-bench">
-      <div class="lab-specimen" aria-hidden="true">${cur.emoji}</div>
+      <svg viewBox="0 0 210 220" class="lab-svg tall lab-jar" role="img" aria-label="Preserved specimen in jar">
+        <rect x="38" y="6" width="134" height="18" rx="6" fill="#475569"/>
+        <path d="M44 24h122v172a16 16 0 0 1-16 16H60a16 16 0 0 1-16-16z" fill="rgba(186,230,253,.16)" stroke="#bae6fd" stroke-width="4"/>
+        <path d="M48 52h114v144a14 14 0 0 1-14 14H62a14 14 0 0 1-14-14z" fill="rgba(125,211,252,.2)"/>
+        ${bubblesSVG(7,105,190)}
+        <g class="lab-specimen-art">${drawings[c.idx]}</g>
+        <path d="M58 40v150" stroke="rgba(255,255,255,.65)" stroke-width="6" stroke-linecap="round"/>
+        <rect x="66" y="192" width="78" height="20" rx="3" fill="#f8fafc"/><text x="105" y="206" text-anchor="middle" font-size="11" fill="#334155">Specimen ${c.idx+1}</text>
+      </svg>
       <div class="lab-side"><p class="lab-caption big">Specimen ${c.idx+1} of 4</p>
       ${cur.hints.slice(0,c.hints).map(h=>`<p class="lab-hint">🔍 ${esc(h)}</p>`).join("")||'<p class="muted small">Reveal features to identify it.</p>'}
       <p class="form-msg">${esc(c.msg)}</p></div>
@@ -304,8 +467,17 @@ function stageHTML(e){
         <span class="lab-phead">T</span>${cell(0)}${cell(1)}
         <span class="lab-phead">t</span>${cell(2)}${cell(3)}
       </div>
-      <div class="lab-side"><p class="lab-caption big">Tt × Tt</p>
-      <p class="muted small">${st<1?"Parents are both heterozygous tall (Tt).":c.selCell!==null?"Now choose the genotype for the selected box.":"Tap a box in the square to fill it."}</p>
+      <div class="lab-side">
+      <svg viewBox="0 0 220 120" class="lab-plant" role="img" aria-label="Tall pea plants">
+        ${[45,110,175].map((x,i)=>`<path d="M${x} 112q${i%2?6:-6} -44 0 -78" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="${x-14}" cy="66" rx="15" ry="8" transform="rotate(-28 ${x-14} 66)" fill="#4ade80"/>
+          <ellipse cx="${x+14}" cy="50" rx="15" ry="8" transform="rotate(28 ${x+14} 50)" fill="#22c55e"/>
+          <circle cx="${x}" cy="30" r="11" fill="#f9a8d4"/><circle cx="${x}" cy="30" r="5" fill="#be185d"/>
+          <path d="M${x+10} 84q14 8 8 24q-14-2-14-16z" fill="#86efac" stroke="#16a34a" stroke-width="2.4"/>`).join("")}
+        <rect x="8" y="110" width="204" height="8" rx="4" fill="#92400e"/>
+      </svg>
+      <p class="lab-caption big">Tt × Tt — both parents tall</p>
+      <p class="muted small">${st<1?"Parents are both heterozygous tall (Tt). Each makes T and t gametes.":c.selCell!==null?"Now choose the genotype for the selected box.":"Tap a box in the square to fill it."}</p>
       <p class="form-msg">${esc(c.msg)}</p></div>
     </div>
     ${st>=1?`<div class="lab-controls wrap">
@@ -316,10 +488,15 @@ function stageHTML(e){
   case "blood":{
     const [g,rh]=c.group;
     const clump={A:g.includes("A"),B:g.includes("B"),D:rh==="+"};
-    const well=(k,label)=>`<button type="button" class="lab-well" data-lab="blood-${k}">
-      <span class="lab-well-drop ${c.added[k]?(clump[k]?"clumped":"smooth"):""}">${c.added[k]?(clump[k]?"•••":"●"):""}</span>
-      <strong>Anti-${k}</strong><small>${c.added[k]?(clump[k]?"Clumping ✅":"No clumping"):"Tap to add serum"}</small></button>`;
-    return `<div class="lab-bench wrap">${well("A")}${well("B")}${well("D")}</div>
+    const well=(k)=>{
+      const granules=c.added[k]&&clump[k]?[[22,26],[38,18],[55,30],[68,20],[30,44],[48,40],[64,48],[24,62],[42,58],[58,66],[72,58],[36,74],[54,78],[68,74],[46,28],[60,44]].map(([x,y])=>`<i style="left:${x}%;top:${y}%"></i>`).join(""):"";
+      const smooth=c.added[k]&&!clump[k]?Array.from({length:10},(_,i)=>`<i class="even" style="left:${16+(i*29)%64}%;top:${18+(i*37)%58}%"></i>`).join(""):"";
+      return `<button type="button" class="lab-well" data-lab="blood-${k}">
+      <span class="lab-dropper ${c.anim==="drop-"+k?"dropping":""}"><i></i></span>
+      <span class="lab-well-drop ${st===0?"empty":c.added[k]?(clump[k]?"clumped":"smooth"):"blood"}">${granules}${smooth}</span>
+      <strong>Anti-${k}</strong><small>${st===0?"Well empty — add blood first":c.added[k]?(clump[k]?"Agglutination — clumps ✅":"Smooth — no clumping"):"Tap: add 1 drop anti-"+k}</small></button>`};
+    return `<div class="lab-bench wrap lab-slide-bench">${well("A")}${well("B")}${well("D")}</div>
+    <p class="lab-caption">${st===0?"Glass slide with 3 wells — first put blood in each well.":"Clumping = antigen present on RBCs · Smooth = antigen absent"}</p>
     ${st>=2?`<div class="lab-controls wrap"><span class="muted small">Blood group is:</span>
       ${["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(x=>`<button type="button" class="btn ${c.choice===x?"primary":"ghost"} small" data-lab="blood-choice-${x}">${x}</button>`).join("")}
       <button type="button" class="btn ghost small" data-lab="blood-new">↻ New unknown sample</button>
@@ -330,11 +507,24 @@ function stageHTML(e){
       iso:["0.9% NaCl","Isotonic",1,"No change — normal biconcave shape. No net water movement."],
       hyper:["3% NaCl","Hypertonic",0.62,"Cells shrink and crenate — water left the cells."]};
     const cur=c.sel?sols[c.sel]:null;
-    const r=cur?26*cur[2]:26;
-    return `<div class="lab-bench">
-      <svg viewBox="0 0 220 190" class="lab-svg" role="img" aria-label="Red blood cells">
-        <circle cx="110" cy="95" r="88" fill="#fff1f2" stroke="#334155" stroke-width="7"/>
-        ${[[70,65],[140,58],[105,105],[62,128],[152,122]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fca5a5" stroke="#dc2626" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r*0.42}" fill="#fee2e2"/>`).join("")}
+    const r=cur?25*cur[2]:25;
+    const cell=(x,y)=>{
+      if(c.sel==="hyper"){ /* crenated: spiky outline */
+        let pts="";for(let i=0;i<24;i++){const a=i/24*Math.PI*2,rr=i%2?r*0.78:r;pts+=(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1)+" "}
+        return `<polygon points="${pts}" fill="#f87171" stroke="#b91c1c" stroke-width="2.6"/><ellipse cx="${x}" cy="${y}" rx="${r*0.4}" ry="${r*0.32}" fill="#fee2e2"/>`;}
+      if(c.sel==="hypo")return `<circle class="lab-rbc-swell" cx="${x}" cy="${y}" r="${r}" fill="#fecaca" stroke="#dc2626" stroke-width="2.4"/><ellipse cx="${x}" cy="${y}" rx="${r*0.55}" ry="${r*0.45}" fill="#fff1f2"/>`;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="#f87171" stroke="#b91c1c" stroke-width="2.6"/><ellipse cx="${x}" cy="${y}" rx="${r*0.44}" ry="${r*0.36}" fill="#fee2e2"/>`;};
+    const arrows=c.sel==="hypo"?"M30 95h34M190 95h-34M110 22v30M110 168v-30"
+      :c.sel==="hyper"?"M64 95H30M156 95h34M110 52V22M110 138v30"
+      :c.sel==="iso"?"M34 88h28M62 102H34M186 88h-28M158 102h28":"";
+    return `<div class="lab-bench lab-bench-rel">
+      ${c.anim==="pour"?pourHTML("pour",c.sel==="hyper"?"#22d3ee":"#7dd3fc",cur?cur[0]:"NaCl"):""}
+      <svg viewBox="0 0 220 190" class="lab-svg" role="img" aria-label="Red blood cells under microscope">
+        <circle cx="110" cy="95" r="88" fill="#fff7ed" stroke="#334155" stroke-width="7"/>
+        ${[[72,64],[142,56],[108,104],[64,128],[154,122]].map(([x,y])=>cell(x,y)).join("")}
+        ${arrows?`<path class="lab-water-arrow" d="${arrows}" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round" marker-end="url(#lab-arrowhead)"/>
+        <defs><marker id="lab-arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0284c7"/></marker></defs>
+        <text x="110" y="186" text-anchor="middle" font-size="11.5" fill="#bae6fd">${c.sel==="hypo"?"💧 water IN → swell / burst (haemolysis)":c.sel==="hyper"?"💧 water OUT → shrink (crenation)":"💧 equal movement both ways — no net change"}</text>`:""}
       </svg>
       <div class="lab-side"><p class="lab-caption big">${cur?cur[0]+" · "+cur[1]:"Choose a solution"}</p>
       <p class="muted small">${cur?cur[3]:"RBCs in normal condition."}</p>
@@ -419,7 +609,7 @@ function renderExp(){
      <div class="lab-materials">${e.materials.map(m=>`<span>${esc(m)}</span>`).join("")}</div></div>
    <div class="lab-progress" aria-label="Experiment progress"><span style="width:${pct}%"></span></div>
    <p class="muted small">${S.done?"Experiment complete 🎉":"Step "+(st+1)+" of "+total}</p>
-   <div class="lab-stage">${stageHTML(e)}</div>
+   <div class="lab-stage">${shelfHTML(e)}${stageHTML(e)}${equationHTML(e)}</div>
    ${!S.done?`<div class="card lab-step">
      <h4>👩‍🔬 Procedure — Step ${st+1}</h4><p>${esc(e.steps[st].t)}</p>
      <button type="button" class="btn primary" data-lab="next" ${canAdvance(e)?"":"disabled"}>${esc(e.steps[st].a)}</button>
@@ -463,6 +653,7 @@ function advance(){
     obs="Agglutination: anti-A "+(g.includes("A")?"clumped":"no clumping")+", anti-B "+(g.includes("B")?"clumped":"no clumping")+", anti-D "+(rh==="+"?"clumped":"no clumping")+".";}
   if(e.id==="blood"&&S.step===2)obs="Blood group determined: "+c.group[0]+c.group[1]+".";
   addObs(obs);
+  if((e.id==="titration"&&S.step<2)||(e.id==="benedict"&&S.step===0)||(e.id==="chromatography"&&S.step===0)||(e.id==="blood"&&S.step===0))setAnim("pour");
   if(S.step>=e.steps.length-1){S.done=true}
   else S.step++;
   render();
@@ -478,8 +669,8 @@ root.addEventListener("click",ev=>{
   if(act==="next"){advance();return}
   if(act.startsWith("viva-")){const[,q,o]=act.split("-");S.viva[+q]=+o;render();return}
   /* Chemistry */
-  if(act==="titre-1"){c.vol=Math.min(30,+(c.vol+1).toFixed(2));render();return}
-  if(act==="titre-drop"){c.vol=Math.min(30,+(c.vol+0.1).toFixed(2));render();return}
+  if(act==="titre-1"){setAnim("drip");c.vol=Math.min(30,+(c.vol+1).toFixed(2));render();return}
+  if(act==="titre-drop"){setAnim("drip");c.vol=Math.min(30,+(c.vol+0.1).toFixed(2));render();return}
   if(act==="titre-reset"){c.vol=0;render();return}
   if(act==="titre-check"){const inp=root.querySelector("#lab-calc");c.calc=inp?inp.value:"";
     const want=0.1*c.vol/25,val=parseFloat(c.calc);
@@ -489,13 +680,13 @@ root.addEventListener("click",ev=>{
     render();return}
   if(act.startsWith("ph-")){const i=+act.slice(3);c.sel=i;c.tested[i]=true;render();return}
   if(act.startsWith("flame-salt-")){c.sel=+act.slice(11);c.burned=false;c.msg="";render();return}
-  if(act==="flame-burn"){c.burned=true;render();return}
+  if(act==="flame-burn"){setAnim("burn");c.burned=true;render();return}
   if(act.startsWith("flame-id-")){const i=+act.slice(9);
     if(i===c.sel){c.score++;c.tried[c.sel]=true;c.msg="✅ Correct identification!";c.sel=null;c.burned=false}
     else c.msg="❌ Wrong ion — look at the flame colour again and retry this salt.";
     render();return}
   if(act.startsWith("ben-sample-")){c.sample=act.slice(11);render();return}
-  if(act==="ben-heat"){c.heated[c.sample]=true;render();return}
+  if(act==="ben-heat"){setAnim("heat");c.heated[c.sample]=true;render();return}
   if(act==="chrom-run"){if(c.running)return;c.running=true;render();
     const tick=()=>{c.run=Math.min(1,+(c.run+0.04).toFixed(2));
       if(c.run>=1){c.running=false;render();return}
@@ -534,8 +725,8 @@ root.addEventListener("click",ev=>{
       :"❌ Check the clumping pattern again: clumping = that antigen is present.";
     render();return}
   if(act==="blood-new"){c.group=pickBlood();c.added={};c.choice="";c.msg="";if(S.step>1)S.step=1;render();return}
-  if(act.startsWith("blood-")){c.added[act.slice(6)]=true;render();return}
-  if(act.startsWith("osm-")){const k=act.slice(4);c.sel=k;c.seen[k]=true;render();return}
+  if(act.startsWith("blood-")){setAnim("drop-"+act.slice(6));c.added[act.slice(6)]=true;render();return}
+  if(act.startsWith("osm-")){const k=act.slice(4);setAnim("pour");c.sel=k;c.seen[k]=true;render();return}
 });
 render();
 })();
