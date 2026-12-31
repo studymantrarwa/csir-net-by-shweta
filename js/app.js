@@ -99,7 +99,7 @@ async function loadData(){
   mergeTests();renderUnits();renderTests();updateAuthUI();
   const full=tests.filter(t=>t.type!=="mini"),mini=tests.filter(t=>t.type==="mini");
   $("#stat-tests").textContent=tests.length;
-  $("#stat-questions").textContent=tests.reduce((n,t)=>n+t.questions.length,0);
+  $("#stat-questions").textContent=tests.reduce((n,t)=>n+t.questions.length,0).toLocaleString("en-IN");
   renderHomeExtras();
 }
 function categoryOf(t){
