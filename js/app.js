@@ -22,7 +22,7 @@ window.addEventListener("online",()=>{$("#offline-banner").hidden=true;toast("In
 if(!navigator.onLine)$("#offline-banner").hidden=false;
 
 /* ---------- Navigation: 4 main tabs + FULL-PAGE More sub-pages ---------- */
-const MORE_PAGES=["account","results","leaderboard","daily","bookmarks","syllabus","guide","info","admin","privacy"];
+const MORE_PAGES=["account","results","leaderboard","daily","bookmarks","syllabus","lab","guide","info","admin","privacy"];
 let currentView="home", currentMore=null;
 function setHash(h,push){if(ADMIN_ROUTE)return;try{history[push?"pushState":"replaceState"](null,"",h)}catch{}}
 function setExamChrome(on){document.body.classList.toggle("exam-active",!!on);const b=$("#exam-submit-bar");if(b)b.hidden=!on}
