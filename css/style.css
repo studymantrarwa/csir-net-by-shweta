@@ -793,3 +793,24 @@ body{background:#fff}
 .anat-inside-title{margin:0 0 8px;color:#7dd3fc}
 .anat-detail .anat-inside-p{color:#e2e8f0;line-height:1.65;margin:0}
 .anat-detail-head{flex-wrap:wrap}
+
+/* ===== Anatomy clarity: bade label, bade button, saaf live view ===== */
+.anat-hint{font-size:15px}
+.anat-layer-badge{font-size:13.5px;padding:8px 14px}
+.anat-zoom button{width:46px;height:46px;font-size:21px}
+.anat-zoom button:focus-visible,.anat-controls .btn:focus-visible,.anat-detail-head .btn:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+.anat-controls h4{font-size:17px}
+.anat-controls .btn,.anat-detail-head .btn{min-height:44px;padding:10px 16px;font-size:15px}
+.anat-chips .btn{min-height:46px}
+#anat-layer{height:40px}
+.anat-organ-canvas-wrap{position:relative}
+#anat-organ-canvas{height:min(390px,98vw)}
+.anat-organ-caption{font-size:15px;line-height:1.6;padding:12px 16px}
+.anat-inside-list{font-size:15px;line-height:1.7}
+.anat-detail .anat-inside-p{font-size:15.5px}
+.anat-how{font-size:15.5px}
+.anat-empty p{font-size:15.5px}
+@media (max-width:560px){
+  .anat-detail-head .btn{flex:1 1 auto}
+  #anat-organ-canvas{height:min(370px,104vw)}
+}
