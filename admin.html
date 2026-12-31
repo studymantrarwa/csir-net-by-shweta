@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
 <script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
-<link rel="stylesheet" href="css/style.css?v=20261231a">
+<link rel="stylesheet" href="css/style.css?v=20261231b">
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -56,28 +56,35 @@
             </linearGradient>
           </defs>
           <rect width="800" height="330" fill="url(#heroBg)"/>
-          <circle cx="120" cy="105" r="46" fill="none" stroke="#1d6fe0" stroke-width="9"/>
-          <circle cx="120" cy="105" r="17" fill="#1d6fe0"/>
-          <circle cx="690" cy="72" r="38" fill="none" stroke="#1d6fe0" stroke-width="8"/>
-          <circle cx="690" cy="72" r="14" fill="#1d6fe0"/>
-          <g stroke-linecap="round" fill="none">
+          <circle class="hero-cell cell-a" cx="120" cy="105" r="46" fill="none" stroke="#1d6fe0" stroke-width="9"/>
+          <circle class="hero-cell-dot cell-a" cx="120" cy="105" r="17" fill="#1d6fe0"/>
+          <circle class="hero-cell cell-b" cx="690" cy="72" r="38" fill="none" stroke="#1d6fe0" stroke-width="8"/>
+          <circle class="hero-cell-dot cell-b" cx="690" cy="72" r="14" fill="#1d6fe0"/>
+          <g class="hero-dna" stroke-linecap="round" fill="none">
             <path d="M245 28c78 42 78 84 0 126s-78 84 0 126" stroke="#1d6fe0" stroke-width="13"/>
             <path d="M355 28c-78 42-78 84 0 126s78 84 0 126" stroke="#f59e0b" stroke-width="13"/>
-            <g stroke="#ffffff" stroke-width="7" opacity=".85">
+            <g class="hero-rungs" stroke="#ffffff" stroke-width="7" opacity=".85">
               <path d="M262 55h76M248 92h104M262 129h76M262 183h76M248 220h104M262 257h76"/>
             </g>
           </g>
-          <g fill="#fff" stroke="#1d6fe0" stroke-width="5">
+          <g class="hero-dna-dots" fill="#fff" stroke="#1d6fe0" stroke-width="5">
             <circle cx="245" cy="28" r="10"/><circle cx="355" cy="28" r="10"/>
             <circle cx="300" cy="91" r="10"/><circle cx="300" cy="154" r="10"/>
             <circle cx="300" cy="217" r="10"/><circle cx="245" cy="280" r="10"/><circle cx="355" cy="280" r="10"/>
           </g>
-          <ellipse cx="565" cy="225" rx="62" ry="118" fill="#16a34a" transform="rotate(38 565 225)"/>
-          <path d="M505 320L628 132" stroke="#dcfce7" stroke-width="7" stroke-linecap="round"/>
-          <g>
+          <ellipse class="hero-leaf" cx="565" cy="225" rx="62" ry="118" fill="#16a34a" transform="rotate(38 565 225)"/>
+          <path class="hero-leaf-vein" d="M505 320L628 132" stroke="#dcfce7" stroke-width="7" stroke-linecap="round"/>
+          <g class="hero-flask">
             <path d="M655 112h70M672 112v58l-58 96a14 14 0 0 0 12 21h128a14 14 0 0 0 12-21l-58-96v-58" fill="rgba(255,255,255,.35)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
             <path d="M632 228h116l18 30a14 14 0 0 1-12 21H626a14 14 0 0 1-12-21z" fill="#0ea5e9"/>
-            <circle cx="672" cy="252" r="9" fill="#fff"/><circle cx="706" cy="264" r="6" fill="#fff"/><circle cx="690" cy="238" r="5" fill="#fff"/>
+            <circle class="hero-bubble b1" cx="672" cy="252" r="9" fill="#fff"/><circle class="hero-bubble b2" cx="706" cy="264" r="6" fill="#fff"/><circle class="hero-bubble b3" cx="690" cy="238" r="5" fill="#fff"/>
+          </g>
+          <g fill="#ffffff">
+            <circle class="hero-spark sp1" cx="180" cy="60" r="5"/>
+            <circle class="hero-spark sp2" cx="440" cy="80" r="4"/>
+            <circle class="hero-spark sp3" cx="500" cy="250" r="5"/>
+            <circle class="hero-spark sp4" cx="90" cy="250" r="4"/>
+            <circle class="hero-spark sp5" cx="740" cy="180" r="4"/>
           </g>
         </svg>
         <span class="hero-pill">Part A · B · C</span>
