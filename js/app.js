@@ -123,7 +123,7 @@ function renderUnits(){
     <h3>${esc(u.title)}</h3>
     <ul>${(u.topics||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
     <button class="btn ghost" data-start="mini-${u.unit}">Start Mini Mock ${u.unit}</button></article>`).join("");
-  $("#units-grid").innerHTML=html||'<p class="muted">Syllabus could not be loaded.</p>';
+  const ug=$("#units-grid");if(ug)ug.innerHTML=html||'<p class="muted">Syllabus could not be loaded.</p>';
   const mg=$("#more-units-grid");if(mg)mg.innerHTML=html;
 }
 function bestScore(id){
