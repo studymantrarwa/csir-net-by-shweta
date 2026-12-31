@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
 <script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
-<link rel="stylesheet" href="css/style.css?v=20261231b">
+<link rel="stylesheet" href="css/style.css?v=20261231c">
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -106,68 +106,43 @@
     <div class="section-head"><h2>Choose Your Test</h2></div>
     <div class="steps choice-grid">
       <article class="card choice-card">
-        <span class="choice-tag long-tag">Full-Length · 3 Hours</span>
+        <span class="choice-tag long-tag">Full-Length</span>
         <span class="choice-icon ic-orange" aria-hidden="true">◷</span><h3>Long Tests</h3>
-        <p>145 questions · 200 marks · 3 hours. A complete full-length paper.</p>
-        <button class="btn primary" data-nav="mock" data-mock-filter="long">View Long Tests</button>
+        <p>145 Q · 200 marks · 3 hrs</p>
+        <button class="btn primary" data-nav="mock" data-mock-filter="long">Open →</button>
       </article>
       <article class="card choice-card">
-        <span class="choice-tag pyq-tag">PYQ · Session-wise</span>
+        <span class="choice-tag pyq-tag">Session-wise</span>
         <span class="choice-icon ic-purple" aria-hidden="true">▤</span><h3>PYQ Full Papers</h3>
-        <p>Complete session-wise papers — 145 questions · 200 marks · 3 hours, just like the real exam.</p>
-        <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">View PYQ Papers</button>
+        <p>145 Q · 200 marks · 3 hrs</p>
+        <button class="btn ghost" data-nav="mock" data-mock-filter="pyq">Open →</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag grand-tag">Real Pattern</span>
         <span class="choice-icon ic-amber" aria-hidden="true">◆</span><h3>Grand Mock</h3>
-        <p>Part A + B + C · 145 questions · 200 marks · 3 hours.</p>
-        <button class="btn primary" data-nav="mock">View Grand Mock</button>
+        <p>Part A+B+C · 145 Q · 3 hrs</p>
+        <button class="btn primary" data-nav="mock">Open →</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag">Practice</span>
         <span class="choice-icon ic-blue" aria-hidden="true">▦</span><h3>Full Mock Tests</h3>
-        <p>Practice mocks covering the full syllabus, with a timer.</p>
-        <button class="btn ghost" data-nav="mock">View Full Mocks</button>
+        <p>Full syllabus · with timer</p>
+        <button class="btn ghost" data-nav="mock">Open →</button>
       </article>
       <article class="card choice-card">
         <span class="choice-tag mini-tag">Chapter-wise</span>
         <span class="choice-icon ic-teal" aria-hidden="true">▩</span><h3>Mini Mocks</h3>
-        <p>A short test for each unit — strengthen your weak chapters first.</p>
-        <button class="btn ghost" data-nav="mini">View Mini Mocks</button>
+        <p>Short test for every unit</p>
+        <button class="btn ghost" data-nav="mini">Open →</button>
       </article>
     </div>
 
-    <div class="section-head"><h2>Today's Practice</h2></div>
-    <div class="steps choice-grid">
-      <article class="card choice-card">
-        <span class="choice-tag mini-tag">Daily Practice</span>
-        <h3>Today's 10 Questions</h3>
-        <p>10 new questions every day, with instant answers and explanations. <span id="daily-streak-home"></span></p>
-        <button class="btn primary" data-nav="more" data-more-target="daily">Start Daily Practice</button>
-      </article>
-      <article class="card choice-card">
-        <span class="choice-tag">Revision</span>
-        <h3>My Bookmarks</h3>
-        <p>Questions bookmarked during review will appear here — revise them before the exam.</p>
-        <button class="btn ghost" data-nav="more" data-more-target="bookmarks">View Bookmarks</button>
-      </article>
-      <article class="card choice-card">
-        <span class="choice-tag grand-tag">Leaderboard</span>
-        <h3>Top Students</h3>
-        <p>See the top ranks — overall and test-wise. Attempt a mock to enter the leaderboard.</p>
-        <button class="btn ghost" data-nav="more" data-more-target="leaderboard">View Leaderboard</button>
-      </article>
+    <div class="quick-links" aria-label="Quick links">
+      <button type="button" class="quick-link" data-nav="more" data-more-target="daily"><span aria-hidden="true">📅</span><strong>Daily Practice</strong><small>Today's 10 questions <span id="daily-streak-home"></span></small></button>
+      <button type="button" class="quick-link" data-nav="more" data-more-target="leaderboard"><span aria-hidden="true">🥇</span><strong>Top Students</strong><small>Leaderboard and your rank</small></button>
+      <button type="button" class="quick-link" data-nav="more" data-more-target="bookmarks"><span aria-hidden="true">🔖</span><strong>My Bookmarks</strong><small>Saved for revision</small></button>
+      <button type="button" class="quick-link" data-nav="more" data-more-target="syllabus"><span aria-hidden="true">🧬</span><strong>Syllabus</strong><small>All 13 units</small></button>
     </div>
-
-    <div class="section-head"><h2>How It Works</h2></div>
-    <div class="steps how-steps">
-      <article class="card"><div class="step-no">1</div><h3>Choose a test</h3><p>Long, Grand, full or mini.</p></article>
-      <article class="card"><div class="step-no">2</div><h3>Attempt with a timer</h3><p>Palette, mark-for-review, negative marking.</p></article>
-      <article class="card"><div class="step-no">3</div><h3>See your result</h3><p>Instant score with an explanation for every answer.</p></article>
-    </div>
-
-    <div class="section-head"><h2>Syllabus — 13 Units</h2></div>
-    <div class="units-grid home-units" id="units-grid"><p class="muted">Loading syllabus…</p></div>
 
   </section>
 
@@ -768,6 +743,6 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/app.js?v=20261231a" defer></script>
+<script src="js/app.js?v=20261231b" defer></script>
 </body>
 </html>
