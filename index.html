@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.svg">
 <script>if(location.pathname.replace(/\/+$/,"")==="/admin"){document.documentElement.classList.add("admin-route");document.title="Admin Panel — CSIR NET BY SHWETA"}</script>
-<link rel="stylesheet" href="css/style.css?v=20261231c">
+<link rel="stylesheet" href="css/style.css?v=20261231d">
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -184,6 +184,7 @@
       </div>
       <div class="more-group"><h3>Study</h3>
         <button type="button" class="more-item" data-more="syllabus"><span class="more-icon">🧬</span><span><strong>Syllabus — 13 Units</strong><small>Mini mock for every unit</small></span><span class="more-arrow">›</span></button>
+        <button type="button" class="more-item" data-more="lab"><span class="more-icon">🔬</span><span><strong>Experiment Lab</strong><small>Zoology &amp; Chemistry virtual experiments</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-nav="mock" data-mock-filter="long"><span class="more-icon">⏱️</span><span><strong>Long Tests</strong><small>145 questions · 200 marks · 3 hours</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-nav="mock" data-mock-filter="pyq"><span class="more-icon">📚</span><span><strong>PYQ Full Papers</strong><small>145 questions · 200 marks · 3 hours · session-wise</small></span><span class="more-arrow">›</span></button>
         <button type="button" class="more-item" data-more="guide"><span class="more-icon">🧭</span><span><strong>Exam Guide</strong><small>Pattern and marking</small></span><span class="more-arrow">›</span></button>
@@ -286,6 +287,12 @@
       <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>Syllabus — 13 Units</h2></div>
       <div class="card">
       <div class="units-grid" id="more-units-grid"><p class="muted">Loading syllabus…</p></div></div>
+    </div>
+
+    <!-- Experiment Lab -->
+    <div class="more-panel" id="more-lab">
+      <div class="subpage-head"><button type="button" class="btn ghost small back-btn" data-back-more>← Back</button><h2>🧪 Experiment Lab</h2></div>
+      <div id="lab-root"><p class="muted">Loading lab…</p></div>
     </div>
 
     <!-- Exam Guide -->
@@ -743,6 +750,7 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/app.js?v=20261231b" defer></script>
+<script src="js/app.js?v=20261231c" defer></script>
+<script src="js/lab.js?v=20261231a" defer></script>
 </body>
 </html>
