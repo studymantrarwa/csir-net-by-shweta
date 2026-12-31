@@ -515,3 +515,66 @@ body{background:#fff}
   .bottomnav .nav-btn.active{background:transparent;color:var(--blue)}
   .footer{padding-bottom:120px}
 }
+
+/* ===== Hero image movement (31 Dec) — halki premium animation ===== */
+.hero-art{box-shadow:0 18px 40px rgba(29,111,224,.16),inset 0 1px 0 rgba(255,255,255,.7)}
+.hero-art::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);
+  transform:translateX(-120%);animation:hero-shine 5.5s ease-in-out infinite}
+@keyframes hero-shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.hero-art svg .hero-dna,.hero-art svg .hero-dna-dots,.hero-art svg .hero-leaf,
+.hero-art svg .hero-leaf-vein,.hero-art svg .hero-flask,.hero-art svg .hero-cell,
+.hero-art svg .hero-cell-dot,.hero-art svg .hero-bubble,.hero-art svg .hero-spark{
+  transform-box:fill-box;transform-origin:center;will-change:transform,opacity}
+.hero-dna{animation:hero-float 5s ease-in-out infinite}
+.hero-dna-dots{animation:hero-float 5s ease-in-out infinite}
+.hero-rungs{animation:hero-rung-glow 3.2s ease-in-out infinite}
+@keyframes hero-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+@keyframes hero-rung-glow{0%,100%{opacity:.55}50%{opacity:1}}
+.hero-leaf,.hero-leaf-vein{animation:hero-sway 6s ease-in-out infinite}
+@keyframes hero-sway{0%,100%{transform:rotate(0deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-6px)}}
+.hero-flask{animation:hero-bob 4.6s ease-in-out infinite}
+@keyframes hero-bob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(-1.6deg)}}
+.hero-bubble{animation:hero-rise 2.8s ease-in infinite}
+.hero-bubble.b2{animation-delay:.9s}.hero-bubble.b3{animation-delay:1.7s}
+@keyframes hero-rise{0%{transform:translateY(6px);opacity:.35}55%{opacity:1}100%{transform:translateY(-16px);opacity:.15}}
+.cell-a{animation:hero-drift-a 7s ease-in-out infinite}
+.cell-b{animation:hero-drift-b 8s ease-in-out infinite}
+@keyframes hero-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7px,-11px) scale(1.05)}}
+@keyframes hero-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-8px,9px) scale(1.06)}}
+.hero-spark{animation:hero-twinkle 3s ease-in-out infinite}
+.hero-spark.sp2{animation-delay:.6s}.hero-spark.sp3{animation-delay:1.2s}
+.hero-spark.sp4{animation-delay:1.8s}.hero-spark.sp5{animation-delay:2.4s}
+@keyframes hero-twinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.35)}}
+.hero-pill{animation:hero-pill-float 4.4s ease-in-out infinite}
+@keyframes hero-pill-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){
+  .hero-art::after,.hero-dna,.hero-dna-dots,.hero-rungs,.hero-leaf,.hero-leaf-vein,
+  .hero-flask,.hero-bubble,.cell-a,.cell-b,.hero-spark,.hero-pill{animation:none}
+}
+
+/* ===== Compact home (31 Dec): chhote cards, sirf zaroori hisse ===== */
+#view-home .section-head{margin:22px 0 10px}
+#view-home .section-head h2{font-size:clamp(19px,2.6vw,24px)}
+#view-home .choice-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#view-home .choice-card{padding:13px 14px;border-radius:16px}
+#view-home .choice-tag{font-size:9.5px;padding:3px 8px;margin-bottom:8px;letter-spacing:.07em}
+#view-home .choice-icon{width:36px;height:36px;border-radius:11px;font-size:17px;margin-bottom:8px}
+#view-home .choice-card h3{font-size:15.5px;margin:0 0 3px;line-height:1.3}
+#view-home .choice-card p{font-size:12.5px;line-height:1.45;margin:0}
+#view-home .choice-card .btn{padding:3px 0 0;font-size:13.5px;font-weight:800}
+.quick-links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 4px}
+.quick-link{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fbfdff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--text);transition:.15s}
+.quick-link:hover{border-color:#b9cbe4;box-shadow:var(--shadow)}
+.quick-link span{font-size:19px;line-height:1.2}
+.quick-link strong{font-size:14px}
+.quick-link small{color:#64748f;font-size:12px;line-height:1.4}
+@media(max-width:680px){
+  #view-home .choice-grid{grid-template-columns:1fr 1fr;gap:9px}
+  #view-home .choice-card{padding:11px 12px}
+  #view-home .choice-icon{width:32px;height:32px;font-size:15px;border-radius:10px}
+  #view-home .choice-card h3{font-size:14.5px}
+  #view-home .choice-card p{font-size:12px}
+  .quick-links{grid-template-columns:1fr 1fr;gap:9px}
+  .quick-link{padding:10px 12px}
+}
