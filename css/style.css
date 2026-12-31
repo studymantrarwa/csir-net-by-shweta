@@ -460,3 +460,58 @@ button.admin-stat:hover{border-color:var(--blue)}
   .admin-stats-main .admin-stat strong{font-size:34px}
   .admin-bar-row{grid-template-columns:88px 1fr 28px 34px}
 }
+
+
+/* ---------- Design 3 final (31 Dec): saaf white + blue premium home ---------- */
+:root{--bg:#fbfdff;--text:#0b1f3a;--blue:#1d6fe0;--blue-dark:#1557b5;--line:#dbe5f2;--radius:18px;--shadow:0 4px 18px rgba(11,31,58,.06)}
+body{background:#fff}
+.topbar{border-bottom:1px solid #eef3fa;box-shadow:none}
+.hero{background:#fff;color:var(--text);border-radius:0;padding:clamp(18px,4vw,44px) 2px 6px;margin-bottom:2px}
+.hero .eyebrow{color:var(--blue);letter-spacing:.14em;font-size:13px}
+.hero h1{font-size:clamp(42px,7vw,72px);line-height:1.04;font-weight:900;letter-spacing:-.02em;color:#0b1f3a}
+.hero-blue{color:var(--blue)}
+.hero .lead{color:#43536b;font-size:clamp(17px,2.4vw,21px);max-width:34ch}
+.hero-art{position:relative;margin:26px 0 4px;border-radius:30px;overflow:hidden;background:linear-gradient(120deg,#dbeafe,#ccfbf1)}
+.hero-art svg{display:block;width:100%;height:clamp(190px,34vw,320px)}
+.hero-pill{position:absolute;left:22px;bottom:20px;background:#fff;color:var(--blue-dark);font-weight:900;padding:10px 22px;border-radius:999px;box-shadow:0 6px 18px rgba(11,31,58,.14);font-size:16px}
+.hero .hero-cta{margin-top:22px}
+.hero .btn{border-radius:16px;padding:16px 28px;font-size:17px;font-weight:800}
+.hero .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 10px 24px rgba(29,111,224,.28)}
+.hero .btn.primary:hover{background:var(--blue-dark)}
+.hero .btn.ghost{background:#eef4fd;border-color:#eef4fd;color:var(--blue-dark)}
+.hero .btn.ghost:hover{background:#e0ecfc}
+.hero-stats{max-width:none;margin-top:30px;gap:8px}
+.hero-stats div{background:transparent;border:0;border-radius:0;padding:4px 2px}
+.hero-stats strong{font-size:clamp(24px,4vw,34px);font-weight:900;color:#0b1f3a}
+.hero-stats span{color:#64748f;font-size:13.5px;font-weight:650}
+.hero .directed{color:#64748f;font-size:14.5px;margin-top:16px}
+.hero .directed strong{color:var(--blue-dark)}
+#view-home .section-head h2{font-weight:900;letter-spacing:-.01em}
+#view-home .choice-card{border-radius:22px;background:#fbfdff;padding:22px}
+.choice-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;color:#fff;font-size:26px;margin-bottom:14px}
+.ic-orange{background:#f97316}.ic-purple{background:#7c3aed}.ic-amber{background:#d97706}.ic-blue{background:#1d6fe0}.ic-teal{background:#0d9488}
+#view-home .choice-card h3{font-size:20px;font-weight:850}
+#view-home .choice-card .btn{border:0;background:transparent;color:var(--blue);padding:6px 0;font-size:15.5px}
+#view-home .choice-card .btn:hover{box-shadow:none;text-decoration:underline}
+@media(max-width:680px){
+  main{padding:14px 18px 30px}
+  .hero{padding:16px 0 2px}
+  .hero h1{font-size:52px}
+  .hero .lead{font-size:18px}
+  .hero-art{border-radius:26px;margin-top:22px}
+  .hero-art svg{height:215px}
+  .hero-pill{left:16px;bottom:16px;padding:8px 18px;font-size:15px}
+  .hero .hero-cta{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+  .hero .hero-cta .btn{flex:none;padding:16px 10px;font-size:16.5px;white-space:nowrap}
+  .hero-stats{grid-template-columns:repeat(4,1fr);margin-top:24px}
+  .hero-stats strong{font-size:25px}
+  .hero-stats span{font-size:12px}
+  #view-home .choice-grid{grid-template-columns:1fr 1fr;gap:14px}
+  #view-home .choice-card{padding:18px 16px}
+  #view-home .choice-card h3{font-size:18px}
+  #view-home .choice-card p{font-size:14px}
+  .choice-icon{width:50px;height:50px;font-size:23px;border-radius:14px}
+  .bottomnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-radius:24px;padding:7px 10px;box-shadow:0 10px 30px rgba(11,31,58,.12)}
+  .bottomnav .nav-btn.active{background:transparent;color:var(--blue)}
+  .footer{padding-bottom:120px}
+}
