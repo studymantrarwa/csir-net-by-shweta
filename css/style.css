@@ -786,3 +786,10 @@ body{background:#fff}
   #anat-canvas{height:min(520px,128vw)}
 }
 .anat-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid rgba(0,0,0,.28)}
+.anat-trust{font-size:12px;color:#7a8aa5}
+.anat-organ-stage{border-radius:18px;overflow:hidden;background:#081426;margin-bottom:14px}
+#anat-organ-canvas{display:block;width:100%;height:min(340px,86vw)}
+.anat-organ-caption{margin:0;padding:10px 14px;color:#bae6fd;font-size:13.5px;line-height:1.55;background:rgba(8,47,73,.55)}
+.anat-inside-title{margin:0 0 8px;color:#7dd3fc}
+.anat-detail .anat-inside-p{color:#e2e8f0;line-height:1.65;margin:0}
+.anat-detail-head{flex-wrap:wrap}
