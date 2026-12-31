@@ -121,6 +121,11 @@ const EXPS=[
   {q:"Rf value of a pigment can never be…",opts:["0.5","1.4","0.9"],ans:1,why:"A pigment cannot travel farther than the solvent front, so Rf ≤ 1."},
   {q:"Why is the baseline drawn in pencil, not ink?",opts:["Pencil is cheaper","Ink pigments would also separate and spoil the result","Pencil line dissolves faster"],ans:1,why:"Ink contains dyes that would run with the solvent."}]},
 /* ===== ZOOLOGY ===== */
+{id:"anatomy",subject:"zoology",icon:"🧍",title:"10D Human Anatomy",tag:"Unit 7 · Animal Physiology",
+ aim:"Rotate a real-feeling 3D human body from every angle, peel it layer by layer — Skin → Muscle → Internal Organs → Bones — and tap any part to open it big and analyse how it works.",
+ materials:["3D human body","Layer slider","Zoom","Tap any organ"],
+ steps:[{t:"Drag to rotate. Peel the layers. Tap an organ to open its full analysis.",a:"Explore",o:""}],
+ result:"",viva:[]},
 {id:"microscope",subject:"zoology",icon:"🔬",title:"Microscope: Slide Observation",tag:"Unit 2 · Cell Biology",
  aim:"Observe prepared slides under the microscope, focus correctly and identify the organism/cells.",
  materials:["Compound microscope","Prepared slides: Amoeba, Paramecium, Blood smear, Hydra","Lens paper"],
@@ -192,6 +197,7 @@ function initCustom(id){
     case "genetics":return{cells:["","","",""],selCell:null,msg:"",checked:false};
     case "blood":return{group:pickBlood(),added:{},choice:"",msg:""};
     case "osmosis":return{seen:{},sel:null};
+    case "anatomy":anatReset();return{};
     default:return{};
   }
 }
@@ -538,6 +544,460 @@ function stageHTML(e){
   return "";
 }
 
+
+/* ---------- 10D Human Anatomy explorer (Zoology) ---------- */
+const ANAT_INFO={
+ brain:{name:"Brain",system:"Nervous System",color:"#f9a8d4",
+  fn:"Control centre of the whole body — thinking, memory, emotions, movement, senses and automatic functions like breathing and heartbeat.",
+  how:["Sensory nerves carry signals from eyes, ears, skin and organs into the brain.","Neurons process the signals using electrical impulses and chemical messengers (neurotransmitters).","The cerebrum decides and stores memory; the cerebellum balances and coordinates movement.","The medulla (brain stem) automatically controls breathing, heartbeat and blood pressure.","Motor nerves carry commands back to muscles and glands."],
+  inside:[["Cerebrum","thinking, memory, voluntary actions"],["Cerebellum","balance and coordination"],["Medulla","breathing, heartbeat, reflexes"],["Hypothalamus","temperature, hunger, hormones"],["Neurons","~86 billion nerve cells"]],
+  fact:"CSIR point: the brain is only ~2% of body weight but uses ~20% of the body's oxygen and energy."},
+ eyes:{name:"Eyes",system:"Sense Organ",color:"#e0f2fe",
+  fn:"Vision — they convert light into nerve signals so the brain can form images.",
+  how:["Light enters through the cornea and pupil; the iris controls how much light enters.","The lens focuses the light onto the retina at the back of the eye.","Rod cells detect dim light; cone cells detect colour (red, green, blue).","The optic nerve carries signals to the visual cortex of the brain.","The brain flips and interprets the image — we actually 'see' with the brain."],
+  inside:[["Cornea","transparent front window"],["Iris + Pupil","controls light entry"],["Lens","focuses light, changes shape"],["Retina","rods and cones detect light"],["Optic nerve","signals to the brain"]],
+  fact:"CSIR point: rhodopsin in rod cells is made from vitamin A — its deficiency causes night blindness."},
+ heart:{name:"Heart",system:"Circulatory System",color:"#ef4444",
+  fn:"A muscular pump that pushes blood to the lungs and to every cell of the body, about 1,00,000 beats a day.",
+  how:["Deoxygenated blood enters the right atrium from the body.","It passes to the right ventricle, which pumps it to the lungs to pick up oxygen.","Oxygenated blood returns to the left atrium, then the left ventricle.","The left ventricle (thickest wall) pumps blood into the aorta for the whole body.","Valves stop backflow; the SA node ('pacemaker') sets the heartbeat rhythm."],
+  inside:[["Right atrium","receives body blood"],["Right ventricle","pumps to lungs"],["Left atrium","receives lung blood"],["Left ventricle","pumps to whole body"],["Valves","one-way doors"],["SA node","natural pacemaker"]],
+  fact:"CSIR point: double circulation — pulmonary (heart–lungs) and systemic (heart–body) — keeps oxygenated and deoxygenated blood separate."},
+ lungs:{name:"Lungs",system:"Respiratory System",color:"#fb7185",
+  fn:"Gas exchange — oxygen from air enters the blood and carbon dioxide leaves the body.",
+  how:["The diaphragm contracts and moves down; ribs lift — air rushes in (inhalation).","Air travels: nose → trachea → bronchi → bronchioles → alveoli (air sacs).","In alveoli, oxygen diffuses into blood capillaries; CO₂ diffuses out.","The diaphragm relaxes and air is pushed out (exhalation).","About 300 million alveoli give a huge surface area for fast exchange."],
+  inside:[["Trachea","windpipe with C-shaped cartilage"],["Bronchi","two branches to each lung"],["Bronchioles","fine air tubes"],["Alveoli","tiny air sacs, gas exchange"],["Diaphragm","main breathing muscle"],["Pleura","protective double membrane"]],
+  fact:"CSIR point: alveolar walls are one cell thick and moist — perfect for diffusion. Surfactant stops alveoli collapsing."},
+ liver:{name:"Liver",system:"Digestive / Metabolic",color:"#b45309",
+  fn:"The body's chemical factory — bile production, detoxification, storage and metabolism. Largest internal organ (~1.5 kg).",
+  how:["Blood from the intestine, rich in absorbed food, reaches the liver via the hepatic portal vein.","Hepatocytes (liver cells) process glucose into glycogen for storage, and make proteins like albumin.","The liver makes bile, stored in the gall bladder, which emulsifies fats in the intestine.","It detoxifies alcohol, drugs and ammonia (converting it to urea for the kidneys).","Old RBCs are broken down here; iron is stored for new haemoglobin."],
+  inside:[["Hepatocytes","main working cells"],["Gall bladder","stores bile"],["Hepatic portal vein","brings food-rich blood"],["Bile duct","carries bile to intestine"],["Kupffer cells","destroy germs and old RBCs"]],
+  fact:"CSIR point: the liver can regenerate — even after losing a large part, it regrows. It performs 500+ functions."},
+ stomach:{name:"Stomach",system:"Digestive System",color:"#f59e0b",
+  fn:"A muscular bag that churns food and starts protein digestion with acid and pepsin.",
+  how:["Food enters from the oesophagus through the cardiac sphincter.","Stomach walls churn and mix food with gastric juice into a paste called chyme.","Hydrochloric acid (pH ~1.5–2) kills germs and activates pepsinogen into pepsin.","Pepsin begins breaking proteins into smaller peptides.","Chyme passes little by little into the small intestine through the pyloric sphincter."],
+  inside:[["Gastric glands","make acid and pepsinogen"],["HCl","kills germs, activates pepsin"],["Pepsin","digests proteins"],["Mucus layer","protects stomach wall from its own acid"],["Pyloric sphincter","controls exit to intestine"]],
+  fact:"CSIR point: parietal cells make HCl; chief cells make pepsinogen. Mucus + bicarbonate protect the wall — failure causes ulcers."},
+ kidneys:{name:"Kidneys",system:"Excretory System",color:"#be123c",
+  fn:"Filter blood, remove urea and excess water/salts as urine, and balance body fluids and blood pressure.",
+  how:["Blood enters each kidney through the renal artery — about 180 litres filtered daily.","Each nephron's glomerulus filters water, salts, glucose and urea out of blood.","Useful substances (glucose, most water and salts) are reabsorbed back into blood.","Remaining fluid becomes urine: urea, excess salts and water.","Urine flows through ureters to the urinary bladder for storage."],
+  inside:[["Nephron","filtering unit, ~10 lakh per kidney"],["Glomerulus","ball of capillaries, filtration"],["Bowman's capsule","collects filtrate"],["Loop of Henle","concentrates urine"],["Collecting duct","final urine concentration"],["Ureter","carries urine to bladder"]],
+  fact:"CSIR point: ADH hormone controls water reabsorption — less ADH means more, dilute urine (diabetes insipidus)."},
+ intestines:{name:"Intestines",system:"Digestive System",color:"#f472b6",
+  fn:"Digestion is completed here and nutrients are absorbed into blood; the large intestine absorbs water.",
+  how:["Chyme from the stomach enters the duodenum; bile and pancreatic juice digest fats, proteins and starch.","Enzymes of the intestinal wall finish digestion into glucose, amino acids, fatty acids and glycerol.","Millions of villi and microvilli absorb nutrients into blood capillaries and lacteals.","Peristalsis — wave-like muscle contractions — pushes food forward.","The large intestine absorbs water and salts; remaining waste forms faeces."],
+  inside:[["Duodenum","bile + pancreatic juice act here"],["Villi","finger-like absorbers"],["Microvilli","brush border, huge surface"],["Lacteal","absorbs fats into lymph"],["Large intestine","water absorption"],["Appendix","vestigial, immune role"]],
+  fact:"CSIR point: small intestine is ~6 m long; villi increase surface area about 600 times for absorption."},
+ vessels:{name:"Blood Vessels",system:"Circulatory System",color:"#dc2626",
+  fn:"The transport network — arteries carry blood away from the heart, veins return it, capillaries exchange materials with cells.",
+  how:["Arteries have thick muscular walls to bear high pressure from the heartbeat.","Arterioles divide into capillaries — one cell thick — where O₂, food and wastes exchange.","Veins collect blood back; valves inside stop backflow against gravity.","The aorta is the largest artery; the vena cava is the largest vein.","Blood pressure is measured as systolic/diastolic, normally about 120/80 mmHg."],
+  inside:[["Arteries","thick wall, away from heart"],["Capillaries","exchange with tissues"],["Veins","valves, towards heart"],["Aorta","largest artery"],["Vena cava","largest vein"]],
+  fact:"CSIR point: total length of blood vessels in an adult is about 1,00,000 km — enough to circle Earth twice."},
+ muscles:{name:"Muscles",system:"Muscular System",color:"#dc2626",
+  fn:"Movement, posture, heat production and pumping — over 600 muscles, about 40% of body weight.",
+  how:["A nerve impulse releases calcium inside the muscle fibre.","Actin and myosin filaments slide over each other (sliding filament theory).","ATP provides the energy; the sarcomere shortens and the muscle contracts.","Muscles work in antagonistic pairs — biceps bend, triceps straighten the arm.","Cardiac muscle beats on its own; smooth muscle works in gut and vessels."],
+  inside:[["Skeletal muscle","voluntary, attached to bone"],["Cardiac muscle","heart only, involuntary"],["Smooth muscle","gut, vessels, involuntary"],["Actin + Myosin","contractile proteins"],["Tendons","attach muscle to bone"]],
+  fact:"CSIR point: the sarcomere is the functional unit; H-zone shrinks during contraction but A-band stays constant."},
+ skin:{name:"Skin",system:"Integumentary System",color:"#f2c49b",
+  fn:"Protective covering — barrier against germs, temperature control, sensation and vitamin D making. Largest organ of the body.",
+  how:["The epidermis (outer layer) is waterproof and constantly renewed; melanin gives colour and UV protection.","Sweat glands cool the body by evaporation; blood vessels widen or narrow to control heat loss.","Touch, pain, pressure and temperature receptors send signals to the brain.","Sunlight on skin makes vitamin D, needed for strong bones.","Sebaceous glands oil the skin and hair; hair and nails are keratin structures."],
+  inside:[["Epidermis","outer protective layer"],["Dermis","nerves, vessels, glands"],["Melanin","colour + UV shield"],["Sweat glands","cooling"],["Hair follicles","hair growth"],["Subcutaneous fat","insulation, cushion"]],
+  fact:"CSIR point: skin weighs ~4 kg and covers ~2 m². Keratinocytes are the main epidermal cells."},
+ bones:{name:"Skeleton & Bones",system:"Skeletal System",color:"#f5efe0",
+  fn:"Support, protection, movement, mineral storage and blood-cell production. 206 bones in an adult.",
+  how:["The skull protects the brain; the rib cage protects heart and lungs; vertebrae protect the spinal cord.","Bones act as levers — muscles pull on them at joints to produce movement.","Bone marrow inside long bones makes RBCs, WBCs and platelets.","Bones store calcium and phosphorus, releasing them when blood levels fall.","Cartilage at joint ends reduces friction; ligaments join bone to bone."],
+  inside:[["Skull","protects brain, 22 bones"],["Vertebral column","33 vertebrae, protects cord"],["Rib cage","12 pairs of ribs"],["Pelvis","supports trunk, protects organs"],["Femur","longest, strongest bone"],["Bone marrow","makes blood cells"]],
+  fact:"CSIR point: a baby has ~300 bones; many fuse to 206 in adults. The stapes in the ear is the smallest bone."}
+};
+/* shapes: [part, layer, x,y,z, rx,ry,rz, colour]  y: up, z: front */
+function anatShapes(){
+ const S=[];
+ const add=(part,layer,x,y,z,rx,ry,rz,color)=>S.push({part,layer,x,y,z,rx,ry,rz,color});
+ /* skin */
+ add("skin",0,0,154,-7,26,30,26,"#5b3a29");            /* hair */
+ add("skin",0,0,146,3,23,29,24,"#f2c49b");              /* face */
+ add("eyes",0,-9,150,24,4.4,3.4,3,"#ffffff");add("eyes",0,9,150,24,4.4,3.4,3,"#ffffff");
+ add("skin",0,0,112,0,11,14,11,"#eebd93");              /* neck */
+ add("skin",0,0,74,0,45,56,25,"#f2c49b");               /* torso */
+ add("skin",0,0,10,0,39,30,23,"#eebd93");               /* hips */
+ [-1,1].forEach(s=>{
+  add("skin",0,s*56,82,0,13,34,13,"#f2c49b");
+  add("skin",0,s*65,30,0,11,30,11,"#eebd93");
+  add("skin",0,s*69,-6,2,9,13,6,"#f2c49b");
+  add("skin",0,s*20,-44,0,17,42,16,"#f2c49b");
+  add("skin",0,s*20,-116,0,13,36,13,"#eebd93");
+  add("skin",0,s*20,-160,8,11,8,21,"#f2c49b");
+ });
+ /* muscle */
+ add("muscles",1,0,148,0,23,29,25,"#c2410c");
+ add("muscles",1,0,112,0,10,13,10,"#b91c1c");
+ add("muscles",1,0,76,0,43,54,23,"#dc2626");
+ add("muscles",1,-20,96,14,19,15,12,"#ef4444");add("muscles",1,20,96,14,19,15,12,"#ef4444");
+ [64,48,32].forEach(y=>{add("muscles",1,-11,y,16,10,8,8,"#f87171");add("muscles",1,11,y,16,10,8,8,"#f87171")});
+ add("muscles",1,0,10,0,37,28,21,"#b91c1c");
+ [-1,1].forEach(s=>{
+  add("muscles",1,s*55,84,0,14,30,13,"#dc2626");
+  add("muscles",1,s*64,32,0,11,27,11,"#c2410c");
+  add("muscles",1,s*20,-42,0,17,40,15,"#dc2626");
+  add("muscles",1,s*20,-114,-2,13,34,13,"#b91c1c");
+ });
+ /* organs */
+ add("brain",2,0,157,0,20,23,21,"#f9a8d4");
+ add("brain",2,0,138,-8,13,9,11,"#f472b6");
+ add("eyes",2,-9,150,22,5,5,5,"#f8fafc");add("eyes",2,9,150,22,5,5,5,"#f8fafc");
+ add("lungs",2,-23,94,0,19,33,15,"#fb7185");add("lungs",2,23,94,0,19,33,15,"#f43f5e");
+ add("heart",2,5,86,13,14,17,13,"#dc2626");
+ add("liver",2,-13,54,8,27,14,15,"#92400e");
+ add("stomach",2,17,50,10,14,17,11,"#f59e0b");
+ add("kidneys",2,-24,36,-11,9,15,7,"#be123c");add("kidneys",2,24,36,-11,9,15,7,"#9f1239");
+ for(let r=0;r<3;r++)for(let cI=0;cI<4;cI++)
+   add("intestines",2,-18+cI*12,22-r*13,11,8.5,7,7,(r+cI)%2?"#f9a8d4":"#f472b6");
+ add("intestines",2,0,-16,8,16,9,10,"#ec4899");
+ /* bones */
+ add("bones",3,0,150,0,23,28,24,"#f5efe0");
+ add("bones",3,0,124,2,13,10,11,"#ede3cc");              /* jaw */
+ for(let i=0;i<9;i++)add("bones",3,0,112-i*14,-15,8,6,6,"#ede3cc"); /* spine */
+ add("bones",3,0,2,0,34,20,18,"#f5efe0");                /* pelvis */
+ [-1,1].forEach(s=>{
+  add("bones",3,s*55,82,0,6,30,6,"#f5efe0");
+  add("bones",3,s*64,32,0,5,26,5,"#ede3cc");
+  add("bones",3,s*20,-44,0,8,40,8,"#f5efe0");
+  add("bones",3,s*20,-116,0,6,34,6,"#ede3cc");
+  add("bones",3,s*38,108,-4,14,6,8,"#ede3cc");          /* clavicle/shoulder */
+ });
+ return S;
+}
+const ANAT_SHAPES=anatShapes();
+const ANAT_RIBS=[112,100,88,76,64,52];
+let ANAT=null,ANAT_RAF=0;
+function anatReset(){ANAT={yaw:0.35,pitch:0.06,zoom:1,layer:0,layerT:0,sel:null,detail:null,auto:false,focus:null,zoomT:1,hits:[]}}
+function anatProject(p,w,h){
+ const cy=Math.cos(ANAT.yaw),sy=Math.sin(ANAT.yaw),cp=Math.cos(ANAT.pitch),sp=Math.sin(ANAT.pitch);
+ let x=p.x*cy+p.z*sy, z=-p.x*sy+p.z*cy, y=p.y;
+ let y2=y*cp-z*sp, z2=y*sp+z*cp;
+ const persp=620/(620-z2), base=Math.min(w,h)/392*ANAT.zoom*persp;
+ let fx=0,fy=0;
+ if(ANAT.focus){fx=-ANAT.focus.x*Math.min(w,h)/392*ANAT.zoom;fy=ANAT.focus.y*Math.min(w,h)/392*ANAT.zoom}
+ return {sx:w/2+fx+x*base, sy:h/2+8+fy-y2*base, depth:z2, base,
+   rx:Math.sqrt((p.rx*cy)*(p.rx*cy)+(p.rz*sy)*(p.rz*sy))*base,
+   ry:Math.sqrt((p.ry*cp)*(p.ry*cp)+(p.rz*sp)*(p.rz*sp))*base};
+}
+function anatShade(hex,amt){
+ const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+ r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
+ return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+}
+function anatDraw(t){
+ const cv=root.querySelector("#anat-canvas");if(!cv||!ANAT)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ const w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ /* stage background: lab light + floor shadow */
+ const bg=ctx.createRadialGradient(w/2,h*0.34,30,w/2,h*0.5,Math.max(w,h)*0.75);
+ bg.addColorStop(0,"#1e3a5f");bg.addColorStop(0.55,"#10233f");bg.addColorStop(1,"#081426");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="rgba(56,189,248,.10)";
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(w/2,h*0.94-i*4,w*0.34-i*14,13-i*1.6,0,0,7);ctx.fill()}
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const tt=reduced?0:t/1000;
+ if(ANAT.auto&&!reduced)ANAT.yaw+=0.006;
+ const dt=Math.min(140,Math.max(8,t-(ANAT.lastT||t)));ANAT.lastT=t;
+ const lStep=dt/430, lDiff=ANAT.layerT-ANAT.layer;
+ ANAT.layer+=Math.abs(lDiff)<lStep?lDiff:Math.sign(lDiff)*lStep;
+ ANAT.zoom+=(ANAT.zoomT-ANAT.zoom)*Math.min(1,dt/180);
+ const L=ANAT.layer;
+ const items=[];
+ ANAT_SHAPES.forEach(sh=>{
+  /* layer dikhe tabhi jab upar wali peel ho; apni baari ke baad fade out */
+  let alpha=Math.max(0,Math.min(1,L-sh.layer+1))*Math.max(0,Math.min(1,1-Math.max(0,L-sh.layer)));
+  if(sh.layer===0&&L>=1.8)alpha=Math.max(alpha,0.05); /* halki body outline context ke liye */
+  if(alpha<=0.01)return;
+  const peel=Math.max(0,Math.min(1,L-sh.layer));
+  const p={...sh};
+  if(peel>0&&sh.layer<3){p.x+=Math.sign(sh.x||0)*peel*30;p.rx*=1+peel*0.12;p.ry*=1+peel*0.05}
+  if(sh.part==="heart"){const s=1+0.13*Math.max(0,Math.sin(tt*4.6))**3;p.rx*=s;p.ry*=s}
+  if(sh.part==="lungs"){const s=1+0.055*Math.sin(tt*1.7);p.rx*=s;p.ry*=s}
+  const pr=anatProject(p,w,h);
+  items.push({sh,pr,alpha});
+ });
+ /* ribs as rings */
+ if(L>2.5)ANAT_RIBS.forEach((y,i)=>{
+  const pr=anatProject({x:0,y,z:0,rx:40-i*1.6,ry:13,rz:24},w,h);
+  items.push({rib:true,pr,alpha:Math.min(1,(L-2.5)/0.5),sh:{part:"bones",layer:3,color:"#f5efe0"}});
+ });
+ items.sort((a,b)=>a.pr.depth-b.pr.depth);
+ ANAT.hits=[];
+ const sel=ANAT.sel;
+ items.forEach(it=>{
+  const {pr,sh}=it;let a=it.alpha;
+  if(sel&&sh.part!==sel)a*=0.5;
+  ctx.save();ctx.globalAlpha=a;
+  if(it.rib){
+    ctx.beginPath();ctx.ellipse(pr.sx,pr.sy,pr.rx,Math.max(4,pr.ry),0,0,7);
+    ctx.strokeStyle="#f5efe0";ctx.lineWidth=Math.max(2,4.4*pr.base);ctx.stroke();
+    ctx.restore();return;
+  }
+  const g=ctx.createRadialGradient(pr.sx-pr.rx*0.38,pr.sy-pr.ry*0.42,pr.rx*0.12,pr.sx,pr.sy,Math.max(pr.rx,pr.ry)*1.12);
+  g.addColorStop(0,anatShade(sh.color,52));g.addColorStop(0.55,sh.color);g.addColorStop(1,anatShade(sh.color,-58));
+  ctx.beginPath();ctx.ellipse(pr.sx,pr.sy,Math.max(1.5,pr.rx),Math.max(1.5,pr.ry),0,0,7);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1;ctx.stroke();
+  if(sh.part==="brain"&&sh.layer===2){ /* brain folds */
+    ctx.strokeStyle="rgba(190,24,93,.45)";ctx.lineWidth=Math.max(1,1.6*pr.base);
+    for(let i=-2;i<=2;i++){ctx.beginPath();
+      ctx.ellipse(pr.sx+i*pr.rx*0.34,pr.sy-pr.ry*0.08,pr.rx*0.20,pr.ry*0.62,0.25*i,0.4,5.6);ctx.stroke()}
+  }
+  if(sh.part==="eyes"){ /* iris */
+    const ir=anatProject({x:sh.x,y:sh.y,z:sh.z+4,rx:2,ry:2,rz:1},w,h);
+    ctx.beginPath();ctx.ellipse(ir.sx,ir.sy,Math.max(1.4,ir.rx),Math.max(1.4,ir.ry),0,0,7);
+    ctx.fillStyle="#1d4ed8";ctx.fill();
+    ctx.beginPath();ctx.ellipse(ir.sx,ir.sy,Math.max(.8,ir.rx*.45),Math.max(.8,ir.ry*.45),0,0,7);
+    ctx.fillStyle="#0f172a";ctx.fill();
+  }
+  if(sel&&sh.part===sel){
+    ctx.beginPath();ctx.ellipse(pr.sx,pr.sy,pr.rx+3,pr.ry+3,0,0,7);
+    ctx.strokeStyle="#38bdf8";ctx.lineWidth=2.6;ctx.setLineDash([6,4]);ctx.lineDashOffset=-tt*22;ctx.stroke();
+  }
+  ctx.restore();
+  if(a>0.3)ANAT.hits.push({part:sh.part,sx:pr.sx,sy:pr.sy,rx:pr.rx,ry:pr.ry,depth:pr.depth,area:pr.rx*pr.ry});
+ });
+ /* blood vessels + flowing blood (organ layer onwards) */
+ if(L>1.35){
+  const va=Math.min(1,(L-1.35)/0.65)*Math.max(0,Math.min(1,1-(L-2.55)/0.45));
+  const paths=[
+   {pts:[[0,96,14],[0,60,12],[0,20,8],[0,-8,4]],c:"#ef4444",wd:5},        /* aorta */
+   {pts:[[7,92,10],[7,52,8],[7,16,5]],c:"#3b82f6",wd:4.4},               /* vena cava */
+   {pts:[[-4,100,12],[-6,126,10],[-8,146,12]],c:"#ef4444",wd:3},
+   {pts:[[4,100,12],[6,126,10],[8,146,12]],c:"#3b82f6",wd:3},
+   {pts:[[-8,92,12],[-34,92,8],[-54,70,4],[-64,30,2]],c:"#ef4444",wd:3},
+   {pts:[[8,92,12],[34,92,8],[54,70,4],[64,30,2]],c:"#ef4444",wd:3},
+   {pts:[[-4,-6,4],[-18,-40,2],[-20,-110,0]],c:"#ef4444",wd:3.4},
+   {pts:[[4,-6,4],[18,-40,2],[20,-110,0]],c:"#3b82f6",wd:3.4}
+  ];
+  paths.forEach(path=>{
+    const pts=path.pts.map(p=>anatProject({x:p[0],y:p[1],z:p[2],rx:1,ry:1,rz:1},w,h));
+    ctx.save();ctx.globalAlpha=va*(sel&&sel!=="vessels"?0.4:0.95);
+    ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.sx,p.sy):ctx.moveTo(p.sx,p.sy));
+    ctx.strokeStyle=path.c;ctx.lineWidth=path.wd*pts[0].base;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+    /* flowing blood dots */
+    ctx.fillStyle="#fecaca";
+    for(let d=0;d<3;d++){
+      const f=((tt*0.35)+d/3)%1,seg=Math.min(pts.length-2,Math.floor(f*(pts.length-1))),sf=f*(pts.length-1)-seg;
+      const x=pts[seg].sx+(pts[seg+1].sx-pts[seg].sx)*sf,y=pts[seg].sy+(pts[seg+1].sy-pts[seg].sy)*sf;
+      ctx.beginPath();ctx.arc(x,y,Math.max(1.6,2.6*pts[0].base),0,7);ctx.fill();
+    }
+    ctx.restore();
+    if(va>0.5)pts.forEach(p=>ANAT.hits.push({part:"vessels",sx:p.sx,sy:p.sy,rx:13,ry:13,depth:p.depth+2,area:170}));
+  });
+ }
+ /* trachea */
+ if(L>1.5){
+  const a=anatProject({x:0,y:128,z:10,rx:1,ry:1,rz:1},w,h),b=anatProject({x:0,y:102,z:11,rx:1,ry:1,rz:1},w,h);
+  ctx.save();ctx.globalAlpha=Math.min(1,(L-1.5)/0.5)*Math.max(0,Math.min(1,1-(L-2.55)/0.45))*0.9;
+  ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
+  ctx.strokeStyle="#e7c9a9";ctx.lineWidth=7*a.base;ctx.lineCap="round";ctx.stroke();
+  ctx.strokeStyle="rgba(146,64,14,.55)";ctx.lineWidth=1.6*a.base;
+  for(let i=0;i<5;i++){const y=a.sy+(b.sy-a.sy)*i/4;ctx.beginPath();ctx.moveTo(a.sx-4*a.base,y);ctx.lineTo(a.sx+4*a.base,y);ctx.stroke()}
+  ctx.restore();
+ }
+ /* face features (skin layer, front ki taraf) */
+ if(L<0.6&&Math.cos(ANAT.yaw)>0.3){
+   const hp=anatProject({x:0,y:146,z:24,rx:23,ry:29,rz:4},w,h);
+   ctx.save();ctx.globalAlpha=Math.min(1,(0.6-L)/0.6)*0.85;
+   ctx.strokeStyle="#8a5a3b";ctx.lineWidth=Math.max(1.4,2* hp.base);ctx.lineCap="round";
+   [-9,9].forEach(ex=>{const bp=anatProject({x:ex,y:157,z:25,rx:5,ry:2,rz:1},w,h);
+     ctx.beginPath();ctx.moveTo(bp.sx-bp.rx,bp.sy);ctx.quadraticCurveTo(bp.sx,bp.sy-bp.ry*2,bp.sx+bp.rx,bp.sy);ctx.stroke()});
+   const np=anatProject({x:0,y:143,z:27,rx:3,ry:6,rz:2},w,h);
+   ctx.beginPath();ctx.ellipse(np.sx,np.sy,np.rx,np.ry,0,0,7);ctx.fillStyle="#e0a878";ctx.fill();
+   const mp=anatProject({x:0,y:131,z:24,rx:8,ry:3,rz:1},w,h);
+   ctx.strokeStyle="#b3543f";ctx.lineWidth=Math.max(1.6,2.4*mp.base);
+   ctx.beginPath();ctx.moveTo(mp.sx-mp.rx,mp.sy);ctx.quadraticCurveTo(mp.sx,mp.sy+mp.ry*2.2,mp.sx+mp.rx,mp.sy);ctx.stroke();
+   ctx.restore();
+ }
+ /* selected label */
+ if(sel&&ANAT_INFO[sel]){
+  const hs=ANAT.hits.filter(x=>x.part===sel).sort((a,b)=>b.depth-a.depth)[0];
+  if(hs){
+    const label=ANAT_INFO[sel].name;
+    ctx.save();ctx.font="700 13px system-ui,sans-serif";
+    const tw=ctx.measureText(label).width+18;
+    let lx=Math.min(w-tw-6,Math.max(6,hs.sx+hs.rx+12)),ly=Math.max(18,hs.sy-hs.ry-8);
+    ctx.strokeStyle="#38bdf8";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(hs.sx,hs.sy);ctx.lineTo(lx+4,ly+8);ctx.stroke();
+    ctx.fillStyle="rgba(8,47,73,.92)";
+    ctx.beginPath();ctx.roundRect(lx,ly-8,tw,24,8);ctx.fill();
+    ctx.fillStyle="#e0f2fe";ctx.fillText(label,lx+9,ly+8);
+    ctx.restore();
+  }
+ }
+ ANAT_RAF=requestAnimationFrame(anatDraw);
+}
+function anatLayerName(L){return ["1 · Skin","2 · Muscle","3 · Internal Organs","4 · Bones"][Math.round(L)]}
+function anatDetailHTML(id){
+ const info=ANAT_INFO[id];if(!info)return "";
+ const n=info.inside.length;
+ const blobs=info.inside.map((p,i)=>{
+   const ang=(i/Math.max(1,n))*Math.PI*2-Math.PI/2;
+   const cx=100+Math.cos(ang)*38,cy=96+Math.sin(ang)*40;
+   return {label:p[0],desc:p[1],cx,cy};
+ });
+ return `<div class="card anat-detail" id="anat-detail">
+  <div class="anat-detail-head">
+    <span class="lab-card-icon big" aria-hidden="true">${id==="heart"?"❤️":id==="brain"?"🧠":id==="lungs"?"🫁":id==="eyes"?"👁️":id==="bones"?"🦴":id==="skin"?"🧍":id==="muscles"?"💪":id==="vessels"?"🩸":"🔍"}</span>
+    <div><span class="choice-tag">${esc(info.system)}</span><h3>${esc(info.name)} — Full Analysis</h3></div>
+    <button type="button" class="btn ghost small" data-lab="anat-close">✕ Close</button>
+  </div>
+  <div class="anat-inside">
+   <svg viewBox="0 0 200 192" class="anat-inside-svg" role="img" aria-label="Inside the ${esc(info.name)}">
+     <defs><radialGradient id="anat-g-${id}" cx="38%" cy="32%" r="80%">
+       <stop offset="0%" stop-color="${anatShade(info.color,55)}"/><stop offset="60%" stop-color="${info.color}"/><stop offset="100%" stop-color="${anatShade(info.color,-55)}"/>
+     </radialGradient></defs>
+     <ellipse cx="100" cy="96" rx="76" ry="82" fill="url(#anat-g-${id})" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+     ${blobs.map((b,i)=>`<ellipse cx="${b.cx.toFixed(1)}" cy="${b.cy.toFixed(1)}" rx="21" ry="16" fill="rgba(255,255,255,.34)" stroke="rgba(255,255,255,.8)" stroke-width="1.6"/>
+       <circle cx="${b.cx.toFixed(1)}" cy="${b.cy.toFixed(1)}" r="10.5" fill="#0b2142"/>
+       <text x="${b.cx.toFixed(1)}" y="${(b.cy+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${i+1}</text>`).join("")}
+     <text x="100" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="rgba(255,255,255,.95)">${esc(info.name)}</text>
+   </svg>
+   <ol class="anat-inside-list">${info.inside.map(p=>`<li><strong>${esc(p[0])}</strong> — ${esc(p[1])}</li>`).join("")}</ol>
+  </div>
+  <h4>🎯 Function</h4><p>${esc(info.fn)}</p>
+  <h4>⚙️ How it works — step by step</h4>
+  <ol class="anat-how">${info.how.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+  <p class="anat-fact">📌 ${esc(info.fact)}</p>
+ </div>`;
+}
+function renderAnatomy(e){
+ if(!ANAT)anatReset();
+ const chips=Object.keys(ANAT_INFO);
+ root.innerHTML=`
+  <button type="button" class="btn ghost small" data-lab="back">← All Experiments</button>
+  <div class="lab-exp-head">
+    <span class="lab-card-icon big" aria-hidden="true">🧍</span>
+    <div><span class="choice-tag">🦎 Zoology · ${esc(e.tag)}</span>
+    <h3>10D Human Anatomy</h3></div>
+    <button type="button" class="btn ghost small" data-lab="anat-reset">↻ Reset View</button>
+  </div>
+  <p class="muted small anat-hint">👆 Drag to rotate from every angle · Pinch or use +/− to zoom · Peel layer by layer · Tap any part to open its full analysis.</p>
+  <div class="anat-stage">
+    <canvas id="anat-canvas" aria-label="3D human body. Drag to rotate, tap a part to open it."></canvas>
+    <span class="anat-layer-badge" id="anat-layer-badge">${anatLayerName(ANAT.layerT)}</span>
+    <div class="anat-zoom">
+      <button type="button" data-lab="anat-zoom-in" aria-label="Zoom in">＋</button>
+      <button type="button" data-lab="anat-zoom-out" aria-label="Zoom out">－</button>
+      <button type="button" data-lab="anat-auto" aria-label="Auto rotate" class="${ANAT.auto?"on":""}">⟳</button>
+    </div>
+  </div>
+  <div class="card anat-controls">
+    <h4>🧅 Peel layer by layer</h4>
+    <input type="range" id="anat-layer" min="0" max="3" step="0.01" value="${ANAT.layerT}" aria-label="Body layer: skin, muscle, organs, bones">
+    <div class="lab-controls wrap anat-layer-btns">
+      ${["Skin","Muscle","Internal Organs","Bones"].map((n,i)=>`<button type="button" class="btn ${Math.round(ANAT.layerT)===i?"primary":"ghost"} small" data-lab="anat-layer-${i}">${i+1} · ${n}</button>`).join("")}
+      <button type="button" class="btn ghost small" data-lab="anat-peel">Peel Next Layer →</button>
+    </div>
+    <h4>🔄 View from</h4>
+    <div class="lab-controls wrap">
+      <button type="button" class="btn ghost small" data-lab="anat-view-front">Front</button>
+      <button type="button" class="btn ghost small" data-lab="anat-view-back">Back</button>
+      <button type="button" class="btn ghost small" data-lab="anat-view-left">Left Side</button>
+      <button type="button" class="btn ghost small" data-lab="anat-view-right">Right Side</button>
+      <button type="button" class="btn ghost small" data-lab="anat-view-top">Top</button>
+    </div>
+    <h4>🔍 Tap a part to open &amp; analyse</h4>
+    <div class="lab-controls wrap anat-chips">
+      ${chips.map(id=>`<button type="button" class="btn ${ANAT.sel===id?"primary":"ghost"} small" data-lab="anat-part-${id}">${esc(ANAT_INFO[id].name)}</button>`).join("")}
+    </div>
+  </div>
+  <div id="anat-detail-wrap">${ANAT.detail?anatDetailHTML(ANAT.detail):`<div class="card anat-empty"><p>👆 Tap any part of the body — or choose a part above. It will open big: internal parts, function and how it works, with full analysis.</p></div>`}</div>`;
+ const slider=root.querySelector("#anat-layer");
+ if(slider)slider.addEventListener("input",()=>{
+   ANAT.layerT=+slider.value;anatSettle();
+   const badge=root.querySelector("#anat-layer-badge");
+   if(badge)badge.textContent=anatLayerName(ANAT.layerT);
+ });
+ anatBindCanvas();
+ cancelAnimationFrame(ANAT_RAF);
+ ANAT_RAF=requestAnimationFrame(anatDraw);
+}
+function anatSelect(id,openDetail){
+ ANAT.sel=id;
+ const layerOf={skin:0,muscles:1,bones:3};
+ ANAT.layerT=layerOf[id]!==undefined?layerOf[id]:2;
+ const shapes=ANAT_SHAPES.filter(s=>s.part===id);
+ if(shapes.length){
+   const cx=shapes.reduce((a,s)=>a+s.x,0)/shapes.length;
+   const cy=shapes.reduce((a,s)=>a+s.y,0)/shapes.length;
+   ANAT.focus={x:cx*0.55,y:(cy-10)*0.45};
+ }
+ ANAT.zoomT=id==="skin"||id==="muscles"||id==="bones"?1.15:1.75;
+ if(openDetail)ANAT.detail=id;
+ anatSettle();
+ renderAnatomy(S.exp);
+ if(openDetail){
+   const d=root.querySelector("#anat-detail");
+   if(d)setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60);
+ }
+}
+function anatBindCanvas(){
+ const cv=root.querySelector("#anat-canvas");if(!cv)return;
+ const pointers=new Map();let last=null,downAt=0,moved=0,pinchD=0;
+ cv.addEventListener("pointerdown",ev=>{
+   cv.setPointerCapture(ev.pointerId);
+   pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+   last={x:ev.clientX,y:ev.clientY};downAt=Date.now();moved=0;
+   if(pointers.size===2){const p=[...pointers.values()];pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+ });
+ cv.addEventListener("pointermove",ev=>{
+   if(!pointers.has(ev.pointerId))return;
+   pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+   if(pointers.size===2){
+     const p=[...pointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+     if(pinchD>0)ANAT.zoomT=Math.max(0.65,Math.min(3.2,ANAT.zoomT*d/pinchD));
+     pinchD=d;moved+=10;return;
+   }
+   if(!last)return;
+   const dx=ev.clientX-last.x,dy=ev.clientY-last.y;
+   moved+=Math.abs(dx)+Math.abs(dy);
+   ANAT.yaw+=dx*0.011;
+   ANAT.pitch=Math.max(-1.15,Math.min(1.15,ANAT.pitch+dy*0.008));
+   last={x:ev.clientX,y:ev.clientY};
+ });
+ const up=ev=>{
+   const wasTap=pointers.size===1&&moved<7&&Date.now()-downAt<450;
+   pointers.delete(ev.pointerId);last=null;
+   if(wasTap){
+     const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+     const hit=ANAT.hits.filter(hh=>{
+       const dx=(x-hh.sx)/Math.max(9,hh.rx),dy=(y-hh.sy)/Math.max(9,hh.ry);
+       return dx*dx+dy*dy<=1.15;
+     }).sort((a,b)=>(b.depth-a.depth)||(a.area-b.area))[0];
+     if(hit)anatSelect(hit.part,true);
+   }
+ };
+ cv.addEventListener("pointerup",up);
+ cv.addEventListener("pointercancel",up);
+ cv.addEventListener("wheel",ev=>{
+   ev.preventDefault();
+   ANAT.zoomT=Math.max(0.65,Math.min(3.2,ANAT.zoomT*(ev.deltaY<0?1.12:0.89)));
+ },{passive:false});
+}
+function anatSettle(){clearTimeout(ANAT.settle);ANAT.settle=setTimeout(()=>{if(ANAT){ANAT.layer=ANAT.layerT;ANAT.zoom=ANAT.zoomT}},950)}
+function anatAction(act){
+ if(!ANAT)anatReset();
+ if(act.startsWith("anat-layer-")){ANAT.layerT=+act.slice(11);anatSettle();renderAnatomy(S.exp);return true}
+ if(act==="anat-peel"){ANAT.layerT=Math.min(3,Math.floor(ANAT.layerT)+1);anatSettle();renderAnatomy(S.exp);return true}
+ if(act.startsWith("anat-view-")){
+   const v=act.slice(10);
+   ANAT.yaw={front:0,back:Math.PI,left:-Math.PI/2,right:Math.PI/2,top:0.4}[v]??0;
+   ANAT.pitch=v==="top"?1.05:0.06;renderAnatomy(S.exp);return true}
+ if(act==="anat-zoom-in"){ANAT.zoomT=Math.min(3.2,ANAT.zoomT*1.25);return true}
+ if(act==="anat-zoom-out"){ANAT.zoomT=Math.max(0.65,ANAT.zoomT/1.25);return true}
+ if(act==="anat-auto"){ANAT.auto=!ANAT.auto;renderAnatomy(S.exp);return true}
+ if(act==="anat-reset"){anatReset();renderAnatomy(S.exp);return true}
+ if(act==="anat-close"){ANAT.detail=null;ANAT.sel=null;ANAT.focus=null;ANAT.zoomT=1;renderAnatomy(S.exp);return true}
+ if(act.startsWith("anat-part-")){anatSelect(act.slice(10),true);return true}
+ return false;
+}
+
 /* ---------- Screens ---------- */
 function renderHome(){
   const list=EXPS.filter(e=>e.subject===S.subject);
@@ -545,18 +1005,18 @@ function renderHome(){
    <div class="lab-hero">
      <div><h3>🔬 Virtual Experiment Lab</h3>
      <p>Do real-lab style experiments on your phone — titrate drop by drop, focus a microscope, type a blood group and more.</p></div>
-     <span class="lab-hero-badge">10 experiments</span>
+     <span class="lab-hero-badge">11 experiments</span>
    </div>
    <div class="lab-tabs" role="tablist" aria-label="Choose subject">
      <button type="button" role="tab" aria-selected="${S.subject==="chemistry"}" class="lab-tab ${S.subject==="chemistry"?"active":""}" data-lab="subject-chemistry">🧪 Chemistry <small>5 experiments</small></button>
-     <button type="button" role="tab" aria-selected="${S.subject==="zoology"}" class="lab-tab ${S.subject==="zoology"?"active":""}" data-lab="subject-zoology">🦎 Zoology <small>5 experiments</small></button>
+     <button type="button" role="tab" aria-selected="${S.subject==="zoology"}" class="lab-tab ${S.subject==="zoology"?"active":""}" data-lab="subject-zoology">🦎 Zoology <small>6 experiments</small></button>
    </div>
    <div class="lab-grid">
      ${list.map(e=>`<article class="card lab-card">
         <span class="lab-card-icon" aria-hidden="true">${e.icon}</span>
         <span class="choice-tag">${esc(e.tag)}</span>
         <h3>${esc(e.title)}</h3><p>${esc(e.aim)}</p>
-        <button type="button" class="btn primary small" data-lab="open-${e.id}">Enter Lab →</button>
+        <button type="button" class="btn primary small" data-lab="open-${e.id}">${e.id==="anatomy"?"Open 10D Body →":"Enter Lab →"}</button>
       </article>`).join("")}
    </div>
    <p class="muted small lab-note">Safety note: this is a virtual lab for learning. In a real lab, always wear a coat and goggles and follow your teacher's instructions.</p>`;
@@ -594,7 +1054,8 @@ function gateHint(e){
   }
 }
 function renderExp(){
-  const e=S.exp,st=S.step,total=e.steps.length;
+  const e=S.exp;if(e.id==="anatomy"){renderAnatomy(e);return}
+  const st=S.step,total=e.steps.length;
   const pct=S.done?100:Math.round(st/total*100);
   root.innerHTML=`
    <button type="button" class="btn ghost small" data-lab="back">← All Experiments</button>
@@ -662,9 +1123,10 @@ function advance(){
 root.addEventListener("click",ev=>{
   const btn=ev.target.closest("[data-lab]");if(!btn||btn.disabled)return;
   const act=btn.dataset.lab,c=S.c,e=S.exp;
-  if(act.startsWith("subject-")){S.subject=act.slice(8);S.exp=null;render();return}
+  if(act.startsWith("anat-")){anatAction(act);return}
+  if(act.startsWith("subject-")){cancelAnimationFrame(ANAT_RAF);S.subject=act.slice(8);S.exp=null;render();return}
   if(act.startsWith("open-")){resetExp(byId(act.slice(5)));render();window.scrollTo({top:0});return}
-  if(act==="back"){S.exp=null;render();window.scrollTo({top:0});return}
+  if(act==="back"){cancelAnimationFrame(ANAT_RAF);S.exp=null;render();window.scrollTo({top:0});return}
   if(act==="restart"){resetExp(e);render();return}
   if(act==="next"){advance();return}
   if(act.startsWith("viva-")){const[,q,o]=act.split("-");S.viva[+q]=+o;render();return}
