@@ -1547,10 +1547,14 @@ function anatFrame(t){
  const zDiff=ANAT.zoomT-ANAT.zoom;
  if(Math.abs(zDiff)>0.002){ANAT.zoom+=zDiff*Math.min(1,dt/130);moving=true}
  else ANAT.zoom=ANAT.zoomT;
- /* organ layer par dil/lungs ki halki movement — 30fps kaafi hai */
+ /* organ layer par dil/lungs ki halki movement — 30fps kaafi hai.
+    Canvas screen se bahar ho to animation roko (phone slow/battery) —
+    scroll par wapas aane se anatBindCanvas ka scroll listener phir chala dega */
  const organLive=!reduced&&ANAT.layer>1.3&&ANAT.layer<2.7;
- if(moving||ANAT.dirty||(organLive&&t-ANAT.lastDraw>=33))anatDraw(t);
- if(moving||organLive)anatSchedule();
+ const rect=cv.getBoundingClientRect();
+ const onScreen=rect.bottom>0&&rect.top<window.innerHeight;
+ if(moving||ANAT.dirty||(organLive&&onScreen&&t-ANAT.lastDraw>=33))anatDraw(t);
+ if(moving||(organLive&&onScreen))anatSchedule();
 }
 function anatStop(){
  cancelAnimationFrame(ANAT_RAF);cancelAnimationFrame(ANAT_ORG_RAF);
@@ -2135,7 +2139,7 @@ function renderAnatomy(e){
     <h3>10D Human Anatomy</h3></div>
     <button type="button" class="btn ghost small" data-lab="anat-reset">↻ Reset View</button>
   </div>
-  <p class="muted small anat-hint">👆 Textbook anatomical statue — one side skin, the other side cut open like a book model. Drag to rotate from every angle · Pinch or use +/− to zoom · Peel layer by layer · Tap any part — it opens separately, working live with sound and full analysis. Heart beeps on every beat.<br><span class="anat-trust">Learning model: organ colours help identification; real organ size and position vary slightly from person to person. Not for medical diagnosis.</span></p>
+  <p class="muted small anat-hint">👆 Textbook anatomical statue — one side skin, the other side cut open like a book model. Drag sideways to rotate from every angle · Swipe up/down to scroll the page · Pinch or use +/− to zoom · Peel layer by layer · Tap any part — it opens separately, working live with sound and full analysis. Heart beeps on every beat.<br><span class="anat-trust">Learning model: organ colours help identification; real organ size and position vary slightly from person to person. Not for medical diagnosis.</span></p>
   <div class="anat-stage">
     <canvas id="anat-canvas" aria-label="Textbook anatomical statue. Drag to rotate, tap a part to open it."></canvas>
     <span class="anat-layer-badge" id="anat-layer-badge">${anatLayerName(ANAT.layerT)}</span>
@@ -2218,6 +2222,8 @@ function anatSelect(id,openDetail){
 }
 function anatBindCanvas(){
  const cv=root.querySelector("#anat-canvas");if(!cv)return;
+ if(!window.__anatScrollBound){window.__anatScrollBound=true;
+   window.addEventListener("scroll",()=>{if(ANAT)anatSchedule()},{passive:true});}
  const pointers=new Map();let last=null,downAt=0,moved=0,pinchD=0,lastT=0;
  cv.addEventListener("pointerdown",ev=>{
    try{cv.setPointerCapture(ev.pointerId)}catch(e){}
@@ -2261,8 +2267,15 @@ function anatBindCanvas(){
    }
  };
  cv.addEventListener("pointerup",up);
- cv.addEventListener("pointercancel",up);
+ /* Scroll shuru hone par browser pointercancel bhejta hai — ye tap NAHI hai,
+    warna page scroll karte hi galti se organ khul jata tha */
+ cv.addEventListener("pointercancel",ev=>{
+   pointers.delete(ev.pointerId);
+   if(pointers.size===0){ANAT.dragging=false;last=null;ANAT.velYaw=0;ANAT.velPitch=0;anatSchedule()}
+ });
+ /* Wheel se page scroll hone do; zoom sirf Ctrl/Cmd + wheel par */
  cv.addEventListener("wheel",ev=>{
+   if(!ev.ctrlKey&&!ev.metaKey)return;
    ev.preventDefault();
    ANAT.zoomT=Math.max(0.65,Math.min(3.2,ANAT.zoomT*(ev.deltaY<0?1.12:0.89)));
    ANAT.dirty=true;anatSchedule();
